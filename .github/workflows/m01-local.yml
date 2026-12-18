@@ -1,0 +1,89 @@
+name: M01 local baseline
+on:
+  pull_request:
+    paths:
+      - 'modules/M01-application/**'
+      - '.github/workflows/m01-local.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m01-local-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  server-tests:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: bash modules/M01-application/bootstrap.sh
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: .work/eshop/global.json
+      - name: Record pinned source and environment
+        working-directory: .work/eshop
+        run: |
+          echo "### M01 upstream baseline" >> "$GITHUB_STEP_SUMMARY"
+          printf 'eShop SHA: %s\n\n.NET SDK: %s\n\nDocker: %s\n' "$(git rev-parse HEAD)" "$(dotnet --version)" "$(docker version --format '{{.Server.Version}}')" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and verify upstream server tests
+        working-directory: .work/eshop
+        env:
+          UseFoundry: 'false'
+        run: |
+          dotnet build eShop.Web.slnf
+          dotnet test --solution eShop.Web.slnf --no-build --no-progress --output detailed
+          echo "Server build and tests passed." >> "$GITHUB_STEP_SUMMARY"
+  browser-journeys:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: bash modules/M01-application/bootstrap.sh
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: .work/eshop/global.json
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Record browser environment
+        working-directory: .work/eshop
+        run: |
+          printf "eShop SHA: %s\n\n.NET SDK: %s\n\nNode: %s\n\nDocker: %s\n" "$(git rev-parse HEAD)" "$(dotnet --version)" "$(node --version)" "$(docker version --format '{{.Server.Version}}')" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install browser tests
+        working-directory: .work/eshop
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run upstream browser journeys (local synthetic data only)
+        id: playwright
+        working-directory: .work/eshop
+        env:
+          ESHOP_USE_HTTP_ENDPOINTS: '1'
+          UseFoundry: 'false'
+          # Public seeded upstream DEMO user, not an Azure or real credential.
+          USERNAME1: bob
+          PASSWORD: 'Pass123$'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/m01-playwright.json
+        # AppHost can print a token-bearing local dashboard URL. Never stream
+        # Playwright/AppHost stdout or stderr to the Actions log or artifacts.
+        run: |
+          umask 077
+          log="$(mktemp "$RUNNER_TEMP/m01-playwright.XXXXXX")"
+          trap 'rm -f -- "$log"' EXIT
+          npm run test:e2e -- --reporter=json >"$log" 2>&1
+      - name: Generate sanitized evidence and enforce required journeys
+        if: always()
+        run: |
+          python3 modules/M01-application/summarize-playwright.py "$RUNNER_TEMP/m01-playwright.json" "$RUNNER_TEMP/m01-evidence/result.json"
+      - name: Save only aggregate evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: m01-local-evidence
+          path: ${{ runner.temp }}/m01-evidence/result.json
+          if-no-files-found: error
+          retention-days: 30

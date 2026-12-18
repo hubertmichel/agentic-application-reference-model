@@ -1,0 +1,44 @@
+name: M01 Azure OIDC preflight (read only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-access:
+    if: github.ref == 'refs/heads/main'
+    environment: aarm-m01-azure-preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_CORE_OUTPUT: none
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AARM_RESOURCE_GROUP: ${{ vars.AARM_RESOURCE_GROUP }}
+    steps:
+      - name: Require exact isolated group configuration
+        shell: bash
+        run: |
+          [[ "$AARM_RESOURCE_GROUP" =~ ^rg-aarm-m01-weu-[a-z0-9]{4,20}$ ]]
+          [[ -n "$AZURE_SUBSCRIPTION_ID" ]]
+      - name: Authenticate using federation only
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Verify isolated empty group (no writes)
+        shell: bash
+        run: |
+          umask 077
+          log="$(mktemp "$RUNNER_TEMP/azure-preflight.XXXXXX")"
+          trap 'rm -f -- "$log"' EXIT
+          actual="$(az account show --query id -o tsv 2>"$log")"
+          [[ "$actual" == "$AZURE_SUBSCRIPTION_ID" ]]
+          region="$(az group show --subscription "$AZURE_SUBSCRIPTION_ID" --name "$AARM_RESOURCE_GROUP" --query location -o tsv 2>>"$log")"
+          [[ "$region" == "westeurope" ]]
+          count="$(az resource list --subscription "$AZURE_SUBSCRIPTION_ID" --resource-group "$AARM_RESOURCE_GROUP" --query 'length(@)' -o tsv 2>>"$log")"
+          [[ "$count" == "0" ]]
+          echo 'OIDC authentication and read-only empty West Europe resource group verification passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No Azure resources created or changed. Quotas, RBAC for deployment, pricing and cleanup not verified.' >> "$GITHUB_STEP_SUMMARY"

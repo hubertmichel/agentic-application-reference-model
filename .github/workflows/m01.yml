@@ -14,4 +14,11 @@ jobs:
           bash modules/M01-application/bootstrap.sh main
           code=$?
           test "$code" -eq 2
-      - run: test -s modules/M01-application/README.md && test -s modules/M01-application/README.fr.md && test -s modules/M01-application/acceptance.md
+      - run: python3 modules/M01-application/test-summary.py
+      - run: python3 modules/M01-application/test-inspect-template.py
+      - run: bash -n modules/M01-application/azure-lab/apply.sh
+      - run: python3 modules/M01-application/azure-lab/test-profile.py
+      - run: |
+          for f in README.md README.fr.md acceptance.md upstream.sha azure-runbook.fr.md architecture.mmd journal.md; do
+            test -s "modules/M01-application/$f" || exit 1
+          done
