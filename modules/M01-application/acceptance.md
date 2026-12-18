@@ -1,11 +1,25 @@
-# Acceptance evidence
+# M01 — Evidence and release gates
 
-- [ ] Review upstream license and pin full commit SHA.
-- [ ] Record SDK and Docker versions.
-- [ ] Launch AppHost and verify storefront locally.
-- [ ] Review Azure resource plan, region, quota and cost estimate using Azure Pricing Calculator.
-- [ ] Deploy only after explicit budget approval.
-- [ ] Verify storefront, service health and no public management dashboard.
-- [ ] Delete dedicated resources and verify residual charges/resources.
+Do not mark an item complete from a successful infrastructure creation alone.
 
-Cost drivers: Container Apps compute, databases, registry, networking and log ingestion. No fixed estimate until resource SKUs and region are selected.
+| Gate | Expected evidence | Status at preparation |
+|---|---|---|
+| G0 — Pin | `git rev-parse HEAD`, LICENSE MIT, SDK/config | Reviewed source; checkout runtime pending |
+| G1 — Local server | .NET build + upstream server tests exit 0 | Pending |
+| G2 — Local business journey | Playwright catalog, session, basket, checkout; new order in history; no unexpected/flaky/skipped results | Pending |
+| G3 — Azure go/no-go | G1/G2 pass, subscription isolated, West Europe quotas, resource list/SKUs, worst-case cost estimate, €20 limit, expiry and cleanup owner | Pending |
+| G4 — Azure runtime | App endpoints and identity, resource health, synthetic catalog and checkout result, private/protected dashboard | Pending |
+| G5 — Cleanup | Verified dedicated resource group deleted, no residual billable resources; review delayed charges | Pending |
+
+G0–G2 qualify local baseline. G3 is mandatory before any paid resource creation. G4–G5 qualify the cloud trial before M02. A successful fictional checkout is not evidence of payment settlement or production readiness.
+
+## Public evidence template
+- Run URL / AARM commit / upstream pin:
+- UTC date / SDK / Aspire version if used / Docker version / Node:
+- Server build and tests (exit status):
+- Catalog, login, cart, checkout (result):
+- Cloud environment: not attempted / attempted / verified / cleaned:
+- Resource categories, anonymized identifiers, region, estimated and final charges:
+- Actual G0–G5 checklist, exceptions, owner and follow-up:
+
+Store no credentials, dashboard token, cookies, traces, real customer data or subscription identifiers in public evidence.

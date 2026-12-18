@@ -1,0 +1,72 @@
+# M01 — Runbook Azure (West Europe)
+
+## Contraintes approuvées
+- Région : `westeurope`.
+- Plafond : 20 € ; session de démonstration courte, proposée à 2 heures maximum, nettoyage compris. Estimation conservatrice exigée avant déploiement ; ne pas promettre un plafond technique.
+- Abonnement hors production autorisé ; groupe **nouveau et dédié**, par exemple `rg-aarm-m01-weu-<suffixe>`. Ne pas réutiliser de ressources existantes ni de groupe partagé.
+- La CI ne reçoit aucun accès Azure. Les opérations suivantes sont réalisées dans une session Azure authentifiée du mainteneur. Aucune valeur d’identification/secrète à commiter.
+- Foundry désactivé, aucune donnée réelle. Les conteneurs PostgreSQL, Redis et RabbitMQ de l’exemple sont réservés au laboratoire.
+
+## G3 — Préflight et revue de coût
+
+Depuis le checkout eShop figé dont les tests locaux ont réussi :
+
+```bash
+az login
+az account show --query '{name:name, tenant:tenantId, subscription:id}' -o table
+# Sélectionner explicitement l'abonnement de test avec az account set --subscription ...
+az account list-locations --query "[?name=='westeurope'].name" -o tsv
+# Contrôler aussi avec le portail Azure les quotas et disponibilités de la région.
+export Azure__SubscriptionId="$(az account show --query id -o tsv)"
+export Azure__Location=westeurope
+export Azure__ResourceGroup="rg-aarm-m01-weu-<suffixe-unique>"
+export UseFoundry=false
+aspire deploy --list-steps
+aspire publish --list-steps
+```
+
+Remplacer le suffixe ; aucun identifiant dans les logs publics. Les listes d’étapes sont des inspections de pipeline, **pas** des estimations ARM, ni des garanties de ressources. Utiliser `aspire publish` pour produire les artefacts à analyser si les étapes sont jugées non provisionnantes pour la révision et le contexte ; examiner les fichiers générés, notamment profils, ressources, SKUs, allocation CPU/mémoire, min/max de réplicas, réseau, stockage, registre et logs. Si une étape est incertaine, arrêter et revoir le modèle.
+
+Avant toute exécution de `aspire deploy`, calculer une estimation avec [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/), tarifs West Europe en EUR (ou devise et conversion justifiée). Ne compter aucun crédit gratuit supposé disponible. Enregistrer estimation et date :
+
+| Poste | Entrées à relever dans le plan | Calcul prudent |
+|---|---|---|
+| Container Apps | Nombre d’apps, profils, réplicas maximaux, vCPU et Gio, durée | Tarif actif × ressources × durée, toutes répliques ; requêtes en plus |
+| Registre | SKU, durée et stockage/push/pull | Tarif SKU et stockage/transferts |
+| Observabilité | Destination, ingestion et rétention | Tarif par Gio et éventuels frais fixes |
+| Données / disque / réseau | Volumes, snapshots, IP, sorties réseau, composants dédiés | Tarifs par ressource |
+| Autres | Tout service ajouté, frais et taxes applicables | Inclure une réserve de sécurité |
+
+Ajouter la durée totale création + essai + destruction et une marge pour le retard de suppression. Proposition de seuil technique de go/no-go : estimation prudente ≤ 10 € et marge jusqu'à 20 €. Si estimation indisponible, supérieure au seuil, profil dédié, quotas incompatibles, ou nettoyage non préparé : **STOP** et revoir avec Michel. Un budget Azure et ses alertes ne bloquent pas les dépenses ; les données de coût peuvent être retardées. Configurer alertes à 50/80/100 % sur le périmètre si disponible ; surveiller l’heure d’expiration, planifier une alerte locale indépendante et ne pas laisser la session sans surveillance.
+
+## G4 — Déploiement manuel après approbation G3
+
+Confirmer que le groupe cible n’existe pas et n’accueillera que ce laboratoire :
+```bash
+az group exists --name "$Azure__ResourceGroup" --subscription "$Azure__SubscriptionId"
+# Attendu false avant création initiale. Sinon, STOP.
+# Reconfirmer le plan, l'estimation et l'heure d'arrêt.
+aspire deploy
+```
+
+Le processus natif provisionne des ressources et peut facturer dès le démarrage. Interrompre en cas d’écart au plan et nettoyer les ressources partielles. Ne pas publier de jeton ou de sortie complète contenant des valeurs sensibles.
+```bash
+az resource list --resource-group "$Azure__ResourceGroup" --subscription "$Azure__SubscriptionId" --query '[].{type:type,name:name}' -o table
+az containerapp list --resource-group "$Azure__ResourceGroup" --subscription "$Azure__SubscriptionId" --query '[].{name:name,ingress:properties.configuration.ingress.external,health:properties.runningStatus}' -o table
+```
+
+Contrôler l’accès au dashboard (authentification obligatoire), l’exposition externe limitée aux services requis, l’état des révisions et des dépendances. Les API d’identité et BFF peuvent être exposées par le modèle amont : vérifier au lieu de présumer. Ouvrir la boutique, parcourir le catalogue, se connecter avec le compte de démonstration, ajouter un produit, passer une commande fictive, vérifier l’historique. Capturer uniquement les écrans expurgés. Si une dépendance n’est pas saine, ne pas déclarer G4 réussi.
+
+## G5 — Nettoyage dans la même session
+
+Attention : `aspire destroy` supprime le **groupe entier**. Vérifier l’abonnement et la liste des ressources du groupe dédié ; confirmer manuellement uniquement si elles appartiennent toutes au laboratoire. Ne jamais utiliser --yes sur un groupe partagé.
+```bash
+az account show --query id -o tsv
+az resource list --resource-group "$Azure__ResourceGroup" --subscription "$Azure__SubscriptionId" -o table
+aspire destroy
+az group exists --name "$Azure__ResourceGroup" --subscription "$Azure__SubscriptionId"
+# Attendu false une fois la suppression terminée.
+```
+Si une création partielle échoue ou la destruction Aspire ne fonctionne pas, identifier le groupe exact et utiliser le portail pour supprimer uniquement le groupe dédié après la même revue. Vérifier les ressources hors groupe éventuellement produites, les frais retardés (Cost Analysis), et consigner heure, preuve de suppression et coût final lorsque disponible.
+
+Sources vérifiées : [Aspire deployment](https://aspire.dev/deployment/azure/container-apps/), [publish](https://aspire.dev/reference/cli/commands/aspire-publish/), [billing Container Apps](https://learn.microsoft.com/azure/container-apps/billing), [budgets Azure](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets), [upstream pinned README](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/README.md).

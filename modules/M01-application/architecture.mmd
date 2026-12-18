@@ -1,0 +1,27 @@
+flowchart LR
+  U["Demo customer"] --> WEB["webapp / Online Store"]
+  U --> ID["identity-api"]
+  WEB --> CAT["catalog-api"]
+  WEB --> BASK["basket-api"]
+  WEB --> ORD["ordering-api"]
+  MOB["mobile-bff / YARP"] --> CAT
+  MOB --> ORD
+  MOB --> ID
+  WEBHOOKCLIENT["webhooksclient"] --> WH["webhooks-api"]
+  ID --> PG["PostgreSQL / pgvector — 4 databases"]
+  CAT --> PG
+  ORD --> PG
+  WH --> PG
+  BASK --> REDIS["Redis"]
+  WEB --> BUS["RabbitMQ / eventbus"]
+  BASK --> BUS
+  CAT --> BUS
+  ORD --> BUS
+  WH --> BUS
+  BUS --> OP["order-processor"]
+  BUS --> PP["payment-processor (demo)"]
+  OP --> PG
+  classDef app fill:#322655,stroke:#9b7af1,color:#fff
+  classDef data fill:#264450,stroke:#7ac5cd,color:#fff
+  class WEB,ID,CAT,BASK,ORD,MOB,WEBHOOKCLIENT,WH,OP,PP app
+  class PG,REDIS,BUS data
