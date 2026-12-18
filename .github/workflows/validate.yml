@@ -1,0 +1,14 @@
+name: Foundation validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required documentation
+        run: |
+          for f in README.md ROADMAP.md SECURITY.md CONTRIBUTING.md docs/en/foundation.md docs/fr/foundation.md specification/aacs/README.md .github/copilot-instructions.md; do
+            test -s "$f" || exit 1
+          done
