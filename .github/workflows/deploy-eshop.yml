@@ -1,0 +1,54 @@
+name: Deploy eShop DEV
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY to approve reviewed costs
+        required: true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: aarm-contoso-dev
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY'
+    environment: contoso-dev
+    runs-on: ubuntu-latest
+    env:
+      Azure__SubscriptionId: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      Azure__Location: francecentral
+      Azure__ResourceGroup: rg-aarm-contoso-dev
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash modules/M01-application/bootstrap.sh f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: .work/eshop/global.json
+      - name: Install reviewed Aspire CLI
+        env:
+          ASPIRE_VERSION: ${{ vars.ASPIRE_CLI_VERSION }}
+        run: |
+          test -n "$ASPIRE_VERSION"
+          dotnet tool install --global Aspire.Cli --version "$ASPIRE_VERSION"
+          aspire --version
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Verify dedicated resource group
+        run: |
+          test "$(az group show -n "$Azure__ResourceGroup" --query tags.aarm --output tsv)" = contoso-dev
+      - name: Deploy
+        working-directory: .work/eshop
+        run: aspire deploy --non-interactive
+      - name: List application endpoints
+        run: az containerapp list -g "$Azure__ResourceGroup" --query '[].{name:name,fqdn:properties.configuration.ingress.fqdn,external:properties.configuration.ingress.external}' -o table
+      - name: Smoke test configured storefront
+        env:
+          STOREFRONT_URL: ${{ vars.STOREFRONT_URL }}
+        run: |
+          test -n "$STOREFRONT_URL"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 "$STOREFRONT_URL" >/dev/null
