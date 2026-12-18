@@ -28,6 +28,18 @@ jobs:
         run: |
           dotnet tool install --global Aspire.Cli --version 17.0.0
           "$HOME/.dotnet/tools/aspire" --version
+      - name: Compile AppHost before starting Aspire
+        working-directory: .work/eshop
+        run: |
+          umask 077
+          log="$(mktemp "$RUNNER_TEMP/apphost-build.XXXXXX")"
+          trap 'rm -f -- "$log"' EXIT
+          if ! dotnet build src/eShop.AppHost/eShop.AppHost.csproj --nologo >"$log" 2>&1; then
+            # Print only compiler codes and source coordinates, not arbitrary log content.
+            grep -Eo 'AppHost\.cs\([0-9]+,[0-9]+\): error CS[0-9]{4}|error (CS|NU|MSB|NETSDK)[0-9]{4}' "$log" | sort -u || true
+            echo "::error::AppHost build failed. Only compiler error codes are exposed."
+            exit 1
+          fi
       - name: Publish templates only (no Azure login, no resource creation)
         working-directory: .work/eshop
         env:
@@ -40,9 +52,9 @@ jobs:
           log="$(mktemp "$RUNNER_TEMP/aspire-publish.XXXXXX")"
           trap 'rm -f -- "$log"' EXIT
           # List-only deploy inspection; never execute deployment or destroy. No Azure service identity or OIDC.
-          "$HOME/.dotnet/tools/aspire" deploy --list-steps --non-interactive >"$log" 2>&1
-          "$HOME/.dotnet/tools/aspire" publish --list-steps --non-interactive >>"$log" 2>&1
-          "$HOME/.dotnet/tools/aspire" publish --non-interactive --output-path "$RUNNER_TEMP/m01-preview" >>"$log" 2>&1
+          "$HOME/.dotnet/tools/aspire" deploy --list-steps --non-interactive >"$log" 2>&1 || { echo "::error::Aspire deploy step listing failed"; exit 1; }
+          "$HOME/.dotnet/tools/aspire" publish --list-steps --non-interactive >>"$log" 2>&1 || { echo "::error::Aspire publish step listing failed"; exit 1; }
+          "$HOME/.dotnet/tools/aspire" publish --non-interactive --output-path "$RUNNER_TEMP/m01-preview" >>"$log" 2>&1 || { echo "::error::Aspire offline template generation failed"; exit 1; }
           printf 'Aspire CLI 17.0.0: offline publish succeeded.\n' >> "$GITHUB_STEP_SUMMARY"
       - name: Compile emitted Bicep to local ARM JSON
         run: |
