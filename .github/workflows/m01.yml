@@ -1,0 +1,17 @@
+name: M01 scaffold checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n modules/M01-application/bootstrap.sh
+      - name: Reject unpinned revision
+        run: |
+          set +e
+          bash modules/M01-application/bootstrap.sh main
+          code=$?
+          test "$code" -eq 2
+      - run: test -s modules/M01-application/README.md && test -s modules/M01-application/README.fr.md && test -s modules/M01-application/acceptance.md
