@@ -23,6 +23,54 @@ def sku(value):
         return value
     return "unresolved"
 
+# Do not evaluate arbitrary ARM code or print expressions. Resolve only literal
+# defaults and literal numeric functions; mark the provenance for admission review.
+_REF = re.compile(r"^\[(parameters|variables)\('([A-Za-z0-9_.-]+)'\)\]$", re.I)
+_NUM = re.compile(r"^\[(json|int|float)\('([0-9]+(?:\.[0-9]+)?)'\)\]$", re.I)
+_CALL = re.compile(r"^\[([A-Za-z]+)\(")
+APP_NAMES = {"redis", "eventbus", "postgres", "identity-api", "basket-api",
+             "catalog-api", "ordering-api", "order-processor", "payment-processor",
+             "webhooks-api", "mobile-bff", "webhooksclient", "webapp"}
+
+def resolve(value, template, seen=()):
+    if len(seen) >= 8:
+        return None, "reference-depth-limit"
+    if value is None:
+        return None, "omitted"
+    if not isinstance(value, str) or not value.startswith("["):
+        return value, "literal"
+    ref = _REF.fullmatch(value)
+    if ref:
+        kind, name = ref.groups()
+        kind = kind.lower()
+        key = (kind, name)
+        if key in seen:
+            return None, "reference-cycle"
+        if kind == "parameters":
+            param = template.get("parameters", {}).get(name, {})
+            if not isinstance(param, dict) or str(param.get("type", "")).lower().startswith("secure"):
+                return None, "parameter-unresolved"
+            if "defaultValue" not in param:
+                return None, "parameter-without-default"
+            candidate, provenance = resolve(param["defaultValue"], template, seen+(key,))
+            return candidate, "parameter-default:" + provenance
+        variables = template.get("variables", {})
+        if name not in variables:
+            return None, "variable-unresolved"
+        candidate, provenance = resolve(variables[name], template, seen+(key,))
+        return candidate, "variable:" + provenance
+    n = _NUM.fullmatch(value)
+    if n:
+        try:
+            return (int(n.group(2)) if n.group(1).lower()=="int" else float(n.group(2))), "numeric-expression"
+        except ValueError:
+            return None, "numeric-expression-unresolved"
+    return None, "other-expression"
+
+def cost_field(value, template):
+    result, provenance = resolve(value, template)
+    return size(result), provenance
+
 def resources(template, parent_type=""):
     items = template.get("resources", [])
     if isinstance(items, dict):
@@ -54,16 +102,27 @@ def resources(template, parent_type=""):
             scale = tpl.get("scale") if isinstance(tpl.get("scale"), dict) else {}
             cfg = p.get("configuration") if isinstance(p.get("configuration"), dict) else {}
             ingress = cfg.get("ingress") if isinstance(cfg.get("ingress"), dict) else {}
-            entry["minReplicas"] = size(scale.get("minReplicas"))
-            entry["maxReplicas"] = size(scale.get("maxReplicas"))
-            entry["externalIngress"] = size(ingress.get("external"))
+            for field in ("minReplicas", "maxReplicas"):
+                entry[field], entry[field+"Source"] = cost_field(scale.get(field), template)
+            entry["externalIngress"], entry["externalIngressSource"] = cost_field(ingress.get("external"), template)
+            app_name, _ = resolve(item.get("name"), template)
+            if isinstance(app_name, str) and app_name in APP_NAMES:
+                entry["appName"] = app_name
             containers = tpl.get("containers", [])
-            entry["containers"] = [
-                {"cpu": size(c["resources"].get("cpu")), "memory": size(c["resources"].get("memory"))}
-                if isinstance(c, dict) and isinstance(c.get("resources"), dict)
-                else {"cpu": "unresolved", "memory": "unresolved"}
-                for c in containers
-            ] if isinstance(containers, list) and containers else "unresolved"
+            entry["containers"] = []
+            if isinstance(containers, list) and containers:
+                for c in containers:
+                    raw = c.get("resources") if isinstance(c, dict) else None
+                    raw, resource_source = resolve(raw, template)
+                    if not isinstance(raw, dict):
+                        raw = {}
+                    cpu, cpu_source = cost_field(raw.get("cpu"), template)
+                    memory, memory_source = cost_field(raw.get("memory"), template)
+                    entry["containers"].append({"cpu": cpu, "memory": memory,
+                        "cpuSource": cpu_source, "memorySource": memory_source,
+                        "resourcesSource": resource_source})
+            else:
+                entry["containers"] = "unresolved"
         if t.lower() == "microsoft.app/managedenvironments":
             profiles = p.get("workloadProfiles")
             entry["workloadProfiles"] = [
@@ -94,7 +153,7 @@ def main():
     report = {
         "status": "offline preview only",
         "region_assumption": "westeurope",
-        "warning": "Not an ARM what-if, quota check or cost estimate. Per-template entries can duplicate nested modules; do not sum until verified. Unresolved expressions/defaults require manual review.",
+        "warning": "Not an ARM what-if, quota check or cost estimate. Per-template entries can duplicate nested modules; do not sum until verified. Literal parameter defaults are not deployed values; omitted/unknown fields and overrides require review.",
         "templates": templates,
     }
     output.parent.mkdir(parents=True, exist_ok=True)

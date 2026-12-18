@@ -1,0 +1,368 @@
+{
+  "status": "offline preview only",
+  "region_assumption": "westeurope",
+  "warning": "Not an ARM what-if, quota check or cost estimate. Per-template entries can duplicate nested modules; do not sum until verified. Unresolved expressions/defaults require manual review.",
+  "templates": [
+    {
+      "template": "template-1.json",
+      "resources": [
+        {
+          "type": "Microsoft.ContainerRegistry/registries",
+          "conditional": false,
+          "looped": false,
+          "sku": {
+            "name": "Basic"
+          }
+        }
+      ]
+    },
+    {
+      "template": "template-10.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-11.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-12.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-13.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-14.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": true,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-15.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-16.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-2.json",
+      "resources": [
+        {
+          "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.Authorization/roleAssignments",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.OperationalInsights/workspaces",
+          "conditional": false,
+          "looped": false,
+          "workspaceSku": "PerGB2018",
+          "retentionDays": "unresolved"
+        },
+        {
+          "type": "Microsoft.App/managedEnvironments",
+          "conditional": false,
+          "looped": false,
+          "workloadProfiles": [
+            {
+              "type": "Consumption",
+              "minimumCount": "unresolved",
+              "maximumCount": "unresolved"
+            }
+          ]
+        },
+        {
+          "type": "Microsoft.App/managedEnvironments/dotNetComponents",
+          "conditional": false,
+          "looped": false
+        }
+      ]
+    },
+    {
+      "template": "template-3.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-4.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-5.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-6.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": true,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-7.json",
+      "resources": [
+        {
+          "type": "Microsoft.Resources/resourceGroups",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.Resources/deployments",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.ContainerRegistry/registries",
+          "conditional": false,
+          "looped": false,
+          "sku": {
+            "name": "Basic"
+          }
+        },
+        {
+          "type": "Microsoft.Resources/deployments",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.Authorization/roleAssignments",
+          "conditional": false,
+          "looped": false
+        },
+        {
+          "type": "Microsoft.OperationalInsights/workspaces",
+          "conditional": false,
+          "looped": false,
+          "workspaceSku": "PerGB2018",
+          "retentionDays": "unresolved"
+        },
+        {
+          "type": "Microsoft.App/managedEnvironments",
+          "conditional": false,
+          "looped": false,
+          "workloadProfiles": [
+            {
+              "type": "Consumption",
+              "minimumCount": "unresolved",
+              "maximumCount": "unresolved"
+            }
+          ]
+        },
+        {
+          "type": "Microsoft.App/managedEnvironments/dotNetComponents",
+          "conditional": false,
+          "looped": false
+        }
+      ]
+    },
+    {
+      "template": "template-8.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": true,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "template": "template-9.json",
+      "resources": [
+        {
+          "type": "Microsoft.App/containerApps",
+          "conditional": false,
+          "looped": false,
+          "minReplicas": 1,
+          "maxReplicas": "unresolved",
+          "externalIngress": false,
+          "containers": [
+            {
+              "cpu": "unresolved",
+              "memory": "unresolved"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

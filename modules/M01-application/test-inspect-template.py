@@ -17,11 +17,15 @@ template = {"resources": {"app": {
 }}}
 items = list(mod.resources(template))
 assert len(items) == 1
-assert items[0]["containers"] == [{"cpu": 0.5, "memory": "1Gi"}]
+assert items[0]["containers"][0]["cpu"] == 0.5 and items[0]["containers"][0]["memory"] == "1Gi"
 assert items[0]["maxReplicas"] == "unresolved"
 assert items[0]["externalIngress"] is True
 assert "PRIVATE" not in str(items)
 nested = {"resources": [{"type": "Microsoft.Resources/deployments", "properties": {"template": template}}]}
 assert len(list(mod.resources(nested))) == 2
 assert list(mod.resources({"resources": "[something()]" }))[0]["type"] == "unresolved resource collection"
-print("7 offline inventory logic checks passed")
+assert mod.cost_field("[json('0.5')]", {}) == (0.5, "numeric-expression")
+assert mod.cost_field("[parameters('x')]", {"parameters":{"x":{"type":"int","defaultValue":2}}}) == (2,"parameter-default:literal")
+assert mod.cost_field("[parameters('x')]", {"parameters":{"x":{"type":"secureString","defaultValue":"123"}}}) == ("unresolved","parameter-unresolved")
+assert mod.cost_field(None, {}) == ("unresolved","omitted")
+print("11 offline inventory logic checks passed")
