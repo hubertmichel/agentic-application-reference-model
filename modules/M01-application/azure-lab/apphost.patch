@@ -56,7 +56,7 @@
 +
 +static void ConfigureLab(ContainerApp app, double cpu, string memory)
 +{
-+    var template = app.Template.Value!;
++    var template = app.Template;
 +    template.Scale = new ContainerAppScale { MinReplicas = 1, MaxReplicas = 1 };
 +    var container = template.Containers.Single().Value!;
 +    container.Resources.Cpu = cpu;
