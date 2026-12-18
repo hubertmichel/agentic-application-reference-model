@@ -1,0 +1,65 @@
+name: M01 Azure offline preview
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/m01-azure-preview.yml'
+      - 'modules/M01-application/inspect-template.py'
+      - 'modules/M01-application/upstream.sha'
+      - 'modules/M01-application/bootstrap.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: bash modules/M01-application/bootstrap.sh
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: .work/eshop/global.json
+      - name: Install pinned Aspire CLI
+        run: |
+          dotnet tool install --global Aspire.Cli --version 17.0.0
+          "$HOME/.dotnet/tools/aspire" --version
+      - name: Publish templates only (no Azure login, no resource creation)
+        working-directory: .work/eshop
+        env:
+          UseFoundry: 'false'
+          Azure__Location: westeurope
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/m01-inventory"
+          log="$(mktemp "$RUNNER_TEMP/aspire-publish.XXXXXX")"
+          trap 'rm -f -- "$log"' EXIT
+          # List-only deploy inspection; never execute deployment or destroy. No Azure service identity or OIDC.
+          "$HOME/.dotnet/tools/aspire" deploy --list-steps --non-interactive >"$log" 2>&1
+          "$HOME/.dotnet/tools/aspire" publish --list-steps --non-interactive >>"$log" 2>&1
+          "$HOME/.dotnet/tools/aspire" publish --non-interactive --output-path "$RUNNER_TEMP/m01-preview" >>"$log" 2>&1
+          printf 'Aspire CLI 17.0.0: offline publish succeeded.\n' >> "$GITHUB_STEP_SUMMARY"
+      - name: Compile emitted Bicep to local ARM JSON
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/m01-arm"
+          log="$(mktemp "$RUNNER_TEMP/m01-bicep.XXXXXX")"
+          trap 'rm -f -- "$log"' EXIT
+          az bicep version >"$log" 2>&1 || az bicep install >>"$log" 2>&1
+          n=0
+          while IFS= read -r -d '' template; do
+            n=$((n + 1))
+            az bicep build --file "$template" --outfile "$RUNNER_TEMP/m01-arm/template-$n.json" >>"$log" 2>&1
+          done < <(find "$RUNNER_TEMP/m01-preview" -type f -name '*.bicep' -print0 | sort -z)
+          test "$n" -gt 0
+      - name: Inventory cost-relevant fields only
+        run: |
+          python3 modules/M01-application/inspect-template.py "$RUNNER_TEMP/m01-arm" "$RUNNER_TEMP/m01-inventory/resource-inventory.json"
+      - name: Save sanitized inventory
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: m01-azure-offline-inventory
+          path: ${{ runner.temp }}/m01-inventory/resource-inventory.json
+          if-no-files-found: error
+          retention-days: 30

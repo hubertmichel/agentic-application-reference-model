@@ -7,6 +7,9 @@
 - La CI ne reçoit aucun accès Azure. Les opérations suivantes sont réalisées dans une session Azure authentifiée du mainteneur. Aucune valeur d’identification/secrète à commiter.
 - Foundry désactivé, aucune donnée réelle. Les conteneurs PostgreSQL, Redis et RabbitMQ de l’exemple sont réservés au laboratoire.
 
+## Prévisualisation sans abonnement
+Le workflow **M01 Azure offline preview** installe Aspire CLI 17.0.0 et génère des artefacts par `aspire publish`, sans login Azure, sans OIDC ni provisioning. Il compile les fichiers Bicep localement et publie uniquement un inventaire de types, SKUs, CPU, mémoire et échelle, avec champs inconnus explicitement signalés. Les modules imbriqués peuvent répéter les ressources ; ne pas sommer les entrées avant revue. En cas d’échec ou d'expressions non résolues, générer et examiner le plan dans une session de test contrôlée. Cette étape ne vaut pas autorisation de déployer.
+
 ## G3 — Préflight et revue de coût
 
 Depuis le checkout eShop figé dont les tests locaux ont réussi :

@@ -68,7 +68,13 @@ jobs:
           USERNAME1: bob
           PASSWORD: 'Pass123$'
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/m01-playwright.json
-        run: npm run test:e2e -- --reporter=json
+        # AppHost can print a token-bearing local dashboard URL. Never stream
+        # Playwright/AppHost stdout or stderr to the Actions log or artifacts.
+        run: |
+          umask 077
+          log="$(mktemp "$RUNNER_TEMP/m01-playwright.XXXXXX")"
+          trap 'rm -f -- "$log"' EXIT
+          npm run test:e2e -- --reporter=json >"$log" 2>&1
       - name: Generate sanitized evidence and enforce required journeys
         if: always()
         run: |

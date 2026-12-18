@@ -9,3 +9,8 @@
 
 ## Suite
 Reporter l’URL et le statut réel des runs CI ; corriger les échecs éventuels sans modifier eShop ; valider le plan cloud, l’estimation et les quotas ; déployer, tester, nettoyer ; enrichir M01 avec les preuves expurgées et les livrables pédagogiques. Pas de résultats fictifs.
+
+## Validation locale — 18 décembre 2026
+- [Run 50392916510](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50392916510), commit AARM f6774a77066ef98b92910b37604f76ddd58b0ee0 : .NET build réussi, **127 tests serveur sur 127**, 4 parcours Playwright réussis (catalogue, login, panier, commande), 0 inattendu, 0 instable, 0 ignoré ; artefact de synthèse 17268747205. Les workflows de validation documentaire ont également réussi.
+- Copilot a signalé un risque de divulgation d'URL du dashboard local dans les logs Playwright. Vérification : une ligne contenait une URL avec jeton local ; runner éphémère terminé, pas de jeton Azure. Pas de valeur de jeton reproduite ici. Correction : redirection des deux flux dans un fichier éphémère privé, destruction via trap et maintien du code de sortie. Nouveau run requis avant fusion.
+- Un workflow de prévisualisation hors ligne installe Aspire CLI 17.0.0, liste les étapes et exécute uniquement `aspire publish`, sans Azure login ni OIDC : compilation Bicep en ARM JSON et inventaire strictement filtré des champs de coût. Ne pas traiter cet inventaire comme un what-if ARM ni comme une estimation tarifaire. Les ressources et valeurs dynamiques doivent être résolues avant G3.
