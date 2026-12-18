@@ -1,0 +1,19 @@
+flowchart LR
+  A["Application — service métier"] -->|signaux| O["Observability — métriques, logs, traces"]
+  O -->|signal corrélé| W["Awareness — contexte et état"]
+  K["Knowledge — topologie, SLO, runbooks"] -->|connaissance versionnée| W
+  W -->|hypothèses et preuves| D["Decision — intention structurée"]
+  D -->|demande| G{"Governance — contrôle AACS indépendant"}
+  G -->|autorisation bornée| E["Execution — identité dédiée"]
+  G -->|refus / escalade| H["Responsable humain"]
+  H -->|objectifs et politiques| G
+  E -->|action autorisée| A
+  E -->|preuve de résultat| O
+  E -->|résultat vérifié| K
+  G -. audit et identité .-> O
+  G -. contrôle des accès .-> K
+  G -. limites de décision .-> D
+  classDef plan fill:#322655,stroke:#9b7af1,color:#fff
+  classDef gov fill:#6748a8,stroke:#d6c8ff,color:#fff
+  class A,O,W,K,D,E plan
+  class G,H gov
