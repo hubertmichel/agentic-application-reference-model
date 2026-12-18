@@ -6,6 +6,7 @@ on:
       - 'modules/M01-application/inspect-template.py'
       - 'modules/M01-application/upstream.sha'
       - 'modules/M01-application/bootstrap.sh'
+      - 'modules/M01-application/azure-lab/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +19,8 @@ jobs:
         with:
           persist-credentials: false
       - run: bash modules/M01-application/bootstrap.sh
+      - name: Apply reviewed Azure-only lab profile
+        run: bash modules/M01-application/azure-lab/apply.sh
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           global-json-file: .work/eshop/global.json
@@ -29,6 +32,7 @@ jobs:
         working-directory: .work/eshop
         env:
           UseFoundry: 'false'
+          AarmM01Lab: 'true'
           Azure__Location: westeurope
         run: |
           umask 077
@@ -56,10 +60,18 @@ jobs:
       - name: Inventory cost-relevant fields only
         run: |
           python3 modules/M01-application/inspect-template.py "$RUNNER_TEMP/m01-arm" "$RUNNER_TEMP/m01-inventory/resource-inventory.json"
+      - name: Verify fixed scale and CPU/RAM limits
+        run: python3 modules/M01-application/azure-lab/check-profile.py "$RUNNER_TEMP/m01-inventory/resource-inventory.json" "$RUNNER_TEMP/m01-inventory/profile-check.json"
+      - name: Retrieve public EUR retail rate candidates
+        run: python3 modules/M01-application/azure-lab/retail-rates.py "$RUNNER_TEMP/m01-inventory/retail-rates.json"
       - name: Save sanitized inventory
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: m01-azure-offline-inventory
-          path: ${{ runner.temp }}/m01-inventory/resource-inventory.json
+          path: |
+            ${{ runner.temp }}/m01-inventory/resource-inventory.json
+            ${{ runner.temp }}/m01-inventory/profile-check.json
+            ${{ runner.temp }}/m01-inventory/retail-rates.json
           if-no-files-found: error
           retention-days: 30

@@ -1,0 +1,67 @@
+--- a/src/eShop.AppHost/AppHost.cs
++++ b/src/eShop.AppHost/AppHost.cs
+@@ -1,4 +1,5 @@
+ ﻿using eShop.AppHost;
++using Azure.Provisioning.AppContainers;
+ 
+ var builder = DistributedApplication.CreateBuilder(args);
+ 
+@@ -44,12 +45,12 @@
+     .WithHttpHealthCheck("/health")
+     .WithEnvironment("Identity__Url", identityEndpoint);
+ 
+-builder.AddDotnetProject("order-processor", "../OrderProcessor")
++var orderProcessor = builder.AddDotnetProject("order-processor", "../OrderProcessor")
+     .WithReference(rabbitMq).WaitFor(rabbitMq)
+     .WithReference(orderDb)
+     .WaitFor(orderingApi); // wait for the orderingApi to be ready because that contains the EF migrations
+     
+-builder.AddDotnetProject("payment-processor", "../PaymentProcessor")
++var paymentProcessor = builder.AddDotnetProject("payment-processor", "../PaymentProcessor")
+     .WithReference(rabbitMq).WaitFor(rabbitMq);
+ 
+ var webHooksApi = builder.AddDotnetProject("webhooks-api", "../Webhooks.API")
+@@ -58,7 +59,7 @@
+     .WithEnvironment("Identity__Url", identityEndpoint);
+ 
+ // Reverse proxies
+-builder.AddYarp("mobile-bff")
++var mobileBff = builder.AddYarp("mobile-bff")
+     .WithExternalHttpEndpoints()
+     .ConfigureMobileBffRoutes(catalogApi, orderingApi, identityApi);
+ 
+@@ -101,7 +102,34 @@
+            .WithEnvironment("WebhooksWebClient", webhooksClient.GetEndpoint(launchProfileName))
+            .WithEnvironment("WebAppClient", webApp.GetEndpoint(launchProfileName));
+ 
++// AARM M01: opt-in, short-lived Azure demo profile; no change to application business logic.
++if (bool.TryParse(builder.Configuration["AarmM01Lab"], out var aarmLab) && aarmLab)
++{
++    redis.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    rabbitMq.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 1, "2Gi"));
++    postgres.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 1, "2Gi"));
++    identityApi.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    basketApi.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    catalogApi.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    orderingApi.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    orderProcessor.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    paymentProcessor.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    webHooksApi.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    mobileBff.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    webhooksClient.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++    webApp.PublishAsAzureContainerApp((_, app) => ConfigureLab(app, 0.5, "1Gi"));
++}
++
+ builder.Build().Run();
++
++static void ConfigureLab(ContainerApp app, double cpu, string memory)
++{
++    var template = app.Template.Value!;
++    template.Scale = new ContainerAppScale { MinReplicas = 1, MaxReplicas = 1 };
++    var container = template.Containers.Single().Value!;
++    container.Resources.Cpu = cpu;
++    container.Resources.Memory = memory;
++}
+ 
+ // For test use only.
+ // Looks for an environment variable that forces the use of HTTP for all the endpoints. We

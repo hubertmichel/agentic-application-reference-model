@@ -10,6 +10,9 @@
 ## Prévisualisation sans abonnement
 Le workflow **M01 Azure offline preview** installe Aspire CLI 17.0.0 et génère des artefacts par `aspire publish`, sans login Azure, sans OIDC ni provisioning. Il compile les fichiers Bicep localement et publie uniquement un inventaire de types, SKUs, CPU, mémoire et échelle, avec champs inconnus explicitement signalés. Les modules imbriqués peuvent répéter les ressources ; ne pas sommer les entrées avant revue. En cas d’échec ou d'expressions non résolues, générer et examiner le plan dans une session de test contrôlée. Cette étape ne vaut pas autorisation de déployer.
 
+## Profil laboratoire borné et connexion OIDC
+Utiliser le [profil Azure M01](azure-lab/README.md) et le [préflight OIDC en lecture seule](oidc-preflight.fr.md). Le profil n'est accepté que si les Bicep compilés prouvent les 13 applications à un seul réplica, avec CPU et mémoire explicitement dimensionnés. Pour l'Azure réel, le chemin d'authentification/provisioning devra être revu ; ne pas élever les droits Reader du préflight. Le parcours historique interactif ci-dessous reste une référence ; ne pas lancer de déploiement sans avoir revu la procédure pour le groupe dédié et les limites.
+
 ## G3 — Préflight et revue de coût
 
 Depuis le checkout eShop figé dont les tests locaux ont réussi :

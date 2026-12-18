@@ -16,6 +16,8 @@ jobs:
           test "$code" -eq 2
       - run: python3 modules/M01-application/test-summary.py
       - run: python3 modules/M01-application/test-inspect-template.py
+      - run: bash -n modules/M01-application/azure-lab/apply.sh
+      - run: python3 modules/M01-application/azure-lab/test-profile.py
       - run: |
           for f in README.md README.fr.md acceptance.md upstream.sha azure-runbook.fr.md architecture.mmd journal.md; do
             test -s "modules/M01-application/$f" || exit 1
