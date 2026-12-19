@@ -32,3 +32,5 @@ jobs:
           diff -u sre.assessment.synthetic.json "$RUNNER_TEMP/sre.assessment.synthetic.json"
           python3 sre_review.py --response sre.review.observed.json --provenance OPERATOR_TRANSCRIBED > "$RUNNER_TEMP/sre.assessment.observed.json"
           diff -u sre.assessment.observed.json "$RUNNER_TEMP/sre.assessment.observed.json"
+          python3 acceptance.py > "$RUNNER_TEMP/acceptance.payment.json"
+          diff -u acceptance.payment.json "$RUNNER_TEMP/acceptance.payment.json"
