@@ -1,0 +1,88 @@
+name: M01 Azure functional smoke
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: HTTPS origin of your dedicated West Europe M01 eShop webapp (no path)
+        required: true
+        type: string
+      confirmation:
+        description: Enter TEST-DEMO-M01 to confirm ownership and one synthetic order
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: m01-azure-functional-smoke
+  cancel-in-progress: false
+jobs:
+  cloud-journeys:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate explicit test scope
+        env:
+          TARGET: ${{ inputs.target }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          [[ "$CONFIRMATION" == TEST-DEMO-M01 ]]
+          [[ "$TARGET" =~ ^https://webapp\.[a-z0-9-]+\.westeurope\.azurecontainerapps\.io/?$ ]]
+          echo "ESHOP_CLOUD_URL=${TARGET%/}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: bash modules/M01-application/bootstrap.sh
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Install pinned upstream browser tests
+        working-directory: .work/eshop
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run existing upstream journeys against the live synthetic lab
+        working-directory: .work/eshop
+        env:
+          USERNAME1: bob
+          # Public seeded upstream DEMO credential (never use real data).
+          PASSWORD: 'Pass123$'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/m01-cloud-playwright.json
+        run: |
+          set -euo pipefail
+          umask 077
+          log="$(mktemp "$RUNNER_TEMP/m01-cloud.XXXXXX")"
+          trap 'rm -f -- "$log" "$PLAYWRIGHT_JSON_OUTPUT_FILE"; rm -rf -- playwright/.auth test-results' EXIT
+          cat > playwright.cloud.config.ts <<'EOF'
+          import config from './playwright.config';
+          import { defineConfig } from '@playwright/test';
+          export default defineConfig({
+            ...config,
+            webServer: undefined,
+            retries: 0,
+            workers: 1,
+            reporter: [['json']],
+            use: {
+              ...config.use,
+              baseURL: process.env.ESHOP_CLOUD_URL,
+              trace: 'off',
+              screenshot: 'off',
+              video: 'off',
+            },
+          });
+          EOF
+          set +e
+          npx playwright test --config playwright.cloud.config.ts >"$log" 2>&1
+          rc=$?
+          set -e
+          python3 ../../modules/M01-application/summarize-playwright.py "$PLAYWRIGHT_JSON_OUTPUT_FILE" "$RUNNER_TEMP/m01-cloud-evidence/result.json"
+          exit "$rc"
+      - name: Save aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: m01-cloud-evidence
+          path: ${{ runner.temp }}/m01-cloud-evidence/result.json
+          if-no-files-found: warn
+          retention-days: 30
