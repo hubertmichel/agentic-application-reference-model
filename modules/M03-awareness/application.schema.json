@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AARM M03.1 – Contoso Commerce lab01",
+  "type": "object",
+  "required": [
+    "schema",
+    "application_id",
+    "display_name",
+    "source",
+    "environment",
+    "declared_components",
+    "historical_evidence",
+    "runtime",
+    "allowed_actions",
+    "references_relative_to_modules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aarm.m03.application.v1"
+    },
+    "application_id": {
+      "const": "contoso-commerce"
+    },
+    "display_name": {
+      "const": "Contoso Commerce"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "revision"
+      ],
+      "properties": {
+        "repository": {
+          "const": "dotnet/eShop"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 40,
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "id",
+        "platform",
+        "region"
+      ],
+      "properties": {
+        "id": {
+          "const": "lab01"
+        },
+        "platform": {
+          "const": "Azure Container Apps"
+        },
+        "region": {
+          "const": "westeurope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "declared_components": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "application",
+              "infrastructure"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "historical_evidence": {
+      "type": "object",
+      "required": [
+        "window_utc",
+        "application_count",
+        "traces"
+      ],
+      "properties": {
+        "window_utc": {
+          "type": "object",
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "const": "2026-12-19T12:53:09Z"
+            },
+            "end": {
+              "const": "2026-12-19T13:53:09Z"
+            }
+          },
+          "additionalProperties": false
+        },
+        "application_count": {
+          "const": 13
+        },
+        "traces": {
+          "const": "not_measured"
+        }
+      },
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "deployed_revision",
+        "current_health"
+      ],
+      "properties": {
+        "deployed_revision": {
+          "const": null
+        },
+        "current_health": {
+          "const": "unknown"
+        }
+      },
+      "additionalProperties": false
+    },
+    "allowed_actions": {
+      "const": []
+    },
+    "references_relative_to_modules": {
+      "const": [
+        "M01-application/upstream.sha",
+        "M02-observability/dependency-map.json",
+        "M02-observability/evidence/2026-12-19-baseline.json"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "aarm.m03.application.v1",
+  "application_id": "contoso-commerce",
+  "display_name": "Contoso Commerce",
+  "source": {
+    "repository": "dotnet/eShop",
+    "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd"
+  },
+  "environment": {
+    "id": "lab01",
+    "platform": "Azure Container Apps",
+    "region": "westeurope"
+  },
+  "declared_components": [
+    {
+      "id": "basket-api",
+      "kind": "application"
+    },
+    {
+      "id": "catalog-api",
+      "kind": "application"
+    },
+    {
+      "id": "eventbus",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "identity-api",
+      "kind": "application"
+    },
+    {
+      "id": "mobile-bff",
+      "kind": "application"
+    },
+    {
+      "id": "order-processor",
+      "kind": "application"
+    },
+    {
+      "id": "ordering-api",
+      "kind": "application"
+    },
+    {
+      "id": "payment-processor",
+      "kind": "application"
+    },
+    {
+      "id": "postgres",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "redis",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "webapp",
+      "kind": "application"
+    },
+    {
+      "id": "webhooks-api",
+      "kind": "application"
+    },
+    {
+      "id": "webhooksclient",
+      "kind": "application"
+    }
+  ],
+  "historical_evidence": {
+    "window_utc": {
+      "start": "2026-12-19T12:53:09Z",
+      "end": "2026-12-19T13:53:09Z"
+    },
+    "application_count": 13,
+    "traces": "not_measured"
+  },
+  "runtime": {
+    "deployed_revision": null,
+    "current_health": "unknown"
+  },
+  "allowed_actions": [],
+  "references_relative_to_modules": [
+    "M01-application/upstream.sha",
+    "M02-observability/dependency-map.json",
+    "M02-observability/evidence/2026-12-19-baseline.json"
+  ]
+}

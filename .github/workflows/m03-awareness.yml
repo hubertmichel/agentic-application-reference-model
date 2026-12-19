@@ -1,0 +1,21 @@
+name: M03 awareness
+on:
+  pull_request:
+    paths:
+      - 'modules/M03-awareness/**'
+      - 'modules/M01-application/upstream.sha'
+      - 'modules/M02-observability/dependency-map.json'
+      - 'modules/M02-observability/evidence/2026-12-19-baseline.json'
+      - '.github/workflows/m03-awareness.yml'
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: python3 modules/M03-awareness/identity.py
+      - run: python3 -m unittest discover -s modules/M03-awareness -p 'test_*.py' -v
