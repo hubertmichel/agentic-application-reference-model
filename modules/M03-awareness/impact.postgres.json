@@ -1,0 +1,59 @@
+{
+  "hypothetical_loss": "postgres",
+  "observed_incident": false,
+  "direct": [
+    "catalog-api",
+    "identity-api",
+    "order-processor",
+    "ordering-api",
+    "webhooks-api"
+  ],
+  "indirect": [
+    "basket-api",
+    "mobile-bff",
+    "webapp",
+    "webhooksclient"
+  ],
+  "possible_paths": {
+    "catalog-api": [
+      "catalog-api",
+      "postgres"
+    ],
+    "identity-api": [
+      "identity-api",
+      "postgres"
+    ],
+    "order-processor": [
+      "order-processor",
+      "postgres"
+    ],
+    "ordering-api": [
+      "ordering-api",
+      "postgres"
+    ],
+    "webhooks-api": [
+      "webhooks-api",
+      "postgres"
+    ],
+    "mobile-bff": [
+      "mobile-bff",
+      "catalog-api",
+      "postgres"
+    ],
+    "webapp": [
+      "webapp",
+      "catalog-api",
+      "postgres"
+    ],
+    "basket-api": [
+      "basket-api",
+      "identity-api",
+      "postgres"
+    ],
+    "webhooksclient": [
+      "webhooksclient",
+      "identity-api",
+      "postgres"
+    ]
+  }
+}
