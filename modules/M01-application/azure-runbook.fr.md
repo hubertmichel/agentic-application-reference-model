@@ -3,8 +3,8 @@
 ## Contraintes approuvées
 - Région : `westeurope`.
 - Plafond : 20 € ; session de démonstration courte, proposée à 2 heures maximum, nettoyage compris. Estimation conservatrice exigée avant déploiement ; ne pas promettre un plafond technique.
-- Abonnement hors production autorisé ; groupe **nouveau et dédié**, par exemple `rg-aarm-m01-weu-<suffixe>`. Ne pas réutiliser de ressources existantes ni de groupe partagé.
-- La CI ne reçoit aucun accès Azure. Les opérations suivantes sont réalisées dans une session Azure authentifiée du mainteneur. Aucune valeur d’identification/secrète à commiter.
+- Abonnement Microsoft Azure Sponsorship explicitement choisi (héberge également d’autres projets) ; groupe **précréé, vide et dédié** : `rg-aarm-m01-weu-lab01`. Ne jamais utiliser un autre groupe et ne jamais toucher aux autres ressources.
+- La CI de preview et de tarifs ne reçoit aucun accès Azure. Le préflight distinct reçoit uniquement Reader au groupe exact. Un déploiement éventuel nécessitera une identité ou session distincte, approuvée et strictement bornée. Aucune valeur d’identification/secrète à commiter.
 - Foundry désactivé, aucune donnée réelle. Les conteneurs PostgreSQL, Redis et RabbitMQ de l’exemple sont réservés au laboratoire.
 
 ## Prévisualisation sans abonnement
@@ -25,13 +25,14 @@ az account list-locations --query "[?name=='westeurope'].name" -o tsv
 # Contrôler aussi avec le portail Azure les quotas et disponibilités de la région.
 export Azure__SubscriptionId="$(az account show --query id -o tsv)"
 export Azure__Location=westeurope
-export Azure__ResourceGroup="rg-aarm-m01-weu-<suffixe-unique>"
+export Azure__ResourceGroup="rg-aarm-m01-weu-lab01"
+export AarmM01Lab=true
 export UseFoundry=false
 aspire deploy --list-steps
 aspire publish --list-steps
 ```
 
-Remplacer le suffixe ; aucun identifiant dans les logs publics. Les listes d’étapes sont des inspections de pipeline, **pas** des estimations ARM, ni des garanties de ressources. Utiliser `aspire publish` pour produire les artefacts à analyser si les étapes sont jugées non provisionnantes pour la révision et le contexte ; examiner les fichiers générés, notamment profils, ressources, SKUs, allocation CPU/mémoire, min/max de réplicas, réseau, stockage, registre et logs. Si une étape est incertaine, arrêter et revoir le modèle.
+Vérifier le groupe exact, appliquer le patch Azure-only via `azure-lab/apply.sh` et utiliser Aspire CLI 17.0.0. Aucun identifiant dans les logs publics. Les listes d’étapes sont des inspections de pipeline, **pas** des estimations ARM, ni des garanties de ressources. Utiliser `aspire publish` pour produire les artefacts à analyser si les étapes sont jugées non provisionnantes pour la révision et le contexte ; examiner les fichiers générés, notamment profils, ressources, SKUs, allocation CPU/mémoire, min/max de réplicas, réseau, stockage, registre et logs. Si une étape est incertaine, arrêter et revoir le modèle.
 
 Avant toute exécution de `aspire deploy`, calculer une estimation avec [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/), tarifs West Europe en EUR (ou devise et conversion justifiée). Ne compter aucun crédit gratuit supposé disponible. Enregistrer estimation et date :
 
@@ -47,13 +48,7 @@ Ajouter la durée totale création + essai + destruction et une marge pour le re
 
 ## G4 — Déploiement manuel après approbation G3
 
-Confirmer que le groupe cible n’existe pas et n’accueillera que ce laboratoire :
-```bash
-az group exists --name "$Azure__ResourceGroup" --subscription "$Azure__SubscriptionId"
-# Attendu false avant création initiale. Sinon, STOP.
-# Reconfirmer le plan, l'estimation et l'heure d'arrêt.
-aspire deploy
-```
+**BLOQUÉ pour ce pilote tant que le chemin de provisioning n'est pas corrigé et validé.** Le groupe est précréé, vide et contrôlé par le préflight. Le modèle Aspire publié inclut une création au scope souscription et une attribution RBAC. Ne pas exécuter `aspire deploy` tel quel. Vérifier le [plan de revue cloud](cloud-gate.fr.md) : le chemin doit réutiliser exactement le groupe précréé, éviter toute création de groupe et toute permission au scope souscription, isoler l'attribution RBAC nécessaire et passer une validation/what-if du plan avant autorisation.
 
 Le processus natif provisionne des ressources et peut facturer dès le démarrage. Interrompre en cas d’écart au plan et nettoyer les ressources partielles. Ne pas publier de jeton ou de sortie complète contenant des valeurs sensibles.
 ```bash

@@ -1,0 +1,32 @@
+name: M01 Azure retail rates (public only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/m01-azure-rates.yml'
+      - 'modules/M01-application/azure-lab/retail-rates.py'
+      - 'modules/M01-application/azure-lab/test-rates.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: python3 modules/M01-application/azure-lab/test-rates.py
+      - name: Fetch West Europe public rate candidates (no Azure credentials)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/m01-rates"
+          python3 modules/M01-application/azure-lab/retail-rates.py "$RUNNER_TEMP/m01-rates/retail-rates.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save public rate candidates
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: m01-public-retail-rates
+          path: ${{ runner.temp }}/m01-rates/retail-rates.json
+          if-no-files-found: warn
+          retention-days: 30
