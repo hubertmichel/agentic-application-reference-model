@@ -30,3 +30,15 @@ Depuis la racine du dépôt avec Python 3.10 ou plus récent, sans paquet suppl�
 **Coût et nettoyage.** Aucun appel Azure, secret ou déploiement. Seul le temps du runner GitHub dépend du forfait. Les tests suppriment leurs copies temporaires. Le nettoyage du laboratoire M01/M02 reste distinct.
 
 **Suite proposée.** M03.2 construira les relations entre identifiants déclarés. M03.3 devra vérifier la fraîcheur des observations avant de qualifier la santé. Les changements, la synthèse, la consultation en lecture seule et la recette pédagogique suivront.
+
+## M03.2 — Graphe et impact potentiel
+
+Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépendances déclarées. Une flèche va du consommateur vers sa dépendance. Pour simuler une perte, le calcul remonte les flèches en largeur et retient un plus court chemin par consommateur. Il exclut les rappels et attentes de démarrage. Une référence d’identité ou une route ne prouve aucun appel effectif.
+
+    python3 modules/M03-awareness/graph.py --impact postgres
+    python3 modules/M03-awareness/graph.py --impact redis
+    python3 -m unittest discover -s modules/M03-awareness -p 'test_*.py' -v
+
+[Scénario PostgreSQL](impact.postgres.json) — cinq consommateurs directs et quatre indirects. Vérifier en priorité l’affichage du catalogue, la connexion et les commandes. Tester le panier séparément car son chemin passe par la configuration d’identité. Le nombre de clients en échec reste inconnu.
+
+[Deux variantes et recette](views.fr.md) • [Azure Monitor](azure.catalog.arm.json) • [Grafana](grafana.dashboard.json). Après revue des sources, graph.py --write régénère les quatre fichiers JSON de M03.2. Le paramètre --impact modifie uniquement le rapport du terminal.
