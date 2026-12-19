@@ -66,3 +66,12 @@ jobs:
           az bicep build --file azure.eshop.bicep --outfile "$RUNNER_TEMP/eshop.json"
           az bicep build-params --file azure.eshop.lab01.bicepparam --outfile "$RUNNER_TEMP/eshop-lab01.json"
           python3 check_bicep.py "$RUNNER_TEMP/catalog.json" "$RUNNER_TEMP/lab01.json" "$RUNNER_TEMP/eshop.json" "$RUNNER_TEMP/eshop-lab01.json"
+  health-pricing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Read public EUR health meters (no Azure credentials)
+        run: python3 modules/M03-awareness/health_rates.py
