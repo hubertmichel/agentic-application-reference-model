@@ -25,7 +25,8 @@ def build(incident, evidence, capture, burn):
     if (event["source"] != "Azure Monitor alert history, minute precision"
             or event["rule"] != alert["rule"] or event["journey"] != alert["journey"]
             or event["objective"] != alert["objective"]
-            or type(event["severity"]) is not int or event["severity"] != incident["severity"]
+            or type(event["severity"]) is not int or type(incident["severity"]) is not int
+            or event["severity"] != incident["severity"]
             or type(event["rows"]) is not int or event["rows"] != 1
             or burn["date"] + "T" + event["fired"] != alert["fired"]
             or burn["date"] + "T" + event["resolved"] != alert["resolved"]
