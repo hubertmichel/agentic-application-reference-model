@@ -34,8 +34,8 @@ The AARM local workflow runs these independently on ephemeral GitHub-hosted runn
 
 ## Azure after local acceptance
 
-The upstream AppHost already defines an Azure Container Apps environment. Use native Aspire CLI (not the older azd path): [documented deployment](https://aspire.dev/deployment/azure/container-apps/). The detailed [French runbook](azure-runbook.fr.md) establishes West Europe, a user-approved €20 ceiling, a short dedicated sandbox, resource plan/cost review before any deployment, and verified cleanup. Budgets alert but do not hard-stop consumption. No Azure credentials or provisioning in CI. PostgreSQL, Redis and RabbitMQ containers are evaluation-only.
+The upstream AppHost already defines an Azure Container Apps environment. Use native Aspire CLI (not the older azd path): [documented deployment](https://aspire.dev/deployment/azure/container-apps/). The detailed [French runbook](azure-runbook.fr.md) establishes West Europe, a user-approved €20 ceiling, a short dedicated sandbox, resource plan/cost review before any deployment, and verified cleanup. Budgets alert but do not hard-stop consumption. Local tests, offline previews and public tariff queries use no Azure credentials. The separate manually triggered OIDC preflight uses Reader only on the dedicated M01 group, with protected environment approval; no provisioning in CI. See the [existing-foundations candidate](azure-lab/deployment-candidate.fr.md). PostgreSQL, Redis and RabbitMQ containers are evaluation-only.
 
 [Acceptance](acceptance.md) · [Architecture](architecture.mmd) · [Journal](journal.md).
 
-Status: implementation prepared, runtime results pending; no deployment or runtime autonomy claimed.
+Status: local baseline and read-only preflight verified; cloud deployment remains blocked by G3. See the [cloud gate](cloud-gate.fr.md).

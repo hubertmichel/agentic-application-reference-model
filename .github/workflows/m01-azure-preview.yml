@@ -45,7 +45,14 @@ jobs:
         env:
           UseFoundry: 'false'
           AarmM01Lab: 'true'
+          AarmM01Existing: 'true'
           Azure__Location: westeurope
+          Azure__ResourceGroup: rg-aarm-m01-weu-lab01
+          Azure__AllowResourceGroupCreation: 'false'
+          Parameters__existingResourceGroup: rg-aarm-m01-weu-lab01
+          Parameters__existingAcrName: acraarmm01preview
+          Parameters__existingEnvName: cae-aarm-m01-weu-lab01
+          Parameters__existingIdentityName: id-aarm-m01-acrpull
         run: |
           umask 077
           mkdir -p "$RUNNER_TEMP/m01-inventory"
@@ -70,20 +77,26 @@ jobs:
           done < <(find "$RUNNER_TEMP/m01-preview" -type f -name '*.bicep' -print0 | sort -z)
           test "$n" -gt 0
       - name: Inventory cost-relevant fields only
+        id: inventory
         run: |
           python3 modules/M01-application/inspect-template.py "$RUNNER_TEMP/m01-arm" "$RUNNER_TEMP/m01-inventory/resource-inventory.json"
       - name: Verify fixed scale and CPU/RAM limits
         run: python3 modules/M01-application/azure-lab/check-profile.py "$RUNNER_TEMP/m01-inventory/resource-inventory.json" "$RUNNER_TEMP/m01-inventory/profile-check.json"
-      - name: Retrieve public retail rate candidates (EUR, USD fallback)
-        run: python3 modules/M01-application/azure-lab/retail-rates.py "$RUNNER_TEMP/m01-inventory/retail-rates.json"
+      - name: Verify the existing-foundations path and compile bootstrap separately
+        run: |
+          python3 modules/M01-application/azure-lab/test-existing-profile.py
+          python3 modules/M01-application/azure-lab/check-existing-profile.py "$RUNNER_TEMP/m01-inventory/resource-inventory.json" "$RUNNER_TEMP/m01-inventory/existing-check.json"
+          az bicep build --file modules/M01-application/azure-lab/bootstrap.bicep --outfile "$RUNNER_TEMP/m01-bootstrap.json"
+          python3 modules/M01-application/azure-lab/check-existing-profile.py --bootstrap "$RUNNER_TEMP/m01-bootstrap.json" "$RUNNER_TEMP/m01-inventory/bootstrap-check.json"
       - name: Save sanitized inventory
-        if: always()
+        if: always() && steps.inventory.outcome == 'success'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: m01-azure-offline-inventory
           path: |
             ${{ runner.temp }}/m01-inventory/resource-inventory.json
             ${{ runner.temp }}/m01-inventory/profile-check.json
-            ${{ runner.temp }}/m01-inventory/retail-rates.json
+            ${{ runner.temp }}/m01-inventory/existing-check.json
+            ${{ runner.temp }}/m01-inventory/bootstrap-check.json
           if-no-files-found: error
           retention-days: 30
