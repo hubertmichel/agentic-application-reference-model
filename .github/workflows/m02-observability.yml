@@ -1,0 +1,72 @@
+name: M02 observability baseline
+on:
+  pull_request:
+    paths:
+      - 'modules/M02-observability/**'
+      - '.github/workflows/m02-observability.yml'
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Enter OBSERVE-M02 to read existing dedicated M01 lab telemetry
+        type: string
+        required: true
+      expires_utc:
+        description: Approved lab expiration in UTC (YYYY-MM-DDTHH:MM:SSZ)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: m02-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s modules/M02-observability -p 'test_*.py' -v
+  read-existing-lab:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'hubertmichel/agentic-application-reference-model'
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: aarm-m01-azure-preflight
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AARM_RESOURCE_GROUP: ${{ vars.AARM_RESOURCE_GROUP }}
+      M02_CONFIRMATION: ${{ inputs.confirmation }}
+      M02_EXPIRY_UTC: ${{ inputs.expires_utc }}
+      AZURE_CORE_OUTPUT: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Require authorized scope and remaining lab window
+        run: |
+          test "$M02_CONFIRMATION" = OBSERVE-M02
+          test "$AARM_RESOURCE_GROUP" = rg-aarm-m01-weu-lab01
+          cd modules/M02-observability
+          python3 -c 'import os; from snapshot import check_window; check_window(os.environ["M02_EXPIRY_UTC"])'
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Install official CLI log analytics extension on runner
+        run: az extension add --name log-analytics --allow-preview true --only-show-errors --output none
+      - name: Read existing lab only; publish aggregate evidence
+        run: python3 modules/M02-observability/snapshot.py "$RUNNER_TEMP/m02-evidence/snapshot.json"
+      - name: Upload numeric evidence only
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: m02-platform-baseline
+          path: ${{ runner.temp }}/m02-evidence/snapshot.json
+          if-no-files-found: warn
+          retention-days: 30
