@@ -1,0 +1,100 @@
+{
+  "before": {
+    "utc": "2026-12-19T18:23:56.178Z",
+    "healthy": 15,
+    "memoryPercent": {
+      "webapp": 11,
+      "catalog-api": 15,
+      "postgres": 7,
+      "mobile-bff": 4,
+      "webhooksclient": 4,
+      "order-processor": 6,
+      "payment-processor": 3,
+      "ordering-api": 11,
+      "webhooks-api": 7,
+      "basket-api": 6,
+      "identity-api": 12,
+      "redis": 0,
+      "eventbus": 5
+    }
+  },
+  "pilot": {
+    "id": 1,
+    "start": "2026-12-19T18:24:42.252Z",
+    "result": "selector_case_timeout"
+  },
+  "attempts": [
+    {
+      "id": 1,
+      "start": "2026-12-19T18:25:11.138Z",
+      "ms": 378,
+      "match": true,
+      "anonymous": true,
+      "http": null
+    },
+    {
+      "id": 2,
+      "start": "2026-12-19T18:25:16.245Z",
+      "ms": 355,
+      "match": true,
+      "anonymous": true,
+      "http": null
+    },
+    {
+      "id": 3,
+      "start": "2026-12-19T18:25:16.898Z",
+      "ms": 327,
+      "match": true,
+      "anonymous": true,
+      "http": null
+    },
+    {
+      "id": 4,
+      "start": "2026-12-19T18:25:17.556Z",
+      "ms": 407,
+      "match": true,
+      "anonymous": true,
+      "http": null
+    },
+    {
+      "id": 5,
+      "start": "2026-12-19T18:25:18.251Z",
+      "ms": 371,
+      "match": true,
+      "anonymous": true,
+      "http": null
+    }
+  ],
+  "after": {
+    "utc": "2026-12-19T18:25:31.620Z",
+    "healthy": 15,
+    "memoryPercent": {
+      "webapp": 11,
+      "catalog-api": 15,
+      "postgres": 7,
+      "mobile-bff": 4,
+      "webhooksclient": 4,
+      "order-processor": 6,
+      "payment-processor": 3,
+      "ordering-api": 11,
+      "webhooks-api": 7,
+      "basket-api": 6,
+      "identity-api": 12,
+      "redis": 0,
+      "eventbus": 5
+    }
+  },
+  "source": "Shared browser profile, new tabs, UI visibility only",
+  "product": "Adventurer GPS Watch",
+  "priceUSD": "199.99",
+  "path": "/item/99",
+  "webappAllRoutesLast15min": {
+    "utc": "2026-12-19T18:26:19.151Z",
+    "codes": [
+      "200",
+      "304",
+      "101",
+      "302"
+    ]
+  }
+}
