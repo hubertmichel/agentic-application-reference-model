@@ -1,12 +1,43 @@
+diff --git a/src/eShop.AppHost/AppHost.cs b/src/eShop.AppHost/AppHost.cs
+index 1951626..98fef10 100644
 --- a/src/eShop.AppHost/AppHost.cs
 +++ b/src/eShop.AppHost/AppHost.cs
-@@ -1,4 +1,5 @@
+@@ -1,9 +1,33 @@
  ﻿using eShop.AppHost;
 +using Azure.Provisioning.AppContainers;
  
  var builder = DistributedApplication.CreateBuilder(args);
  
-@@ -44,12 +45,12 @@
+ builder.AddForwardedHeaders();
+-builder.AddAzureContainerAppEnvironment("aca");
++var aca = builder.AddAzureContainerAppEnvironment("aca");
++
++// Reuse the four pre-provisioned lab foundations. The preview identity remains Reader.
++if (bool.TryParse(builder.Configuration["AarmM01Existing"], out var existing) && existing)
++{
++    if (!bool.TryParse(builder.Configuration["AarmM01Lab"], out var lab) || !lab
++        || !string.Equals(builder.Configuration["Azure:AllowResourceGroupCreation"], "false", StringComparison.OrdinalIgnoreCase)
++        || builder.Configuration["Azure:ResourceGroup"] != "rg-aarm-m01-weu-lab01"
++        || builder.Configuration["Azure:Location"] != "westeurope"
++        || builder.Configuration["Parameters:existingResourceGroup"] != "rg-aarm-m01-weu-lab01"
++        || builder.Configuration["Parameters:existingEnvName"] != "cae-aarm-m01-weu-lab01"
++        || builder.Configuration["Parameters:existingIdentityName"] != "id-aarm-m01-acrpull"
++        || !string.Equals(builder.Configuration["UseFoundry"], "false", StringComparison.OrdinalIgnoreCase))
++        throw new InvalidOperationException("M01 existing lab requires the bounded profile, existing group and exact environment settings.");
++
++    var resourceGroup = builder.AddParameter("existingResourceGroup");
++    var acr = builder.AddAzureContainerRegistry("m01-acr")
++        .AsExisting(builder.AddParameter("existingAcrName"), resourceGroup);
++    var pullIdentity = builder.AddAzureUserAssignedIdentity("m01-acr-pull")
++        .AsExisting(builder.AddParameter("existingIdentityName"), resourceGroup);
++    aca.AsExisting(builder.AddParameter("existingEnvName"), resourceGroup)
++        .WithAzureContainerRegistry(acr)
++        .WithAcrPullIdentity(pullIdentity);
++}
+ 
+ var redis = builder.AddRedis("redis");
+ var rabbitMq = builder.AddRabbitMQ("eventbus")
+@@ -44,12 +68,12 @@ var orderingApi = builder.AddDotnetProject("ordering-api", "../Ordering.API")
      .WithHttpHealthCheck("/health")
      .WithEnvironment("Identity__Url", identityEndpoint);
  
@@ -21,7 +52,7 @@
      .WithReference(rabbitMq).WaitFor(rabbitMq);
  
  var webHooksApi = builder.AddDotnetProject("webhooks-api", "../Webhooks.API")
-@@ -58,7 +59,7 @@
+@@ -58,7 +82,7 @@ var webHooksApi = builder.AddDotnetProject("webhooks-api", "../Webhooks.API")
      .WithEnvironment("Identity__Url", identityEndpoint);
  
  // Reverse proxies
@@ -30,7 +61,7 @@
      .WithExternalHttpEndpoints()
      .ConfigureMobileBffRoutes(catalogApi, orderingApi, identityApi);
  
-@@ -101,7 +102,34 @@
+@@ -101,8 +125,35 @@ identityApi.WithEnvironment("BasketApiClient", basketApi.GetEndpoint("http"))
             .WithEnvironment("WebhooksWebClient", webhooksClient.GetEndpoint(launchProfileName))
             .WithEnvironment("WebAppClient", webApp.GetEndpoint(launchProfileName));
  
@@ -53,7 +84,7 @@
 +}
 +
  builder.Build().Run();
-+
+ 
 +static void ConfigureLab(ContainerApp app, double cpu, string memory)
 +{
 +    var template = app.Template;
@@ -62,6 +93,7 @@
 +    container.Resources.Cpu = cpu;
 +    container.Resources.Memory = memory;
 +}
- 
++
  // For test use only.
  // Looks for an environment variable that forces the use of HTTP for all the endpoints. We
+ // are doing this for ease of running the Playwright tests in CI.
