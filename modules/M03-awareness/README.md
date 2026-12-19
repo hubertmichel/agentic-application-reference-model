@@ -41,3 +41,7 @@ CI compiles Bicep and checks parity with the generated ARM reference without dep
 ## M03.2e — Full eShop verification
 
 [Updated comparison](comparison.fr.md) · [Deployment evidence](deployment.eshop.json). All 37 additions succeeded. The 13 components and 25 dependencies match Grafana exactly. Azure also includes a root, a catalog journey and six structural links. The portal validated the incremental ARM subset without a separate ARM what-if. Service health remains unmeasured.
+
+## M03.3 — Live memory pressure
+
+[Runbook and evidence](dynamic.fr.md) · [Portal dashboard](grafana.memory.v2.json) · [Portable dashboard](grafana.memory.json). All 13 Azure Container Apps have a memory metric signal. Do not redeploy the topology-only template over instrumented entities. Memory health alone does not establish journey availability.

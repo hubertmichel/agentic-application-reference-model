@@ -52,3 +52,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 [Procédure et contrôles](health.fr.md) pour les 10 modules applicatifs, les 3 composants d’infrastructure et leurs 25 dépendances.
 
 [Comparatif après déploiement](comparison.fr.md) · [Relevé des 37 opérations et des 31 relations](deployment.eshop.json). Le Designer Azure et Grafana couvrent les mêmes 13 composants et 25 dépendances.
+
+## M03.3 — Pression mémoire en direct
+
+[Recette illustrée et procédure](dynamic.fr.md) · [Mesures relevées](health.observed.json) · [Grafana intégré](grafana.memory.v2.json) · [Grafana portable](grafana.memory.json). Le Bicep de topologie seul ne préserve pas les signaux. Lire la procédure avant tout redéploiement.

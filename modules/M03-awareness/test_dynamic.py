@@ -40,3 +40,16 @@ class MemoryTests(unittest.TestCase):
                              ("MemoryPercentage", "Average", "PT1M"))
             self.assertEqual([s["value"] for s in p["fieldConfig"]["defaults"]["thresholds"]["steps"]],
                              [None, 80, 90])
+
+    def test_portal(self):
+        portal = json.loads((Path(__file__).parent / "grafana.memory.v2.json").read_text())["spec"]
+        self.assertEqual(len(portal["elements"]), 13)
+        self.assertEqual(portal["timeSettings"]["from"], "now-5m")
+        self.assertEqual(portal["timeSettings"]["autoRefresh"], "1m")
+        for p in dynamic.dashboard()["panels"]:
+            item = portal["elements"][f"panel-{p['id']}"]["spec"]
+            self.assertEqual(item["title"], p["title"])
+            self.assertEqual(item["vizConfig"]["spec"]["fieldConfig"], p["fieldConfig"])
+            query = item["data"]["spec"]["queries"][0]["spec"]["query"]
+            self.assertEqual(query["datasource"]["name"], "azure-monitor")
+            self.assertEqual(query["spec"]["azureMonitor"], p["targets"][0]["azureMonitor"])
