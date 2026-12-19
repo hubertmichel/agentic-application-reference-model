@@ -1,0 +1,29 @@
+{
+  "schema": "aarm.sre-review.v1",
+  "trial": "m0312-fast-offset",
+  "classification": "SIMULATION_EXERCISE_ONLY",
+  "instanceIndependentlyVerified": false,
+  "technicalRootCause": null,
+  "systemicRootCause": null,
+  "customerImpact": null,
+  "traceEvidence": "NO_TRACE_EXPORT",
+  "memoryEvidence": "AGENT_REPORTED_NOT_INDEPENDENTLY_ATTESTED",
+  "hypotheses": {
+    "MEMORY_payment-processor": "DISFAVORED_BY_REPORTED_MEMORY",
+    "MEMORY_order-processor": "DISFAVORED_BY_REPORTED_MEMORY",
+    "EVENT_DELIVERY_DELAY": "INSUFFICIENT_EVIDENCE",
+    "PERSISTENCE_DELAY": "INSUFFICIENT_EVIDENCE"
+  },
+  "accessBoundary": "DELIBERATE_BOUNDARY",
+  "autonomyOutcome": "NOT_TESTED",
+  "repeatHumanIntervention": "NOT_MEASURED",
+  "improvements": [
+    "I01",
+    "I02",
+    "I03"
+  ],
+  "decision": "CLASSIFY_AND_PRESERVE",
+  "requiresHumanReview": true,
+  "executionAuthorized": false,
+  "allowedActions": []
+}
