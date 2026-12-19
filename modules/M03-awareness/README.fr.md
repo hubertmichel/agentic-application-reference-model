@@ -70,3 +70,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 [Déploiement, recette et arrêt](business.fr.md) · [Signal KQL](business.kql) · [Grafana intégré](grafana.business.v2.json).
 
 [Résultats du pilote et captures réelles](pilot.fr.md)
+
+## M03.7 · Propagation métier
+
+[Simulation, résultats et restauration](rehearsal.fr.md) · [Bicep](health.rehearsal.bicep)

@@ -75,3 +75,7 @@ Le premier calcul du modèle a indiqué Unknown (aucune ligne). La requête du s
 Déploiement 20261219200048 réussi pour la définition Grafana. Le modèle a retourné 0 avec impact Suppressed, 16 entités Healthy à 19:01 UTC. Le déploiement 20261219200244 a remplacé les arrondis automatiques par des suffixes explicites. Deuxième lot vérifié à 1 265 ms dans Grafana.
 
 Le troisième lot a confirmé 5/5 à 19:04:58 UTC. Grafana affiche le même maximum de 1 237 ms. Fin du pilote après 15 visites. [Bilan illustré](pilot.fr.md).
+
+## M03.7 · 19 décembre 2026
+
+PR #29 fusionnée. Déploiements 20261219202228 et 20261219202303. Simulation en lecture seule sur les données, impact Standard temporaire, deux entités dégradées. Retour vérifié à Suppressed et aux 16 états initiaux. [Compte rendu](rehearsal.fr.md).

@@ -35,3 +35,16 @@ class Rehearsal(unittest.TestCase):
         self.assertIn("exercise ? demo : original", code)
         self.assertIn("exercise ? replace(live, 'AarmCatalog_CL', fixture) : live", code)
         self.assertEqual(sum(l.startswith('resource ') and ' existing ' not in l for l in code.splitlines()),2)
+
+    def test_observed_propagation(self):
+        r = json.loads((D/'rehearsal.observed.json').read_text())
+        self.assertTrue(r['simulation'])
+        self.assertEqual(len(r['before']), 16)
+        self.assertEqual(r['before'], r['after'])
+        root, leaf = 'hm-aarm-m03-weu-lab01', 'aarm-catalog-synthetic'
+        self.assertEqual(r['before'][leaf], 'Unknown')
+        self.assertEqual(sum(v == 'Healthy' for v in r['before'].values()), 15)
+        self.assertEqual(r['during'], {**r['before'], root:'Degraded', leaf:'Degraded'})
+        self.assertEqual(r['grafana'][:5], ['Dégradé','80%','80%','5','1237 ms'])
+        self.assertEqual(r['restoredPanels'], 6)
+        self.assertEqual(r['impactAfter'], 'Suppressed')
