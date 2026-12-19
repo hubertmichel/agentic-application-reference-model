@@ -1,0 +1,640 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "new-dashboard-template"
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "builtIn": true,
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "query": {
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "group": "grafana",
+            "kind": "DataQuery",
+            "spec": {},
+            "version": "v0"
+          }
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-1": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "AarmJourneys_CL\n| where Journey == \"catalog\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Produit, prix et lien · 2 000 ms. Dernier lot de cinq sur quinze minutes.",
+          "id": 1,
+          "links": [],
+          "title": "Catalogue · mesure",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "text": {
+                  "valueSize": 32
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "Inconnu",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Sain",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Dégradé",
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "2": {
+                          "text": "Indisponible",
+                          "color": "red",
+                          "index": 2
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "AarmJourneys_CL\n| where Journey == \"identity\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Session de test authentifiée et identité attendue · 3000 ms · P1. Dernier lot de cinq sur quinze minutes.",
+          "id": 2,
+          "links": [],
+          "title": "Connexion",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "text": {
+                  "valueSize": 32
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "Inconnu",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Sain",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Dégradé",
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "2": {
+                          "text": "Indisponible",
+                          "color": "red",
+                          "index": 2
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "AarmJourneys_CL\n| where Journey == \"basket\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Ajout, mise à jour de la quantité, puis retrait vérifiés · 3000 ms · P2. Dernier lot de cinq sur quinze minutes.",
+          "id": 3,
+          "links": [],
+          "title": "Panier",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "text": {
+                  "valueSize": 32
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "Inconnu",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Sain",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Dégradé",
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "2": {
+                          "text": "Indisponible",
+                          "color": "red",
+                          "index": 2
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "AarmJourneys_CL\n| where Journey == \"order\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Confirmation et nouvelle commande dans l’historique · 5000 ms · P1. Dernier lot de cinq sur quinze minutes.",
+          "id": 4,
+          "links": [],
+          "title": "Commande",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "text": {
+                  "valueSize": 32
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "Inconnu",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Sain",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Dégradé",
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "2": {
+                          "text": "Indisponible",
+                          "color": "red",
+                          "index": 2
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "AarmJourneys_CL\n| where Journey == \"payment\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Résultat du simulateur corrélé à la commande de test · 10000 ms · P1. Dernier lot de cinq sur quinze minutes.",
+          "id": 5,
+          "links": [],
+          "title": "Paiement fictif",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "value",
+                "justifyMode": "center",
+                "text": {
+                  "valueSize": 32
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "Inconnu",
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "Sain",
+                          "color": "green",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "Dégradé",
+                          "color": "orange",
+                          "index": 1
+                        },
+                        "2": {
+                          "text": "Indisponible",
+                          "color": "red",
+                          "index": 2
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "GridLayout",
+      "spec": {
+        "items": [
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-1"
+              },
+              "height": 6,
+              "width": 8,
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-2"
+              },
+              "height": 6,
+              "width": 8,
+              "x": 8,
+              "y": 0
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-3"
+              },
+              "height": 6,
+              "width": 8,
+              "x": 16,
+              "y": 0
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-4"
+              },
+              "height": 6,
+              "width": 12,
+              "x": 0,
+              "y": 6
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-5"
+              },
+              "height": 6,
+              "width": 12,
+              "x": 12,
+              "y": 6
+            }
+          }
+        ]
+      }
+    },
+    "links": [],
+    "liveNow": false,
+    "preload": false,
+    "tags": [
+      "AARM",
+      "M03.8"
+    ],
+    "timeSettings": {
+      "autoRefresh": "1m",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "fiscalYearStartMonth": 0,
+      "from": "now-15m",
+      "hideTimepicker": true,
+      "timezone": "utc",
+      "to": "now"
+    },
+    "title": "AARM · Parcours clients",
+    "variables": []
+  }
+}

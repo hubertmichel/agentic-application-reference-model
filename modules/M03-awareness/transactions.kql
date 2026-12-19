@@ -1,0 +1,5 @@
+AarmJourneys_CL
+| where Journey == "__ID__" and TimeGenerated between (ago(15m) .. now())
+| top 1 by TimeGenerated desc
+| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0
+| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)

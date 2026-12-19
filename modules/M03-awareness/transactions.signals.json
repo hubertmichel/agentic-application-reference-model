@@ -1,0 +1,32 @@
+[
+  {
+    "id": "catalog",
+    "title": "Catalogue",
+    "check": "Produit, prix et fiche 99",
+    "query": "AarmJourneys_CL\n| where Journey == \"catalog\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "id": "identity",
+    "title": "Connexion",
+    "check": "Session de test authentifiée et identité attendue",
+    "query": "AarmJourneys_CL\n| where Journey == \"identity\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "id": "basket",
+    "title": "Panier",
+    "check": "Ajout, mise à jour de la quantité, puis retrait vérifiés",
+    "query": "AarmJourneys_CL\n| where Journey == \"basket\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "id": "order",
+    "title": "Commande",
+    "check": "Confirmation et nouvelle commande dans l’historique",
+    "query": "AarmJourneys_CL\n| where Journey == \"order\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "id": "payment",
+    "title": "Paiement fictif",
+    "check": "Résultat du simulateur corrélé à la commande de test",
+    "query": "AarmJourneys_CL\n| where Journey == \"payment\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  }
+]
