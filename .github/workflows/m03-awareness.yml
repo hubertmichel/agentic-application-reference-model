@@ -40,6 +40,15 @@ jobs:
             -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.3.2@sha256:ba93c9d192e58b23e064c7f501d453426ccf4a85065bf25b705ab1e98602bfb1
           curl --retry 20 --retry-delay 2 --retry-all-errors --max-time 5 -fsS http://127.0.0.1:3300/api/health
           python3 grafana_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -m venv "$RUNNER_TEMP/aarm-browser"
+          "$RUNNER_TEMP/aarm-browser/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/aarm-browser/bin/python" grafana_capture.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: m03-grafana
+          path: modules/M03-awareness/captures/grafana-*.png
+          if-no-files-found: error
+          retention-days: 7
   bicep:
     runs-on: ubuntu-latest
     timeout-minutes: 5
