@@ -1,4 +1,3 @@
-import copy
 import unittest
 from rca import HERE, M03, build, digest, read
 from diagnosis import diagnose
@@ -89,6 +88,11 @@ class DoubleRcaTests(unittest.TestCase):
 
     def test_boolean_counts_rejected(self):
         self.burn["limits"]["orders"] = False
+        with self.assertRaises(ValueError):
+            self.build()
+        self.burn["limits"]["orders"] = 0
+        self.incident["severity"] = True
+        self.rebind()
         with self.assertRaises(ValueError):
             self.build()
 
