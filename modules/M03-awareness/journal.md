@@ -59,3 +59,9 @@
 ## 19 décembre 2026 · M03.5
 
 [Recette Catalogue](catalog.fr.md). Expiration initiale du sélecteur, casse corrigée, cinq contrôles visuels conformes. Codes HTTP agrégés uniquement. Pilote isolé fourni séparément. Aucun changement de configuration Azure.
+
+## 19 décembre 2026 · M03.6
+
+PR #27 fusionnée après trois contrôles réussis. [Protocole](business.fr.md) pour trois lots, écriture limitée à la règle dédiée, lecture conditionnelle et racine isolée. Les tests de simulation ne constituent pas une preuve de déploiement.
+
+Déploiement CustomDeployment-20261219194750 terminé dans lab01. Table, règle Direct, identité, fédération et deux opérations RBAC réussies. Environnement restreint à main. Contrôle du format régional de l’URL d’ingestion avant lancement. Utilisation des secrets d’environnement pour masquer les valeurs dans Actions.
