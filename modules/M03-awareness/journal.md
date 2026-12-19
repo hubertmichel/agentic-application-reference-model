@@ -1,0 +1,8 @@
+# M03 • Journal du 19 décembre 2026
+
+1. Référence de départ — [fusion M02.4](https://github.com/hubertmichel/agentic-application-reference-model/commit/1ce812e7eed5a483c85edae9dcdf4a663b5bc855). Lecture des sources M01 et M02 sans nouvelle collecte.
+2. M03.0 — Délimitation des preuves. La révision de référence est celle du code eShop. L’état présent du laboratoire reste inconnu.
+3. M03.1 — Génération du manifeste et du schéma. Les 13 identifiants déclarés sont uniques et triés. Les relations restent dans la carte M02.
+4. Recette locale — Neuf tests Python réussis. Vérification complémentaire avec jsonschema Draft 2020-12 du schéma et du manifeste. Rejet de trois variantes contenant une action, un champ supplémentaire ou une santé déclarée à tort.
+5. Intégration — Le workflow M03 contrôle les deux fichiers générés et exécute les tests sur les PR concernées. Consulter les résultats GitHub avant fusion.
+6. Suite — Référencer les 25 relations M02 dans M03.2 et contrôler leurs extrémités. Conserver la distinction entre relations déclarées et opérations observées.

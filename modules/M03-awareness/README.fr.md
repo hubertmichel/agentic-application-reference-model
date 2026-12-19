@@ -1,0 +1,32 @@
+# M03.0 et M03.1 — Identifier Contoso Commerce
+
+Planete IT • Michel Hubert • [English](README.md) • [Architecture](architecture.mmd) • [Journal](journal.md)
+
+## M03.0 — Ce que l’application peut affirmer
+
+Un opérateur demande « Quelle version répond actuellement aux clients ? ». Le dépôt indique la révision retenue pour construire le laboratoire. La capture Azure ne contient aucune empreinte de l’image en cours d’exécution. La seule réponse justifiée est donc « version déployée inconnue ».
+
+Le module relie trois sources versionnées à une identité stable. Il prépare le niveau A2 du modèle AARM. L’évaluation de la santé, le diagnostic et l’exécution restent hors périmètre. Aucun agent ne reçoit de droit d’action.
+
+| Source | Information retenue | Limite |
+|---|---|---|
+| [M01](../M01-application/upstream.sha) | Révision source de dotnet/eShop | Version déployée inconnue |
+| [Carte M02](../M02-observability/dependency-map.json) | Noms et types de 13 composants déclarés | Aucun appel observé |
+| [Capture M02](../M02-observability/evidence/2026-12-19-baseline.json) | Région, fenêtre UTC et effectif du laboratoire | Un effectif égal ne prouve pas une correspondance composant par composant |
+
+## M03.1 — Contrat d’identité
+
+Le [manifeste](application.manifest.json) distingue l’application stable contoso-commerce de son environnement lab01. Ces deux identifiants sont des choix de modélisation. Le profil de ce laboratoire fixe Azure Container Apps en West Europe. Les chemins de preuve partent du dossier modules. Le [schéma JSON](application.schema.json) ferme les objets aux propriétés supplémentaires. Le contrôle Python vérifie aussi la correspondance aux sources et l’unicité des identifiants.
+
+Depuis la racine du dépôt avec Python 3.10 ou plus récent, sans paquet supplémentaire, exécuter les deux commandes suivantes.
+
+    python3 modules/M03-awareness/identity.py
+    python3 -m unittest discover -s modules/M03-awareness -p 'test_*.py' -v
+
+**Recette.** Les deux commandes doivent réussir. Relire les dix composants applicatifs et les trois composants techniques. Vérifier que la révision déployée reste nulle, la santé inconnue et la liste des actions vide. Une révision discordante, un doublon ou une capture hors périmètre doivent faire échouer le contrôle. Les tests emploient des copies en mémoire ou temporaires.
+
+**Évolution.** Examiner toute divergence avant de régénérer. Pour une évolution intentionnelle, vérifier les sources puis exécuter la première commande avec --write. Elle remplace les deux JSON locaux. Examiner le diff et relancer la recette. Une nouvelle région, fenêtre ou composition exige de revoir le profil et les tests. Conserver les preuves historiques.
+
+**Coût et nettoyage.** Aucun appel Azure, secret ou déploiement. Seul le temps du runner GitHub dépend du forfait. Les tests suppriment leurs copies temporaires. Le nettoyage du laboratoire M01/M02 reste distinct.
+
+**Suite proposée.** M03.2 construira les relations entre identifiants déclarés. M03.3 devra vérifier la fraîcheur des observations avant de qualifier la santé. Les changements, la synthèse, la consultation en lecture seule et la recette pédagogique suivront.

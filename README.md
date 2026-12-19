@@ -17,6 +17,8 @@ A vendor-neutral reference model for autonomic applications, with a Microsoft ac
 
 - [M02 observability baseline](modules/M02-observability/README.md) · [Guide français](modules/M02-observability/README.fr.md)
 
+- [M03 awareness and application identity](modules/M03-awareness/README.md) · [Guide français](modules/M03-awareness/README.fr.md)
+
 ## Status
 
-M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 read-only baseline prepared; cloud observations pending. No runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
+M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03.0–M03.1 reproduce a declared application identity offline. No runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.

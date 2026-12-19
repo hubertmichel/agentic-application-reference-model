@@ -1,0 +1,8 @@
+flowchart LR
+  A["M01 · Révision eShop"] --> D{"Révisions, fenêtre et inventaire cohérents ?"}
+  B["M02 · Composants déclarés"] --> D
+  C["M02 · Capture historique"] --> D
+  D -->|Non| E["Échec du contrôle"]
+  D -->|Oui| F["Manifeste Contoso Commerce · lab01"]
+  F --> G["Santé actuelle inconnue · aucune action"]
+  F -.-> H["M03.2 · Graphe des dépendances à construire"]
