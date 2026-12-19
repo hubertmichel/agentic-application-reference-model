@@ -119,3 +119,7 @@ Après fusion de la PR #36, relecture locale de l’alerte de paiement M03.12. S
 ## M03.14 · 19 décembre 2026
 
 PR #38. Agent pilote en France Central, application en West Europe. Authentification rétablie dans le bon annuaire. Rôle Standard User limité à l'agent. Conversation manuelle de diagnostic ; lecture de la règle et de 30 moyennes mémoire, refus Log Analytics respecté. Aucun impact client ni cause établis, aucune remédiation. [Recette et limites](sre.observed.fr.md).
+
+## M03.15 · 19 décembre 2026
+
+[Contrat et atelier](decision.fr.md). Onze tests locaux réussis : simulation/live, périmètre, refus d'action, cause non établie, disposition, expiration, intégrité, chronologie. La proposition du dossier paiement est CLASSIFY_EXERCISE. Le plan Azure reste une spécification ; aucune création ni activation, aucune consommation Azure additionnelle. Le registre de disposition hors ligne n'authentifie pas l'opérateur et n'autorise pas d'exécution.

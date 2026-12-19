@@ -104,3 +104,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.14 · Investigation supervisée avec Azure SRE Agent
 
 [Recette réelle et preuves agrégées](sre.observed.fr.md) · [Prompt de revue](sre.review.fr.txt) · [Déploiement pilote](health.sre.bicep). Mode Review / Low, périmètre lab01, aucun raccordement automatique ni remédiation.
+
+## M03.15 · Décision gouvernée
+
+[Contrat, atelier et préparation du plan de réponse](decision.fr.md) · [Démonstrateur hors ligne](decision.py) · [Proposition paiement](decision.payment.json). Aucun exécuteur : même une disposition humaine acceptée ne donne aucun droit d'action.
