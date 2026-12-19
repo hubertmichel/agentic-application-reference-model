@@ -57,6 +57,14 @@ class GovernedDecisionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             record_review(self.packet, changed, "ACCEPT_RECOMMENDATION", AT)
 
+    def test_boolean_integer_substitution_refused(self):
+        for field, value in (("requiresHumanReview", 1), ("executionAuthorized", 0)):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(self.proposal)
+                changed[field] = value
+                with self.assertRaises(ValueError):
+                    record_review(self.packet, changed, "ACCEPT_RECOMMENDATION", AT)
+
     def test_ambiguous_decision(self):
         with self.assertRaises(ValueError):
             record_review(self.packet, self.proposal, "OK", AT)
