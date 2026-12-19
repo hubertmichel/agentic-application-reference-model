@@ -1,0 +1,23 @@
+name: M04 diagnosis
+on:
+  pull_request:
+    paths:
+      - 'modules/M04-diagnosis/**'
+      - 'modules/M03-awareness/incident.payment.json'
+      - '.github/workflows/m04-diagnosis.yml'
+permissions:
+  contents: read
+jobs:
+  offline-diagnosis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Validate diagnostic contract and reproducibility
+        working-directory: modules/M04-diagnosis
+        run: |
+          python3 -m unittest -v
+          python3 diagnosis.py > "$RUNNER_TEMP/diagnosis.payment.json"
+          diff -u diagnosis.payment.json "$RUNNER_TEMP/diagnosis.payment.json"
