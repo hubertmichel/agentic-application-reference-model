@@ -15,6 +15,8 @@ A vendor-neutral reference model for autonomic applications, with a Microsoft ac
 - [M00 training kit v0.2 final](modules/M00-foundation/kit/v0.2-final/README.md)
 - [M01 application deployment](modules/M01-application/README.md) · [Guide français](modules/M01-application/README.fr.md)
 
+- [M02 observability baseline](modules/M02-observability/README.md) · [Guide français](modules/M02-observability/README.fr.md)
+
 ## Status
 
-M00 training kit completed. M01 local baseline implementation prepared; application runtime and Azure deployment must be demonstrated by actual acceptance evidence. No runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
+M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 read-only baseline prepared; cloud observations pending. No runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
