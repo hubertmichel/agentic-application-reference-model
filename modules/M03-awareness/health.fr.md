@@ -1,6 +1,8 @@
 # M03.2e — Modèle de santé eShop complet
 
-Le nouveau [point d’entrée Bicep](azure.eshop.bicep) et ses [paramètres lab01](azure.eshop.lab01.bicepparam) reprennent les huit ressources de M03.2c. Utiliser uniquement ce point d’entrée pour les prochains déploiements complets. Le modèle Catalogue reste un témoin historique pour les tests. Les [captures M03.2d](comparison.fr.md) précèdent cette extension.
+**Recette du 19 décembre 2026** — [37 ajouts réussis](deployment.eshop.json). Le [comparatif actualisé](comparison.fr.md) présente le modèle complet. Pour un nouveau déploiement sur ce même état, attendre zéro modification fonctionnelle.
+
+Le nouveau [point d’entrée Bicep](azure.eshop.bicep) et ses [paramètres lab01](azure.eshop.lab01.bicepparam) reprennent les huit ressources de M03.2c. Utiliser uniquement ce point d’entrée pour les prochains déploiements complets. Le modèle Catalogue reste un témoin historique pour les tests. Les [captures M03.2d](comparison.catalog.fr.md) précèdent cette extension.
 
 ## Périmètre vérifiable
 

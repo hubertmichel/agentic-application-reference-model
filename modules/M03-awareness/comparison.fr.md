@@ -1,60 +1,64 @@
-# Azure Monitor Health Models et Grafana
+# eShop dans Azure Monitor Health Models et Grafana
 
-**Planete IT · AARM · M03.2d**   |   Contoso Commerce / eShop   |   19 décembre 2026
+**Planete IT · AARM · M03.2e** | Contoso Commerce | 19 décembre 2026
 
-**Si PostgreSQL ralentit, le client peut-il encore consulter les produits ?** Grafana indique quels services examiner. Azure décrit comment leur état pourrait affecter le catalogue. Pour répondre au client, il manque une mesure du parcours réel.
+**Les deux outils représentent désormais les mêmes 13 composants et les mêmes 25 dépendances techniques.** Chaque couple consommateur–dépendance a été vérifié dans le Designer Azure, les données du panneau Grafana et le graphe AARM.
 
-## Deux décisions différentes
+## Pourquoi Azure affiche-t-il six liens de plus ?
 
-| Question | Azure Monitor Health Models | Grafana Node Graph |
+| Périmètre vérifié | Azure Monitor Health Models | Grafana Node Graph |
 |---|---|---|
-| Que lit l’équipe ? | Le parcours Catalogue eShop, sa racine et trois composants techniques | Les 13 composants et 25 relations déclarés, puis un extrait centré sur PostgreSQL |
-| Que signifie une flèche ? | Le parent dépend de l’enfant. L’état remonte en sens inverse selon la règle d’impact | Le consommateur pointe vers sa dépendance. Certaines références concernent uniquement la configuration |
-| Qui calcule l’impact ? | Le modèle porte les règles de propagation. Aucun signal n’alimente cette recette | Le script AARM calcule les chemins. Grafana affiche les CSV de TestData |
-| Que versionner ? | Le Bicep et ses paramètres pour le modèle dédié existant | Le graphe source, le générateur et le tableau de bord JSON |
-| Quand ouvrir la vue ? | Pour vérifier si une dégradation doit remonter au service métier | Pour rechercher les autres consommateurs d’une dépendance partagée |
+| Application | 10 modules applicatifs et 3 composants d’infrastructure | Les mêmes 13 composants |
+| Relations techniques | 25, dont 5 vers PostgreSQL et 7 vers le bus de messages | Les mêmes 25 relations orientées |
+| Organisation métier | Racine du modèle et parcours Catalogue eShop | Le violet repère le chemin du catalogue |
+| Total de la vue générale | 15 entités et 31 relations | 13 nœuds et 25 liens |
+| Usage opérationnel | Définir comment l’état d’un enfant affecte ses parents | Examiner les dépendances et prioriser les vérifications |
 
-**Choix pour AARM** — Conserver les deux vues. Le graphe de référence décrit les dépendances. L’équipe choisit ensuite les parcours à surveiller et les règles qui traduisent un défaut technique en impact métier.
+La racine rejoint quatre entrées directement, mobile-bff, webhooksclient, order-processor et payment-processor. Deux autres liens passent par le parcours Catalogue pour rejoindre webapp. Ces six liens structurent la lecture métier. Ils ne représentent aucun appel réseau supplémentaire.
 
-## 01 · Azure — suivre le parcours catalogue
+## 01 · Azure — le modèle déployé
 
-![Designer Azure avec la racine, Catalogue eShop, webapp, catalog-api et postgres](screenshots/M03_Azure_Designer.jpg)
+![Designer Azure du modèle complet en West Europe](screenshots/M03_Azure_eShop.jpg)
 
-Lire de gauche à droite pour retrouver les dépendances. Pour examiner la remontée d’un état, partir de la droite. Les trois enfants techniques utilisent `Standard`. Le modèle déployé en West Europe reprend uniquement le parcours sélectionné. Les autres consommateurs de PostgreSQL restent hors de cette vue.
+La première ligne conserve le chemin Catalogue eShop → webapp → catalog-api → postgres. Les autres branches rejoignent les dépendances partagées. Une seule entité PostgreSQL dessert cinq consommateurs. À droite, Redis est relié au panier et le bus de messages à sept composants.
 
-## 02 · Azure — repérer où la propagation s’arrête
+| Étape | Entités | Relations |
+|---|---:|---:|
+| Catalogue avant extension, racine comprise | 5 | 4 |
+| Ajouts validés dans les opérations Azure | 10 | 27 |
+| Inventaire final du Designer | **15** | **31** |
 
-![Onglet General de Catalogue eShop avec Suppressed sélectionné](screenshots/M03_Azure_Impact.jpg)
+## 02 · Grafana — le même périmètre technique
 
-Le réglage `Suppressed` isole la racine de l’état du catalogue. Même si ce parcours se dégradait, cette branche seule ne ferait pas changer la racine. Son dernier état relevé est `Unknown`. Sans signal, aucune conclusion de disponibilité n’est possible.
+![Topologie complète de la déclaration eShop dans Grafana](screenshots/grafana-1.png)
 
-## 03 · Grafana — retrouver le même chemin
+Dans Grafana, suivre les flèches du consommateur vers la dépendance. Les cercles violets repèrent webapp, catalog-api et postgres. La couleur et le sélecteur temporel ne renseignent pas sur leur disponibilité. Les données proviennent de CSV embarqués dans TestData.
 
-![Vue générale des 13 composants et 25 relations déclarées](screenshots/grafana-1.png)
+## 03 · Azure — quel défaut doit remonter ?
 
-Repérer les trois cercles violets, puis suivre `webapp → catalog-api → postgres`. Le violet balise le parcours. La fenêtre « Last 1 hour » ne filtre pas les CSV statiques. Les 10 composants applicatifs et les 3 composants d’infrastructure proviennent du graphe déclaré.
+![Configuration de basket-api dans le Designer avec Suppressed sélectionné](screenshots/M03_Azure_Basket.jpg)
 
-## 04 · Grafana — prioriser les vérifications
+Le panier dépend de Redis, d’identity-api et du bus. Si Redis se dégrade, faut-il déclarer toute la boutique indisponible ? Pour le moment, les dix nouvelles entités utilisent `Suppressed`. La capture montre ce réglage sur basket-api. Son état ne remonte donc pas à webapp. Les trois composants techniques du chemin Catalogue gardent `Standard` et le parcours reste isolé de la racine.
 
-![PostgreSQL et ses neuf consommateurs potentiels](screenshots/grafana-2.png)
+**Décision à prendre avant d’activer la propagation** — Mesurer séparément la consultation d’un produit et l’ajout au panier. Une panne du panier peut empêcher l’achat alors que la fiche produit reste accessible.
 
-Le second panneau conserve un chemin court par consommateur vers la base. Il contient donc **10 nœuds et 9 liens**, PostgreSQL compris.
+## 04 · Grafana — qui vérifier si PostgreSQL ralentit ?
+
+![Graphe des neuf consommateurs potentiels de PostgreSQL](screenshots/grafana-2.png)
+
+Le second panneau conserve un chemin court par consommateur vers PostgreSQL. Il contient 10 nœuds et 9 liens, base comprise.
 
 - **Cinq consommateurs directs** — catalog-api, identity-api, order-processor, ordering-api et webhooks-api.
 - **Quatre consommateurs indirects** — webapp, mobile-bff, basket-api et webhooksclient.
 
-Un exemple illustre le risque de faux positif. `basket-api` référence `identity-api` pour sa configuration. Avant de conclure à une panne du panier, vérifier sur une trace si la requête concernée appelle réellement ce service.
+Commencer par la requête concernée. Pour le catalogue, corréler l’affichage du produit et de son prix avec la latence de catalog-api et les opérations sur catalogdb. Pour le panier, la référence à identity-api peut relever de la configuration. Vérifier son utilisation dans une trace avant d’attribuer un incident à PostgreSQL.
 
-## Prochaine expérience · M03.3
+## Ce que la recette confirme
 
-1. Vérifier qu’une requête de consultation retourne le produit et le prix attendus. Horodater le résultat et fixer une durée de validité.
-2. Corréler cette requête avec les erreurs et la latence de catalog-api puis avec les opérations sur catalogdb. Si la mesure est périmée, conserver un état inconnu.
-3. Lors d’un essai isolé et autorisé, comparer avant, pendant et après une dégradation. Vérifier la remontée jusqu’au catalogue et l’isolation de la racine. Documenter aussi le retour à la normale.
+Le déploiement **CustomDeployment-20261219182203** a réussi en West Europe. La comparaison préalable du Designer et de la référence ARM contrôlée par compilation Bicep a isolé les 37 ajouts. Le portail a validé ce sous-ensemble incrémental. Aucune simulation ARM what-if distincte n’a été exécutée. Les 37 noms correspondent aux opérations réussies.
 
-## Provenance et reproduction
+Les deux captures Azure proviennent du modèle après déploiement. Grafana 12.3.2 a rendu les deux panneaux sur une instance temporaire lors de la PR #23. Les PNG obtenus sont identiques à ceux de M03.2d. La topologie Grafana était déjà complète.
 
-Azure a été consulté en lecture seule dans Designer. Le déploiement initial utilisait ARM. Le Bicep est désormais la source pour les prochains déploiements. Aucune panne ni modification Azure pendant cette comparaison.
+**M03.3** — Ajouter des signaux horodatés, fixer leur durée de validité et vérifier les transitions de santé pendant un essai contrôlé. Cette recette vérifie la structure. Aucun incident n’a été provoqué et la disponibilité reste inconnue.
 
-Grafana 12.3.2 a exécuté le tableau de bord sur une instance temporaire dans GitHub Actions. Le contrôle API vérifie les données. Le navigateur vérifie le cadrage des libellés puis enregistre les deux PNG. Le workflow M03 awareness conserve l’artefact m03-grafana sept jours. [Cette exécution](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50515361066) a produit les captures retenues.
-
-[Recette et sources du module](https://github.com/hubertmichel/agentic-application-reference-model/tree/main/modules/M03-awareness) · [Microsoft Learn](https://learn.microsoft.com/fr-fr/azure/azure-monitor/health-models/concepts) · [Grafana Node Graph](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/node-graph/)
+[Relevé Azure](deployment.eshop.json) · [Exécution Grafana](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50516119541/job/155870935837) · [Modèle Bicep](https://github.com/hubertmichel/agentic-application-reference-model/blob/da3f33059e7ea672ef0a49d273daf75d0f863b6b/modules/M03-awareness/azure.eshop.bicep) · [Comparatif initial](https://github.com/hubertmichel/agentic-application-reference-model/blob/da3f33059e7ea672ef0a49d273daf75d0f863b6b/modules/M03-awareness/comparison.fr.md)

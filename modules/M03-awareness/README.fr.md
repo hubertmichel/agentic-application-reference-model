@@ -45,8 +45,10 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 
 ## M03.2d — Azure Monitor Health Models et Grafana
 
-[Comparer les deux vues à partir de quatre captures d’écran](comparison.fr.md). Suivre la branche Catalogue puis identifier les neuf consommateurs potentiels de PostgreSQL.
+[Comparer les deux vues à partir de quatre captures d’écran](comparison.catalog.fr.md). Suivre la branche Catalogue puis identifier les neuf consommateurs potentiels de PostgreSQL.
 
 ## M03.2e — Santé de l’application complète
 
 [Procédure et contrôles](health.fr.md) pour les 10 modules applicatifs, les 3 composants d’infrastructure et leurs 25 dépendances.
+
+[Comparatif après déploiement](comparison.fr.md) · [Relevé des 37 opérations et des 31 relations](deployment.eshop.json). Le Designer Azure et Grafana couvrent les mêmes 13 composants et 25 dépendances.

@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-19",
+  "deployment": "CustomDeployment-20261219182203",
+  "region": "westeurope",
+  "mode": "incremental",
+  "source_commit": "da3f33059e7ea672ef0a49d273daf75d0f863b6b",
+  "verification": "Designer before/after, portal validation, deployment operations",
+  "arm_what_if_performed": false,
+  "prior_counts": {
+    "entities": 5,
+    "relationships": 4
+  },
+  "succeeded": [
+    "aarm-basket-api",
+    "aarm-eventbus",
+    "aarm-identity-api",
+    "aarm-link-basket-api-to-eventbus",
+    "aarm-link-basket-api-to-identity-api",
+    "aarm-link-basket-api-to-redis",
+    "aarm-link-catalog-api-to-eventbus",
+    "aarm-link-identity-api-to-postgres",
+    "aarm-link-mobile-bff-to-catalog-api",
+    "aarm-link-mobile-bff-to-identity-api",
+    "aarm-link-mobile-bff-to-ordering-api",
+    "aarm-link-order-processor-to-eventbus",
+    "aarm-link-order-processor-to-postgres",
+    "aarm-link-ordering-api-to-eventbus",
+    "aarm-link-ordering-api-to-identity-api",
+    "aarm-link-ordering-api-to-postgres",
+    "aarm-link-payment-processor-to-eventbus",
+    "aarm-link-root-mobile-bff",
+    "aarm-link-root-order-processor",
+    "aarm-link-root-payment-processor",
+    "aarm-link-root-webhooksclient",
+    "aarm-link-webapp-to-basket-api",
+    "aarm-link-webapp-to-eventbus",
+    "aarm-link-webapp-to-identity-api",
+    "aarm-link-webapp-to-ordering-api",
+    "aarm-link-webhooks-api-to-eventbus",
+    "aarm-link-webhooks-api-to-identity-api",
+    "aarm-link-webhooks-api-to-postgres",
+    "aarm-link-webhooksclient-to-identity-api",
+    "aarm-link-webhooksclient-to-webhooks-api",
+    "aarm-mobile-bff",
+    "aarm-order-processor",
+    "aarm-ordering-api",
+    "aarm-payment-processor",
+    "aarm-redis",
+    "aarm-webhooks-api",
+    "aarm-webhooksclient"
+  ],
+  "designer": {
+    "entities": [
+      "hm-aarm-m03-weu-lab01",
+      "Catalogue eShop",
+      "webapp",
+      "catalog-api",
+      "postgres",
+      "mobile-bff",
+      "ordering-api",
+      "identity-api",
+      "webhooksclient",
+      "webhooks-api",
+      "order-processor",
+      "basket-api",
+      "redis",
+      "payment-processor",
+      "eventbus"
+    ],
+    "relationships": [
+      {
+        "parent": "aarm-basket-api",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-basket-api",
+        "child": "aarm-identity-api"
+      },
+      {
+        "parent": "aarm-basket-api",
+        "child": "aarm-redis"
+      },
+      {
+        "parent": "aarm-catalog-api",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-catalog-api",
+        "child": "aarm-postgres"
+      },
+      {
+        "parent": "aarm-catalog-journey",
+        "child": "aarm-webapp"
+      },
+      {
+        "parent": "aarm-identity-api",
+        "child": "aarm-postgres"
+      },
+      {
+        "parent": "aarm-mobile-bff",
+        "child": "aarm-catalog-api"
+      },
+      {
+        "parent": "aarm-mobile-bff",
+        "child": "aarm-identity-api"
+      },
+      {
+        "parent": "aarm-mobile-bff",
+        "child": "aarm-ordering-api"
+      },
+      {
+        "parent": "aarm-order-processor",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-order-processor",
+        "child": "aarm-postgres"
+      },
+      {
+        "parent": "aarm-ordering-api",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-ordering-api",
+        "child": "aarm-identity-api"
+      },
+      {
+        "parent": "aarm-ordering-api",
+        "child": "aarm-postgres"
+      },
+      {
+        "parent": "aarm-payment-processor",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-webapp",
+        "child": "aarm-basket-api"
+      },
+      {
+        "parent": "aarm-webapp",
+        "child": "aarm-catalog-api"
+      },
+      {
+        "parent": "aarm-webapp",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-webapp",
+        "child": "aarm-identity-api"
+      },
+      {
+        "parent": "aarm-webapp",
+        "child": "aarm-ordering-api"
+      },
+      {
+        "parent": "aarm-webhooks-api",
+        "child": "aarm-eventbus"
+      },
+      {
+        "parent": "aarm-webhooks-api",
+        "child": "aarm-identity-api"
+      },
+      {
+        "parent": "aarm-webhooks-api",
+        "child": "aarm-postgres"
+      },
+      {
+        "parent": "aarm-webhooksclient",
+        "child": "aarm-identity-api"
+      },
+      {
+        "parent": "aarm-webhooksclient",
+        "child": "aarm-webhooks-api"
+      },
+      {
+        "parent": "hm-aarm-m03-weu-lab01",
+        "child": "aarm-catalog-journey"
+      },
+      {
+        "parent": "hm-aarm-m03-weu-lab01",
+        "child": "aarm-mobile-bff"
+      },
+      {
+        "parent": "hm-aarm-m03-weu-lab01",
+        "child": "aarm-order-processor"
+      },
+      {
+        "parent": "hm-aarm-m03-weu-lab01",
+        "child": "aarm-payment-processor"
+      },
+      {
+        "parent": "hm-aarm-m03-weu-lab01",
+        "child": "aarm-webhooksclient"
+      }
+    ]
+  },
+  "grafana_run": 50516119541,
+  "health_measured": false
+}
