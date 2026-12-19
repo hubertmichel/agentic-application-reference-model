@@ -12,10 +12,10 @@ eShop, version amont épinglée à `f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd`, d
 | F02 — Filtre | Sélection d'une catégorie | Cycling : 9 produits (sur 101), URL filtrée | OK |
 | F03 — Détail | Fiche avec prix et description | AeroLite Cycling Helmet, AirStrider, 129,99 USD, description | OK |
 | F04 — Accès à l'identité | Redirection vers le formulaire du service identité | Bouton Log in to purchase, formulaire Identity / AdventureWorks et champs utilisateur/mot de passe | OK |
-| F05 — Session authentifiée | Connexion et retour à la boutique | Non exécuté sur Azure | À tester |
-| F06 — Panier | Ajout, quantité et suppression | Non exécuté sur Azure | À tester |
-| F07 — Commande fictive | Checkout et commande visible dans l'historique | Non exécuté sur Azure | À tester |
-| F08 — Tableau de bord | Accès protégé, télémétrie exploitable | Non contrôlé pendant cette recette | À tester |
+| F05 — Session authentifiée | Connexion et retour à la boutique | Playwright Login réussi | OK |
+| F06 — Panier | Ajout, quantité et suppression | Playwright add/update/remove réussi | OK |
+| F07 — Commande fictive | Checkout et commande visible dans l'historique | Playwright checkout réussi ; une nouvelle commande dans l'historique | OK |
+| F08 — Tableau de bord | Accès protégé, télémétrie exploitable | Portail Azure : Aspire Dashboard « Not yet active (set up) » ; environnement Succeeded | À préparer (M02) |
 
 Les tests locaux de référence sont indépendants : 127 tests serveur et quatre parcours Playwright réussis ([run local](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50394356544)). Ne pas transposer ces résultats au cloud.
 
@@ -32,6 +32,14 @@ Après fusion, lancer manuellement **M01 Azure functional smoke** sur main.
 - Examiner le résultat agrégé (4 parcours requis, 0 inattendu, 0 instable, 0 ignoré). Ajouter le lien d'exécution et le verdict au journal.
 - Si le laboratoire est expiré, reporter la recette au prochain redéploiement explicite. Le nettoyage manuel reste prévu avant 15 h 30 Paris ; ne pas prolonger la fenêtre pour les tests. La limite de 20 EUR n'est pas un arrêt automatique.
 
+## Exécution cloud confirmée — 19 décembre 2026 à 14 h 17 Paris
+
+- [Exécution 50492008292](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292), commit `d8069b6527914683d5f18cc839a88852ee125b12` (PR #10 fusionnée).
+- 4 tests attendus, 0 inattendu, 0 instable, 0 ignoré ; `gate_passed: true`.
+- Les quatre parcours requis sont confirmés : navigation catalogue/détail, connexion, ajout/modification/suppression du panier, commande fictive et vérification de l'historique.
+- [Artefact agrégé 17311960125](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292/artifacts/17311960125).
+- Contrôle portail : Aspire Dashboard non activé ; son activation et la validation de la protection/télémétrie sont à préparer pour M02. Aucune modification du paramétrage Azure pendant ce contrôle.
+
 ## Conclusion
 
-M01.3 partiellement validé. G4 reste ouvert jusqu'à la confirmation de la session, du panier, du checkout, de l'historique et du tableau de bord protégé. G5 reste ouvert jusqu'au nettoyage vérifié et au relevé des coûts différés.
+Recette applicative M01.3 réussie (7/7 contrôles applicatifs). G4 reste partiel pour le volet tableau de bord/observabilité. G5 reste ouvert : le laboratoire est conservé à la demande de Michel jusqu'à 15 h 30 Paris. Nettoyage et dépenses différées non vérifiés.
