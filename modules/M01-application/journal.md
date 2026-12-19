@@ -75,3 +75,9 @@ Saisir CREATE-M01 puis examiner le commit avant approbation GitHub. Le workflow 
 - Recette navigateur HTTPS : 101 produits, filtre Cycling avec 9 produits, fiche produit AeroLite Cycling Helmet à 129,99 USD, redirection et formulaire Identity accessibles. Session authentifiée, panier, checkout, historique et dashboard protégé restent à vérifier. Le formulaire expose les comptes de démonstration prédéfinis ; périmètre synthétique et temporaire uniquement.
 - Voir [rapport M01.3](functional-acceptance.fr.md). Ajout d'une recette Playwright cloud déclenchée manuellement après fusion, avec consentement explicite et une commande fictive, sans connexion Azure. Résultat attendu : quatre parcours réussis. Aucune exécution cloud Playwright encore constatée.
 - L'expiration de 15 h 30 Paris reste inchangée. Nettoyage et dépenses finales non vérifiés.
+
+## M01.3 — Résultats cloud confirmés, 19 décembre 2026
+
+- PR #10 fusionnée (`d8069b6`). [Recette cloud 50492008292](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292) réussie à 14 h 17 Paris : 4/4 attendus, 0 inattendu, 0 instable, 0 ignoré. Login, catalogue/détail, panier ajout/modification/suppression et checkout avec nouvelle commande dans l'historique réussis ; données synthétiques uniquement. Artefact agrégé 17311960125.
+- Contrôle du portail Azure : environnement Succeeded, Aspire Dashboard « Not yet active (set up) ». Pas d'activation pendant cette session ; préparer le volet observabilité et protection avec M02. G4 reste partiel pour ce volet.
+- Michel souhaite conserver le laboratoire jusqu'à 15 h 30 Paris. Aucune suppression effectuée ; G5 reste en attente et les coûts constatés seront à relever après nettoyage.
