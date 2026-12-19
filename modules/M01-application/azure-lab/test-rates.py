@@ -59,6 +59,15 @@ class RetryTests(unittest.TestCase):
             with self.assertRaises(HTTPError):
                 rates.fetch_page(rates.ENDPOINT)
             sleep.assert_not_called()
+    def test_socket_timeout_then_success(self):
+        with patch.object(rates.urllib.request, "urlopen", side_effect=[TimeoutError(), BytesIO(b'{"Items": []}')]), patch.object(rates.time, "sleep") as sleep:
+            self.assertEqual(rates.fetch_page(rates.ENDPOINT), {"Items": []})
+            sleep.assert_called_once_with(2)
+    def test_read_timeout_retries_then_fails(self):
+        with patch.object(rates.urllib.request, "urlopen", side_effect=[BytesIO(), BytesIO(), BytesIO()]), patch.object(rates.json, "load", side_effect=TimeoutError()), patch.object(rates.time, "sleep") as sleep:
+            with self.assertRaises(TimeoutError):
+                rates.fetch_page(rates.ENDPOINT)
+            self.assertEqual([c.args[0] for c in sleep.call_args_list], [2, 4])
     def test_nonretryable_error(self):
         error = HTTPError(rates.ENDPOINT, 403, "forbidden", {}, BytesIO())
         with patch.object(rates.urllib.request, "urlopen", side_effect=error), patch.object(rates.time, "sleep") as sleep:
