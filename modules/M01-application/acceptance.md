@@ -2,12 +2,12 @@
 
 Do not mark an item complete from a successful infrastructure creation alone.
 
-| Gate | Expected evidence | Status at preparation |
+| Gate | Expected evidence | Status on 19 December 2026 |
 |---|---|---|
-| G0 — Pin | `git rev-parse HEAD`, LICENSE MIT, SDK/config | Reviewed source; checkout runtime pending |
-| G1 — Local server | .NET build + upstream server tests exit 0 | Pending |
-| G2 — Local business journey | Playwright catalog, session, basket, checkout; new order in history; no unexpected/flaky/skipped results | Pending |
-| G3 — Azure go/no-go | G1/G2 pass, subscription isolated, West Europe quotas, resource list/SKUs, worst-case cost estimate, €20 limit, expiry and cleanup owner | Pending |
+| G0 — Pin | `git rev-parse HEAD`, LICENSE MIT, SDK/config | Passed — pinned checkout and CI |
+| G1 — Local server | .NET build + upstream server tests exit 0 | Passed — 127/127 upstream server tests |
+| G2 — Local business journey | Playwright catalog, session, basket, checkout; new order in history; no unexpected/flaky/skipped results | Passed — 4/4 Playwright journeys |
+| G3 — Azure go/no-go | G1/G2 pass, dedicated resource group in authorized subscription, West Europe quotas, resource list/SKUs, worst-case cost estimate, €20 limit, expiry and cleanup owner | Partial — OIDC and empty group verified; regional environment quota 1/20; remaining checks pending |
 | G4 — Azure runtime | App endpoints and identity, resource health, synthetic catalog and checkout result, private/protected dashboard | Pending |
 | G5 — Cleanup | Verified dedicated resource group deleted, no residual billable resources; review delayed charges | Pending |
 
