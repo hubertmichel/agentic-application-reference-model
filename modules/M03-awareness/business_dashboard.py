@@ -13,8 +13,8 @@ def generate(v2):
         ("Produit et prix conformes", "100.0 * Succeeded / Started", "percent"),
         ("Conformes en 2 s", "100.0 * Fast / Started", "percent"),
         ("Documents HTTP 200 sur 5", "Http200", "short"),
-        ("Durée maximale du contrôle", "SlowestMs", "ms"),
-        ("Âge du lot", "datetime_diff('second', now(), TimeGenerated)", "s")]
+        ("Durée maximale du contrôle", "SlowestMs", "suffix:ms"),
+        ("Âge du lot", "datetime_diff('second', now(), TimeGenerated)", "suffix:s")]
     if v2:
         s = doc["spec"]
         s["title"] = title

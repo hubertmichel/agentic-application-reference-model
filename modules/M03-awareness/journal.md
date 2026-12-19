@@ -71,3 +71,7 @@ Déploiement CustomDeployment-20261219194750 terminé dans lab01. Table, règle 
 Correction fédérée appliquée seule par CustomDeployment-20261219195401. [Pilote](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50526399686) authentifié. Premier lot à 18:55:05 UTC, cinq HTTP 200 et cinq rendus conformes rapides, maximum 1 539 ms. CustomDeployment-20261219195545 a créé l’entité et sa relation avec propagation désactivée. Le tableau dédié est décrit en Bicep.
 
 Le premier calcul du modèle a indiqué Unknown (aucune ligne). La requête du signal ouverte dans Logs a ensuite renvoyé un score de 0. Le deuxième lot à 18:59:58 UTC confirme 5/5, avec un maximum de 1 265 ms. CustomDeployment-20261219195903 a créé la ressource Grafana mais la définition enfant a refusé l’enveloppe v2. Le contenu attendu est la propriété spec seule.
+
+Déploiement 20261219200048 réussi pour la définition Grafana. Le modèle a retourné 0 avec impact Suppressed, 16 entités Healthy à 19:01 UTC. Le déploiement 20261219200244 a remplacé les arrondis automatiques par des suffixes explicites. Deuxième lot vérifié à 1 265 ms dans Grafana.
+
+Le troisième lot a confirmé 5/5 à 19:04:58 UTC. Grafana affiche le même maximum de 1 237 ms. Fin du pilote après 15 visites. [Bilan illustré](pilot.fr.md).

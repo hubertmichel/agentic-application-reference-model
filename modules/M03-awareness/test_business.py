@@ -23,3 +23,16 @@ class Business(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text()), generate(version))
             self.assertEqual(path.read_text().count("AarmCatalog_CL"), 6)
             self.assertNotIn("MemoryPercentage", path.read_text())
+
+    def test_lab01_evidence(self):
+        data = json.loads(Path(__file__).with_name("business.observed.json").read_text())
+        self.assertEqual(len(data["batches"]), 3)
+        self.assertEqual(data["impact"], "Suppressed")
+        self.assertEqual(len(data["graph"]["states"]), 16)
+        for k, total in data["totals"].items():
+            self.assertEqual(total, sum(batch[k] for batch in data["batches"]))
+        for batch in data["batches"]:
+            self.assertEqual(batch["Started"], 5)
+            self.assertTrue(0 <= batch["Fast"] <= batch["Succeeded"] <= batch["Http200"] <= 5)
+        last = data["batches"][-1]
+        self.assertEqual(data["grafana"][4], f"{last['SlowestMs']} ms")
