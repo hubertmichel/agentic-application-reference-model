@@ -34,14 +34,14 @@ def fetch_page(url):
                     try:
                         when = email.utils.parsedate_to_datetime(retry_after)
                         wait = (when - datetime.datetime.now(datetime.timezone.utc)).total_seconds()
-                    except (ValueError, TypeError, OverflowError):
+                    except (ValueError, TypeError, OverflowError, AttributeError):
                         raise error
                 if not math.isfinite(wait) or wait > 60:
                     raise error
                 delay = max(delay, wait)
             error.close()
             time.sleep(delay)
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError):
             if attempt == 2:
                 raise
             time.sleep(2 ** (attempt + 1))
