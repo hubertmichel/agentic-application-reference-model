@@ -93,7 +93,7 @@ jobs:
           set -euo pipefail
           az bicep version || az bicep install
           mkdir -p compiled
-          for template in reader signals ingestion business dashboard rehearsal journeys transactions-store transactions slo-store table-access slo burn-store burn-foundation burn; do
+          for template in reader signals ingestion business dashboard rehearsal journeys transactions-store transactions slo-store table-access slo burn-store burn-foundation burn sre; do
             az bicep build --file "health.$template.bicep" --outfile "compiled/$template.json"
           done
           python3 check_burn_arm.py
