@@ -1,0 +1,464 @@
+{
+  "title": "AARM · Parcours clients · SIMULATION hors catalogue",
+  "uid": null,
+  "id": null,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "__inputs": [
+    {
+      "name": "DS_AZURE_MONITOR",
+      "type": "datasource",
+      "pluginId": "grafana-azure-monitor-datasource",
+      "pluginName": "Azure Monitor",
+      "label": "Azure Monitor"
+    },
+    {
+      "name": "SUBSCRIPTION",
+      "type": "constant",
+      "label": "ID abonnement lab01",
+      "value": "",
+      "description": "Identifiant Azure du laboratoire"
+    },
+    {
+      "name": "WORKSPACE_ID",
+      "type": "constant",
+      "label": "Workspace ARM ID",
+      "value": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Catalogue · mesure",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Produit, prix et lien · 2 000 ms. Dernier lot de cinq sur quinze minutes.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "AarmCatalog_CL\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| where Http200 >= Succeeded and Http200 <= Started and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Sain",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Dégradé",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Indisponible",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "SIM · Connexion",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Session de test authentifiée et identité attendue · 3000 ms · P1. Dernier lot de cinq sur quinze minutes.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=5, Fast=5\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Sain",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Dégradé",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Indisponible",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "SIM · Panier",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Ajout, mise à jour de la quantité, puis retrait vérifiés · 3000 ms · P2. Dernier lot de cinq sur quinze minutes.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=4, Fast=4\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 6
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Sain",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Dégradé",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Indisponible",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "SIM · Commande",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Confirmation et nouvelle commande dans l’historique · 5000 ms · P1. Dernier lot de cinq sur quinze minutes.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=5, Fast=4\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 6
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Sain",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Dégradé",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Indisponible",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "SIM · Paiement fictif",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Résultat du simulateur corrélé à la commande de test · 10000 ms · P1. Dernier lot de cinq sur quinze minutes.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=0, Fast=0\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 6
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "text": {
+          "valueSize": 32
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Sain",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Dégradé",
+                  "color": "orange",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Indisponible",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "AARM",
+    "M03.8"
+  ]
+}
