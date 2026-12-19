@@ -78,3 +78,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.8 · Cinq parcours clients
 
 [Recette Azure et Grafana](journeys.fr.md) · [Bicep](health.journeys.bicep) · [Relevés](journeys.observed.json)
+
+## M03.9 · Transactions synthétiques
+
+[Procédure et interprétation des cinq preuves](transactions.fr.md) · [Contrôles Playwright](transactions.py)

@@ -43,7 +43,7 @@ def run():
         elif url==root+'/place':
             count+=1
             bag=0
-            return route.fulfill(status=302,headers={'Location':root+tx.HISTORY})
+            html='<script>location.replace("/user/orders")</script>'
         elif url==root+tx.HISTORY:
             html='<div class="orders-list">Orders'+''.join(
                 f'<div class="orders-item"><div class="order-number">{i}</div><div class="order-total">$199.99</div><div class="order-status">Paid</div></div>'
