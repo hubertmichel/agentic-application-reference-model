@@ -1,0 +1,123 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "modelName": {
+      "type": "string",
+      "minLength": 3
+    },
+    "rootEntityName": {
+      "type": "string",
+      "minLength": 3
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/entities",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-catalog-journey', parameters('modelName'))]",
+      "dependsOn": [],
+      "properties": {
+        "displayName": "Catalogue eShop",
+        "impact": "Suppressed",
+        "canvasPosition": {
+          "x": 320,
+          "y": 120
+        }
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/entities",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-webapp', parameters('modelName'))]",
+      "dependsOn": [],
+      "properties": {
+        "displayName": "webapp",
+        "impact": "Standard",
+        "canvasPosition": {
+          "x": 640,
+          "y": 120
+        }
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/entities",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-catalog-api', parameters('modelName'))]",
+      "dependsOn": [],
+      "properties": {
+        "displayName": "catalog-api",
+        "impact": "Standard",
+        "canvasPosition": {
+          "x": 960,
+          "y": 120
+        }
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/entities",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-postgres', parameters('modelName'))]",
+      "dependsOn": [],
+      "properties": {
+        "displayName": "postgres",
+        "impact": "Standard",
+        "canvasPosition": {
+          "x": 1280,
+          "y": 120
+        }
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/relationships",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-link-catalog-journey', parameters('modelName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-catalog-journey')]"
+      ],
+      "properties": {
+        "parentEntityName": "[parameters('rootEntityName')]",
+        "childEntityName": "aarm-catalog-journey"
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/relationships",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-link-webapp', parameters('modelName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-catalog-journey')]",
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-webapp')]"
+      ],
+      "properties": {
+        "parentEntityName": "aarm-catalog-journey",
+        "childEntityName": "aarm-webapp"
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/relationships",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-link-catalog-api', parameters('modelName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-webapp')]",
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-catalog-api')]"
+      ],
+      "properties": {
+        "parentEntityName": "aarm-webapp",
+        "childEntityName": "aarm-catalog-api"
+      }
+    },
+    {
+      "type": "Microsoft.CloudHealth/healthmodels/relationships",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/aarm-link-postgres', parameters('modelName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-catalog-api')]",
+        "[resourceId('Microsoft.CloudHealth/healthmodels/entities', parameters('modelName'), 'aarm-postgres')]"
+      ],
+      "properties": {
+        "parentEntityName": "aarm-catalog-api",
+        "childEntityName": "aarm-postgres"
+      }
+    }
+  ]
+}

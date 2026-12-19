@@ -20,3 +20,16 @@ Accept only if both commands pass, with ten application and three infrastructure
 Investigate drift before regenerating. Append --write to the first command to overwrite both local JSON files after reviewing source changes. Review the diff and rerun checks. Changing the historical window, region or inventory profile requires explicit code and test review.
 
 No Azure resources, secrets or network calls are required by the scripts. Runner usage depends on the GitHub plan. Test fixtures are automatically removed. M01/M02 cloud cleanup is separate. M03.2 will map edges and M03.3 will address freshness and health.
+
+## M03.2 — Potential impact and two views
+
+Run from the repository root. Use the same test command as above. The default check verifies four generated JSON files. Use --write only after reviewing source changes.
+
+    python3 modules/M03-awareness/graph.py --impact postgres
+
+The [graph](application.graph.json) retains 13 declared components and 25 consumer-to-dependency links. Reverse breadth-first traversal returns one shortest path per upstream consumer. The [PostgreSQL scenario](impact.postgres.json) identifies five direct and four indirect consumers. An identity URL alone does not demonstrate a failed request.
+
+- [Azure Monitor template](azure.catalog.arm.json) targets an existing isolated health model. Supply modelName and rootEntityName only after regional, permission, cost and collision checks. Review incremental what-if for four entities and four relationships. The catalog journey suppresses propagation to the root. No live signals or alerts. Remove only created links, then entities, after authorization.
+- [Grafana dashboard](grafana.dashboard.json) uses the TestData source. Import as a new dashboard, select TestData, check 13 nodes and 25 edges in the first panel and 10 nodes and 9 edges in the second. Static CSV data cannot indicate health. Delete only the imported copy after review.
+
+Offline tests do not validate live provider behavior. [French instructions and references](views.fr.md).

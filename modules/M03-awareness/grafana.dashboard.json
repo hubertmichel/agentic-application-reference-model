@@ -1,0 +1,97 @@
+{
+  "title": "AARM • Contoso Commerce | M03.2 • simulation hors ligne",
+  "id": null,
+  "uid": null,
+  "schemaVersion": 39,
+  "version": 1,
+  "__inputs": [
+    {
+      "name": "DS_TESTDATA",
+      "type": "datasource",
+      "label": "TestData",
+      "pluginId": "grafana-testdata-datasource",
+      "pluginName": "TestData"
+    }
+  ],
+  "refresh": "",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "nodeGraph",
+      "title": "Topologie déclarée • 13 composants et 25 relations",
+      "description": "Données statiques. Violet = catalogue. Santé inconnue.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 19
+      },
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "${DS_TESTDATA}"
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "nodes",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "id,title,subtitle,color\nbasket-api,basket-api,application,#6487AA\ncatalog-api,catalog-api,application,#805AD5\neventbus,eventbus,infrastructure,#6487AA\nidentity-api,identity-api,application,#6487AA\nmobile-bff,mobile-bff,application,#6487AA\norder-processor,order-processor,application,#6487AA\nordering-api,ordering-api,application,#6487AA\npayment-processor,payment-processor,application,#6487AA\npostgres,postgres,infrastructure,#805AD5\nredis,redis,infrastructure,#6487AA\nwebapp,webapp,application,#805AD5\nwebhooks-api,webhooks-api,application,#6487AA\nwebhooksclient,webhooksclient,application,#6487AA\n"
+        },
+        {
+          "refId": "edges",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "id,source,target,mainstat,detail__reference\nrel-0,basket-api,eventbus,reference,RabbitMQ\nrel-1,basket-api,identity-api,identity_url,Identity__Url\nrel-2,basket-api,redis,reference,redis\nrel-3,catalog-api,eventbus,reference,RabbitMQ\nrel-4,catalog-api,postgres,database,catalogdb\nrel-5,identity-api,postgres,database,identitydb\nrel-6,mobile-bff,catalog-api,route,catalog\nrel-7,mobile-bff,identity-api,route,identity\nrel-8,mobile-bff,ordering-api,route,orders\nrel-9,order-processor,eventbus,reference,RabbitMQ\nrel-10,order-processor,postgres,database,orderingdb\nrel-11,ordering-api,eventbus,reference,RabbitMQ\nrel-12,ordering-api,identity-api,identity_url,Identity__Url\nrel-13,ordering-api,postgres,database,orderingdb\nrel-14,payment-processor,eventbus,reference,RabbitMQ\nrel-15,webapp,basket-api,reference,API\nrel-16,webapp,catalog-api,reference,API\nrel-17,webapp,eventbus,reference,RabbitMQ\nrel-18,webapp,identity-api,identity_url,IdentityUrl\nrel-19,webapp,ordering-api,reference,API\nrel-20,webhooks-api,eventbus,reference,RabbitMQ\nrel-21,webhooks-api,identity-api,identity_url,Identity__Url\nrel-22,webhooks-api,postgres,database,webhooksdb\nrel-23,webhooksclient,identity-api,identity_url,IdentityUrl\nrel-24,webhooksclient,webhooks-api,reference,API\n"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "nodeGraph",
+      "title": "PostgreSQL • un chemin possible par consommateur",
+      "description": "Données statiques. Violet = catalogue. Santé inconnue.",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 19
+      },
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "${DS_TESTDATA}"
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "nodes",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "id,title,subtitle,color\nbasket-api,basket-api,application,#6487AA\ncatalog-api,catalog-api,application,#805AD5\nidentity-api,identity-api,application,#6487AA\nmobile-bff,mobile-bff,application,#6487AA\norder-processor,order-processor,application,#6487AA\nordering-api,ordering-api,application,#6487AA\npostgres,postgres,infrastructure,#805AD5\nwebapp,webapp,application,#805AD5\nwebhooks-api,webhooks-api,application,#6487AA\nwebhooksclient,webhooksclient,application,#6487AA\n"
+        },
+        {
+          "refId": "edges",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "id,source,target,mainstat,detail__reference\nrel-0,basket-api,identity-api,identity_url,Identity__Url\nrel-1,catalog-api,postgres,database,catalogdb\nrel-2,identity-api,postgres,database,identitydb\nrel-3,mobile-bff,catalog-api,route,catalog\nrel-4,order-processor,postgres,database,orderingdb\nrel-5,ordering-api,postgres,database,orderingdb\nrel-6,webapp,catalog-api,reference,API\nrel-7,webhooks-api,postgres,database,webhooksdb\nrel-8,webhooksclient,identity-api,identity_url,IdentityUrl\n"
+        }
+      ]
+    }
+  ]
+}

@@ -19,3 +19,24 @@ jobs:
           persist-credentials: false
       - run: python3 modules/M03-awareness/identity.py
       - run: python3 -m unittest discover -s modules/M03-awareness -p 'test_*.py' -v
+      - run: python3 modules/M03-awareness/graph.py --impact postgres
+  grafana:
+    runs-on: ubuntu-latest
+    needs: identity
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Import and query two panels in isolated Grafana
+        working-directory: modules/M03-awareness
+        run: |
+          set -euo pipefail
+          export GF_SECURITY_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$GF_SECURITY_ADMIN_PASSWORD"
+          trap 'docker rm -f aarm-grafana >/dev/null 2>&1 || true' EXIT
+          docker run -d --name aarm-grafana -p 127.0.0.1:3300:3000 \
+            -e GF_SECURITY_ADMIN_PASSWORD -e GF_ANALYTICS_REPORTING_ENABLED=false \
+            -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.3.2@sha256:ba93c9d192e58b23e064c7f501d453426ccf4a85065bf25b705ab1e98602bfb1
+          curl --retry 20 --retry-delay 2 --retry-all-errors --max-time 5 -fsS http://127.0.0.1:3300/api/health
+          python3 grafana_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
