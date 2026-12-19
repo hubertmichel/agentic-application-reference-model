@@ -45,6 +45,7 @@ jobs:
           "$RUNNER_TEMP/aarm-browser/bin/python" grafana_capture.py
           "$RUNNER_TEMP/aarm-browser/bin/python" catalog_fixture.py
           "$RUNNER_TEMP/aarm-browser/bin/python" journeys_capture.py
+          "$RUNNER_TEMP/aarm-browser/bin/python" transactions_fixture.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: m03-grafana
