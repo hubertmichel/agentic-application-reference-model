@@ -1,0 +1,90 @@
+[
+  {
+    "name": "TimeGenerated",
+    "type": "datetime"
+  },
+  {
+    "name": "WindowEnd",
+    "type": "datetime"
+  },
+  {
+    "name": "Policy",
+    "type": "string"
+  },
+  {
+    "name": "Journey",
+    "type": "string"
+  },
+  {
+    "name": "N5",
+    "type": "int"
+  },
+  {
+    "name": "U5",
+    "type": "int"
+  },
+  {
+    "name": "CompletionBps",
+    "type": "int"
+  },
+  {
+    "name": "Completion5",
+    "type": "int"
+  },
+  {
+    "name": "TimelyBps",
+    "type": "int"
+  },
+  {
+    "name": "Timely5",
+    "type": "int"
+  },
+  {
+    "name": "N30",
+    "type": "int"
+  },
+  {
+    "name": "U30",
+    "type": "int"
+  },
+  {
+    "name": "Completion30",
+    "type": "int"
+  },
+  {
+    "name": "Timely30",
+    "type": "int"
+  },
+  {
+    "name": "N60",
+    "type": "int"
+  },
+  {
+    "name": "U60",
+    "type": "int"
+  },
+  {
+    "name": "Completion60",
+    "type": "int"
+  },
+  {
+    "name": "Timely60",
+    "type": "int"
+  },
+  {
+    "name": "N360",
+    "type": "int"
+  },
+  {
+    "name": "U360",
+    "type": "int"
+  },
+  {
+    "name": "Completion360",
+    "type": "int"
+  },
+  {
+    "name": "Timely360",
+    "type": "int"
+  }
+]
