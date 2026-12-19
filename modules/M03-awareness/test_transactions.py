@@ -10,7 +10,7 @@ class Transactions(TestCase):
         for name,obj in generate().items():
             self.assertEqual(json.loads((D/name).read_text()),obj)
             text=json.dumps(obj)
-            self.assertNotIn('AarmCatalog_CL',text)
+            self.assertEqual(text.count('AarmCatalog_CL'),1)
             self.assertEqual(text.count('AarmJourneys_CL'),5)
         store=(D/'health.transactions-store.bicep').read_text()
         self.assertIn("scope: rule",store)
@@ -20,6 +20,12 @@ class Transactions(TestCase):
         self.assertEqual(store.count('StringEquals'),2)
         self.assertNotIn('federatedIdentityCredentials',store)
         self.assertIn("impact: 'Suppressed'",(D/'health.transactions.bicep').read_text())
+
+    def test_reducer(self):
+        from journey_events import reduce_batch
+        now=tx.datetime.now(tx.timezone.utc)
+        data=[dict(attempt=i,when=now.isoformat(),ms=100+i,evidence=dict(authenticated=True,expectedAccount=True)) for i in range(1,6)]
+        self.assertEqual(reduce_batch('identity',data,now)['SlowestMs'],105)
 
     def test_only_one_new_order(self):
         old={'A':('$199.99','paid')}

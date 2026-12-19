@@ -54,7 +54,7 @@
                             "${WORKSPACE_ID}"
                           ],
                           "resultFormat": "table",
-                          "query": "AarmJourneys_CL\n| where Journey == \"catalog\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
+                          "query": "AarmJourneys_CL\n| union (AarmCatalog_CL\n    | where Http200 >= Succeeded and Http200 <= Started\n    | extend Journey = \"catalog\")\n| where Journey == \"catalog\" and TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded and SlowestMs >= 0\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Value = Score"
                         }
                       },
                       "version": "v0"

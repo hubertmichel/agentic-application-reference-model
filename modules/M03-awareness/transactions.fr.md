@@ -20,6 +20,8 @@ Le temps de paiement va de la confirmation de la commande à la première lectur
 
 Chaque ligne de AarmJourneys_CL contient uniquement le nom du parcours, la date du lot, les nombres de départs, de réussites et de réussites dans le délai, ainsi que la durée maximale. Les identifiants de commande restent en mémoire pendant le test. Les cinq lignes sont envoyées ensemble à la règle dcr-aarm-journeys-lab01. Aucun corps de réponse, cookie ou formulaire ne figure dans les preuves.
 
+Pour conserver la compatibilité M03.6, le catalogue prend le dernier lot entre les deux tables, avec contrôle du compteur HTTP sur la source historique. Les quatre autres parcours lisent uniquement la table dédiée.
+
 Le modèle et le tableau privé aarm-m03-eshop-journeys-lab01 utilisent la même sélection KQL par parcours sur quinze minutes. Un score 0 correspond à cinq contrôles conformes dans le délai. Une réussite au moins avec un défaut donne 1. Cinq échecs explicites donnent 2. Sans preuve suffisante, le parcours reste inconnu. Le pilote s’arrête sur anomalie avant publication si un contrôle de sécurité ou un prérequis échoue. Il ne convertit pas un arrêt en échec métier. Un lot précédent peut rester visible pendant quinze minutes.
 
 ## Procédure de déploiement

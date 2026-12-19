@@ -9,6 +9,11 @@ SPECS=[dict(id='catalog',title='Catalogue',budgetMs=2000,check='Produit, prix et
 
 def generate():
     queries=[(D/'transactions.kql').read_text().replace('__ID__',s['id']) for s in SPECS]
+    # Keep M03.6 read-only runs visible without writing duplicate telemetry.
+    queries[0]=queries[0].replace('AarmJourneys_CL', """AarmJourneys_CL
+| union (AarmCatalog_CL
+    | where Http200 >= Succeeded and Http200 <= Started
+    | extend Journey = "catalog")""")
     out={'transactions.signals.json':[dict(id=s['id'],title=s['title'],check=s['check'],
          query=q+'| project Score') for s,q in zip(SPECS,queries)]}
     for v in (False,True):
