@@ -1,0 +1,37 @@
+{
+  "allowedActions": [],
+  "blocked": [
+    "REPLAY_PAYMENT",
+    "RESTART",
+    "SCALE",
+    "CHANGE_RBAC",
+    "SEND_EXTERNAL_MESSAGE"
+  ],
+  "environment": "lab01",
+  "evidenceSha256": "1788ce4f4cab54c18ec4710ad54a7bacf4b6911b4c564e53c37b899cab4d68d3",
+  "executionAuthorized": false,
+  "expiresAt": "2026-12-19T22:55:00Z",
+  "issuedAt": "2026-12-19T22:25:00Z",
+  "journey": "payment",
+  "mode": "SIMULATION",
+  "policy": "aarm.m03.15.review.v1",
+  "preconditions": [
+    "VERIFY_SCOPE",
+    "VERIFY_SOURCE_AND_TIMESTAMPS",
+    "OPERATOR_REVIEW"
+  ],
+  "readOnlyChecks": [
+    "VERIFY_ALERT_INSTANCE",
+    "VERIFY_JOURNEY_SLI",
+    "VERIFY_CORRELATED_TELEMETRY"
+  ],
+  "reasonCodes": [
+    "SIMULATION_NOT_CUSTOMER_INCIDENT",
+    "ROOT_CAUSE_UNKNOWN",
+    "CUSTOMER_IMPACT_UNKNOWN"
+  ],
+  "recommendation": "CLASSIFY_EXERCISE",
+  "requiresHumanReview": true,
+  "schema": "aarm.decision.v1",
+  "trial": "m0312-fast-offset"
+}
