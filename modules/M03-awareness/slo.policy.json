@@ -1,0 +1,16 @@
+{
+  "version": "M03.10-draft-1",
+  "windowDays": 28,
+  "minActiveDays": 28,
+  "profiles": {
+    "P1": {"completionBps":9990, "timelyBps":9900},
+    "P2": {"completionBps":9950, "timelyBps":9800}
+  },
+  "journeys": {
+    "catalog": {"name":"Catalogue","priority":"P2","timelyMs":2000,"deadlineMs":10000},
+    "identity":{"name":"Connexion","priority":"P1","timelyMs":3000,"deadlineMs":15000},
+    "basket":  {"name":"Panier","priority":"P2","timelyMs":3000,"deadlineMs":30000},
+    "order":   {"name":"Commande","priority":"P1","timelyMs":5000,"deadlineMs":30000},
+    "payment": {"name":"Paiement fictif","priority":"P1","timelyMs":120000,"deadlineMs":180000}
+  }
+}
