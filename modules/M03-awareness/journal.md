@@ -13,3 +13,10 @@
 2. Simulation PostgreSQL hors ligne. Cinq dépendances directes et quatre indirectes. Aucune panne provoquée.
 3. Production d’une projection ARM du catalogue et d’un tableau Grafana à deux panneaux. Les deux variantes restent à valider sur les services cibles.
 4. Recette reproductible dans le guide. La prochaine étape M03.3 devra distinguer état inconnu, signal périmé et panne constatée.
+
+## Recette M03.2b et M03.2c • 19 décembre 2026
+
+- [Grafana 12.3.2 sur runner temporaire](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50507424168/job/155844132193) — import et requêtes TestData réussis après correction de l’attente au démarrage. Deux panneaux de 13/25 et 10/9 nœuds/liens. Rendu visuel non contrôlé.
+- Azure Monitor Health Models — modèle hm-aarm-m03-weu-lab01 en West Europe, sans identité managée. Déploiement ARM JSON CustomDeployment-20261219172028 terminé avec huit opérations Succeeded. Le portail a validé le modèle avant création. Aucune simulation what-if distincte n’est attestée.
+- Designer — quatre liens vérifiés dans le sens racine → Catalogue eShop → webapp → catalog-api → postgres. Impact Suppressed sur Catalogue eShop, Standard sur les trois composants techniques. Racine Unknown sans signaux. Aucune panne ni propagation dynamique testée.
+- Transition Bicep — conservation des noms, coordonnées et impacts. Réutilisation du modèle existant. Les prochains déploiements suivent la [procédure](views.fr.md). Ce changement de source ne redéploie pas Azure.
