@@ -1,0 +1,8 @@
+flowchart TD
+  A["eShop Azure Container Apps"] --> M["Azure Monitor platform metrics"]
+  A --> L["Existing Log Analytics workspace"]
+  M --> S["M02 aggregate evidence (read only)"]
+  L --> S
+  A -. "OpenTelemetry, verify actual export" .-> D["Aspire Dashboard (planned)"]
+  D -. "observed trace, protected access" .-> C["M02 correlation (planned)"]
+  S --> C
