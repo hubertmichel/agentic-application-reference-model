@@ -35,7 +35,7 @@ def compare(actual, reference):
     if params != reference["parameters"]:
         raise ValueError(f"parameter drift: {params}")
     expected, compiled = normalize(reference), normalize(actual)
-    if len(expected) != 8 or compiled.keys() != expected.keys():
+    if len(expected) not in (8, 45) or compiled.keys() != expected.keys():
         raise ValueError(f"unexpected resource set: {compiled.keys() ^ expected.keys()}")
     for name in sorted(expected):
         if compiled[name] != expected[name]:
@@ -43,9 +43,15 @@ def compare(actual, reference):
 
 
 if __name__ == "__main__":
-    compare(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig")),
-            json.loads((HERE / "azure.catalog.arm.json").read_text(encoding="utf-8")))
-    params = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8-sig"))["parameters"]
-    if params != {k: {"value": "hm-aarm-m03-weu-lab01"} for k in ("modelName", "rootEntityName")}:
-        raise ValueError("lab01 target drift")
-    print("Bicep matches ARM: 4 entities, 4 relationships, endpoint dependencies and lab01 parameters.")
+    if len(sys.argv) not in (3, 5):
+        raise SystemExit("expected catalog template and parameters, optionally eShop pair")
+    refs = [json.loads((HERE / "azure.catalog.arm.json").read_text())]
+    if len(sys.argv) == 5:
+        import azure_full
+        refs.append(azure_full.reference(json.loads((HERE / "application.graph.json").read_text())))
+    for ref, tpl, param in zip(refs, sys.argv[1::2], sys.argv[2::2]):
+        compare(json.loads(Path(tpl).read_text(encoding="utf-8-sig")), ref)
+        params = json.loads(Path(param).read_text(encoding="utf-8-sig"))["parameters"]
+        if params != {k: {"value": "hm-aarm-m03-weu-lab01"} for k in ("modelName", "rootEntityName")}:
+            raise ValueError("lab01 target drift")
+        print(f"{tpl}: {len(ref['resources'])} resources and lab01 parameters verified")

@@ -1,5 +1,7 @@
 # M03.2 • Deux lectures de la même application
 
+> **M03.2e** — [Modèle eShop complet et procédure actuelle](health.fr.md). Les commandes Catalogue ci-dessous documentent la recette historique.
+
 ## 1. Azure Monitor Health Models — parcours catalogue
 
 Le [fichier Bicep](azure.catalog.bicep) cible un modèle dédié déjà existant. Ce fichier ajoute des ressources enfants. Aucune identité, permission, alerte ou collecte supplémentaire ne figure dans le modèle.

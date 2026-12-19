@@ -63,4 +63,6 @@ jobs:
           az bicep version || az bicep install
           az bicep build --file azure.catalog.bicep --outfile "$RUNNER_TEMP/catalog.json"
           az bicep build-params --file azure.catalog.lab01.bicepparam --outfile "$RUNNER_TEMP/lab01.json"
-          python3 check_bicep.py "$RUNNER_TEMP/catalog.json" "$RUNNER_TEMP/lab01.json"
+          az bicep build --file azure.eshop.bicep --outfile "$RUNNER_TEMP/eshop.json"
+          az bicep build-params --file azure.eshop.lab01.bicepparam --outfile "$RUNNER_TEMP/eshop-lab01.json"
+          python3 check_bicep.py "$RUNNER_TEMP/catalog.json" "$RUNNER_TEMP/lab01.json" "$RUNNER_TEMP/eshop.json" "$RUNNER_TEMP/eshop-lab01.json"
