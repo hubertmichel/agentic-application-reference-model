@@ -3,6 +3,9 @@
 import importlib.util
 import pathlib
 import unittest
+from unittest.mock import patch
+from io import BytesIO
+from urllib.error import HTTPError
 
 spec=importlib.util.spec_from_file_location("rates",pathlib.Path(__file__).with_name("retail-rates.py"))
 rates=importlib.util.module_from_spec(spec)
@@ -43,6 +46,25 @@ class RateTests(unittest.TestCase):
               row(CPU,"1 Second",.000030,tierMinimumUnits=1),
               row(RAM,"1 GiB Second",.000003)]
         self.assertEqual(rates.active_rates(rows,"USD"),{CPU:.000026,RAM:.000003})
+
+class RetryTests(unittest.TestCase):
+    def test_429_then_success(self):
+        error = HTTPError(rates.ENDPOINT, 429, "rate limited", {"Retry-After": "3"}, BytesIO())
+        with patch.object(rates.urllib.request, "urlopen", side_effect=[error, BytesIO(b'{"Items": []}')]), patch.object(rates.time, "sleep") as sleep:
+            self.assertEqual(rates.fetch_page(rates.ENDPOINT), {"Items": []})
+            sleep.assert_called_once_with(3)
+    def test_long_retry_after_fails_closed(self):
+        error = HTTPError(rates.ENDPOINT, 429, "rate limited", {"Retry-After": "120"}, BytesIO())
+        with patch.object(rates.urllib.request, "urlopen", side_effect=error), patch.object(rates.time, "sleep") as sleep:
+            with self.assertRaises(HTTPError):
+                rates.fetch_page(rates.ENDPOINT)
+            sleep.assert_not_called()
+    def test_nonretryable_error(self):
+        error = HTTPError(rates.ENDPOINT, 403, "forbidden", {}, BytesIO())
+        with patch.object(rates.urllib.request, "urlopen", side_effect=error), patch.object(rates.time, "sleep") as sleep:
+            with self.assertRaises(HTTPError):
+                rates.fetch_page(rates.ENDPOINT)
+            sleep.assert_not_called()
 
 if __name__=="__main__":
     unittest.main()
