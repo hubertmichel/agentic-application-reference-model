@@ -37,7 +37,7 @@ def run():
                   '<button onclick="location.href=\'/increase\'">Increase quantity</button>'
                   '<button onclick="location.href=\'/remove\'">Remove watch</button><a href="/checkout">Check out</a>')
         elif url==root+'/checkout':
-            html=''.join(f'<label>{k}<input value="{v}"></label>' for k,v in zip(
+            html='<h1>Checkout</h1>'+''.join(f'<label>{k}<input value="{v}"></label>' for k,v in zip(
                 ['Address','City','State','Zip code','Country'],['15703 NE 61st Ct','Redmond','WA','98052','U.S.']))
             html+='<button onclick="location.href=\'/place\'">Place order</button>'
         elif url==root+'/place':
