@@ -65,3 +65,5 @@
 PR #27 fusionnée après trois contrôles réussis. [Protocole](business.fr.md) pour trois lots, écriture limitée à la règle dédiée, lecture conditionnelle et racine isolée. Les tests de simulation ne constituent pas une preuve de déploiement.
 
 Déploiement CustomDeployment-20261219194750 terminé dans lab01. Table, règle Direct, identité, fédération et deux opérations RBAC réussies. Environnement restreint à main. Contrôle du format régional de l’URL d’ingestion avant lancement. Utilisation des secrets d’environnement pour masquer les valeurs dans Actions.
+
+[Premier lancement](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50526125213) arrêté à azure/login avant la première visite. Le sujet GitHub inclut les identifiants immuables du propriétaire et du dépôt. Le correctif remplace uniquement le sujet de github-m036 et conserve l’environnement aarm-m036-lab01. Aucun élargissement de rôle.

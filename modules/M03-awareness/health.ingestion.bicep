@@ -68,7 +68,7 @@ resource github 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdent
   properties: {
     issuer: 'https://token.actions.githubusercontent.com'
     audiences: [ 'api://AzureADTokenExchange' ]
-    subject: 'repo:hubertmichel/agentic-application-reference-model:environment:aarm-m036-lab01'
+    subject: 'repo:hubertmichel@27852275/agentic-application-reference-model@1502451908:environment:aarm-m036-lab01'
   }
 }
 
