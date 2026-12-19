@@ -1,10 +1,12 @@
 targetScope = 'resourceGroup'
 
-// Skip provisioning if this file is used outside the approved lab.
+// Supply the full subscription ID from the independently approved private deployment context.
+// A mismatch skips provisioning; never derive this parameter from the current CLI context.
+param approvedSubscriptionId string
 var lab = 'rg-aarm-m01-weu-lab01'
 var region = 'francecentral'
 var tags = { module: 'M03.14', environment: 'lab01' }
-var scopeOk = toLower(resourceGroup().name) == lab && endsWith(subscription().subscriptionId, 'ebf0')
+var scopeOk = toLower(resourceGroup().name) == lab && toLower(subscription().subscriptionId) == toLower(approvedSubscriptionId)
 var roles = [
   'acdd72a7-3385-48ef-bd42-f606fba81ae7'
   '43d0d8ad-25c7-4714-9337-8ba259a9fe05'
