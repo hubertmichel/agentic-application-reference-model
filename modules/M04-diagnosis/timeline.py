@@ -9,6 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 SCOPE = {"payment-processor", "order-processor", "eventbus", "ordering-api", "postgres", "identity-api"}
 PHASES = {"REQUEST", "SEND", "PROCESS", "DB_CALL", "READ_STATUS"}
+RESERVED_HISTORICAL_TRIALS = {"m0312-fast-offset"}
 FIELDS = {"schema", "environment", "trial", "source", "diagnosisSha256", "windowStart", "windowEnd",
           "transactionAlias", "spans"}
 SPAN_FIELDS = {"trace", "span", "parent", "links", "component", "phase", "start", "end"}
@@ -51,14 +52,16 @@ def build(data, diagnosis):
         if (diagnosis["schema"] != "aarm.diagnosis.v1" or diagnosis["environment"] != "lab01"
                 or diagnosis["alertMode"] != "SIMULATION" or diagnosis["trial"] != data["trial"]
                 or data["diagnosisSha256"] != digest(diagnosis) or data["transactionAlias"] is not None
-                or data["spans"] or not diagnosis["memorySummaries"]):
+                or data["spans"]):
             raise ValueError("historical gap cannot contain spans or a transaction")
-        actual_start = utc(min(r["first"] for r in diagnosis["memorySummaries"]))
         fired_text = diagnosis["chronology"]["fired"]
-        fired = datetime.fromisoformat(fired_text[:-1] + "+00:00")
-        if start != actual_start or end != fired:
+        if isinstance(fired_text, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\dZ", fired_text):
+            fired_text = fired_text[:-1] + ":00Z"
+        fired = utc(fired_text)
+        if start != fired - timedelta(minutes=5) or end != fired:
             raise ValueError("historical window mismatch")
     elif (data["diagnosisSha256"] is not None or data["trial"] == diagnosis["trial"]
+          or data["trial"] in RESERVED_HISTORICAL_TRIALS
           or not alias(data["transactionAlias"], "x") or not data["spans"]):
         raise ValueError("independent capture must use its own trial and transaction alias")
 
@@ -136,8 +139,22 @@ def build(data, diagnosis):
     }
 
 
+def unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError("nonfinite JSON value")
+
+
 def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(Path(path).read_text(encoding="utf-8"),
+                      object_pairs_hook=unique_pairs, parse_constant=reject_constant)
 
 
 def main():
