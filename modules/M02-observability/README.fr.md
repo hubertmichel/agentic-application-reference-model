@@ -34,4 +34,4 @@ L'existence du tableau de bord ne garantit pas la réception d'OTLP. Vérifier l
 - [Azure CLI metrics](https://learn.microsoft.com/cli/azure/monitor/metrics)
 - [Azure CLI log analytics](https://learn.microsoft.com/cli/azure/monitor/log-analytics)
 
-Statut initial : tests du réducteur hors ligne réussis localement, exécution Azure et M02.2–M02.5 à vérifier. Aucune nouvelle activation Azure. Clôturer M01.5 avant d'engager une nouvelle session. Les preuves historiques M01.3 sont en PR #11.
+Statut au 19/12/2026 : **M02.1 validé** (tests hors ligne et collecte Azure réussis). [Recette et preuves](evidence/2026-12-19-recipe.fr.md) et [snapshot agrégé](evidence/2026-12-19-baseline.json). M02.2–M02.5 restent à valider. Aucune nouvelle activation Azure. Clôturer M01.5 avant d'engager une nouvelle session. Les preuves historiques M01.3 sont en PR #11.

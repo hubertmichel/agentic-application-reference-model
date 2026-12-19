@@ -1,0 +1,44 @@
+{
+  "schema": "aarm.m02.snapshot.v1",
+  "region": "westeurope",
+  "window_utc": {
+    "start": "2026-12-19T12:53:09Z",
+    "end": "2026-12-19T13:53:09Z"
+  },
+  "app_count": 13,
+  "metrics": {
+    "Requests": {
+      "unit": "Count",
+      "aggregation": "Total",
+      "status": "observed",
+      "points": 12,
+      "value": 275
+    },
+    "UsageNanoCores": {
+      "unit": "Nanocores",
+      "aggregation": "Maximum",
+      "status": "observed",
+      "points": 12,
+      "value": 164442182
+    },
+    "WorkingSetBytes": {
+      "unit": "Bytes",
+      "aggregation": "Maximum",
+      "status": "observed",
+      "points": 12,
+      "value": 239513600
+    }
+  },
+  "logs": {
+    "ContainerAppConsoleLogs_CL": {
+      "status": "observed",
+      "rows": 3069
+    },
+    "ContainerAppSystemLogs_CL": {
+      "status": "observed",
+      "rows": 0
+    }
+  },
+  "traces": "not_measured",
+  "platform_baseline_passed": true
+}
