@@ -74,7 +74,7 @@ jobs:
           python3 modules/M01-application/inspect-template.py "$RUNNER_TEMP/m01-arm" "$RUNNER_TEMP/m01-inventory/resource-inventory.json"
       - name: Verify fixed scale and CPU/RAM limits
         run: python3 modules/M01-application/azure-lab/check-profile.py "$RUNNER_TEMP/m01-inventory/resource-inventory.json" "$RUNNER_TEMP/m01-inventory/profile-check.json"
-      - name: Retrieve public EUR retail rate candidates
+      - name: Retrieve public retail rate candidates (EUR, USD fallback)
         run: python3 modules/M01-application/azure-lab/retail-rates.py "$RUNNER_TEMP/m01-inventory/retail-rates.json"
       - name: Save sanitized inventory
         if: always()
