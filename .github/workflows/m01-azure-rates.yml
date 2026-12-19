@@ -8,6 +8,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: m01-public-rates
+  cancel-in-progress: false
 jobs:
   public-rates:
     runs-on: ubuntu-latest
@@ -18,12 +21,13 @@ jobs:
           persist-credentials: false
       - run: python3 modules/M01-application/azure-lab/test-rates.py
       - name: Fetch West Europe public rate candidates (no Azure credentials)
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/m01-rates"
           python3 modules/M01-application/azure-lab/retail-rates.py "$RUNNER_TEMP/m01-rates/retail-rates.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save public rate candidates
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: m01-public-retail-rates
