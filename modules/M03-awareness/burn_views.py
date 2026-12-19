@@ -49,7 +49,7 @@ def generate():
     v2=json.loads((D/'grafana.slo.v2.json').read_text())
     spec=v2['spec']
     spec['title']=classic['title']='AARM · Burn rate multi-fenêtres · lab01'
-    spec['tags']=['AARM','M03.12']
+    spec['tags']=classic['tags']=['AARM','M03.12']
     spec['timeSettings']['from']=classic['time']['from']='now-15m'
     signals=[]
     for i,(key,j) in enumerate(POLICY['journeys'].items()):

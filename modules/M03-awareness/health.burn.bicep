@@ -88,7 +88,6 @@ resource alerts 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = [for r in 
     evaluationFrequency: 'PT5M'
     windowSize: 'PT15M'
     scopes: [ workspace.id ]
-    autoMitigate: true
     resolveConfiguration: {
       autoResolved: true
       timeToResolve: 'PT5M'

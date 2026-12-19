@@ -606,7 +606,6 @@
         "scopes": [
           "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]"
         ],
-        "autoMitigate": true,
         "resolveConfiguration": {
           "autoResolved": true,
           "timeToResolve": "PT5M"

@@ -59,6 +59,9 @@ class Burn(unittest.TestCase):
         self.assertIn("impact: 'Suppressed'",body)
         self.assertIn('param exercise bool = false',body)
         self.assertNotIn('actionGroups',body)
+        self.assertNotIn('autoMitigate',body)
+        self.assertIn('resolveConfiguration',body)
+        self.assertEqual(docs['grafana.burn.json']['tags'],docs['grafana.burn.v2.json']['spec']['tags'])
         self.assertIn('T0 + 35m',replay())
         with patch.dict('os.environ',BURN_ID='dcr-'+'1'*32,BURN_ENDPOINT='https://invalid.example'):
             with self.assertRaises(ValueError):

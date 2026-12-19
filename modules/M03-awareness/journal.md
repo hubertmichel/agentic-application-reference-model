@@ -105,3 +105,5 @@ PR #34 fusionnée après correction des compteurs et des écarts connus. CI 5053
 ## M03.12 · 19 décembre 2026
 
 PR #35 fusionnée après contrôles. [Deux paires de fenêtres](burn.fr.md) adaptées à 28 jours. Simulation en mémoire limitée au paiement et à 35 minutes. Toutes les entités restent isolées. Aucune commande et aucun groupe d’action.
+
+Déploiement 20261219215857 réussi. Le portail confirme la condition de lecture sur les quatre tables. Déploiement 20261219215954 partiel. Azure refuse autoMitigate et resolveConfiguration ensemble. Conserver uniquement resolveConfiguration avec autoResolved et PT5M. Nouvelle soumission 20261219220118 réussie, règles fast et slow créées. Début de l’exercice KQL à 21 h 01 UTC. Grafana indique 20× et 14× pour l’aboutissement, 2× et 1,4× pour la rapidité.
