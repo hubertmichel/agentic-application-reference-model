@@ -1,0 +1,44 @@
+flowchart LR
+  %% Dépendances déclarées, non observées. Callback et démarrage dans JSON.
+  subgraph Apps[Applications]
+    n0["webapp"]
+    n1["mobile-bff"]
+    n2["webhooksclient"]
+    n3["identity-api"]
+    n4["basket-api"]
+    n5["catalog-api"]
+    n6["ordering-api"]
+    n7["webhooks-api"]
+    n8["order-processor"]
+    n9["payment-processor"]
+  end
+  subgraph Data[Données et messagerie]
+    n10["redis"]
+    n11["eventbus"]
+    n12["postgres"]
+  end
+  n3 -->|identitydb| n12
+  n4 -->|reference| n10
+  n4 -->|reference| n11
+  n4 -.->|identity URL| n3
+  n5 -->|reference| n11
+  n5 -->|catalogdb| n12
+  n6 -->|reference| n11
+  n6 -->|orderingdb| n12
+  n6 -.->|identity URL| n3
+  n8 -->|reference| n11
+  n8 -->|orderingdb| n12
+  n9 -->|reference| n11
+  n7 -->|reference| n11
+  n7 -->|webhooksdb| n12
+  n7 -.->|identity URL| n3
+  n1 -->|route catalog| n5
+  n1 -->|route orders| n6
+  n1 -->|route identity| n3
+  n2 -->|reference| n7
+  n2 -.->|identity URL| n3
+  n0 -->|reference| n4
+  n0 -->|reference| n5
+  n0 -->|reference| n6
+  n0 -->|reference| n11
+  n0 -.->|identity URL| n3
