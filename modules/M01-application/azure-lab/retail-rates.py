@@ -6,12 +6,45 @@ import json
 import sys
 import urllib.parse
 import urllib.request
+import urllib.error
+import email.utils
+import time
 from pathlib import Path
 
 ENDPOINT = "https://prices.azure.com/api/retail/prices"
 SERVICES = ("Azure Container Apps", "Container Registry", "Azure Container Registry", "Log Analytics", "Azure Monitor")
 FIELDS = ("serviceName","productName","skuName","meterName","unitOfMeasure","retailPrice",
           "currencyCode","tierMinimumUnits","armRegionName","effectiveStartDate","meterId")
+
+def fetch_page(url):
+    """Retry transient failures only; respect bounded Retry-After, never use stale data."""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            delay = 2 ** (attempt + 1)
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            if retry_after:
+                try:
+                    wait = float(retry_after)
+                except ValueError:
+                    try:
+                        when = email.utils.parsedate_to_datetime(retry_after)
+                        wait = (when - datetime.datetime.now(datetime.timezone.utc)).total_seconds()
+                    except (ValueError, TypeError, OverflowError):
+                        raise error
+                if not math.isfinite(wait) or wait > 60:
+                    raise error
+                delay = max(delay, wait)
+            error.close()
+            time.sleep(delay)
+        except urllib.error.URLError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** (attempt + 1))
 
 def query(service, currency="EUR"):
     if currency not in ("EUR", "USD"):
@@ -22,8 +55,7 @@ def query(service, currency="EUR"):
         p = urllib.parse.urlsplit(url)
         if p.scheme != "https" or p.hostname != "prices.azure.com":
             raise ValueError("Unexpected pagination endpoint")
-        with urllib.request.urlopen(url,timeout=30) as resp:
-            page=json.load(resp)
+        page=fetch_page(url)
         for row in page.get("Items",[]):
             if row.get("currencyCode")==currency and row.get("armRegionName")=="westeurope" and row.get("type")=="Consumption":
                 yield {k:row.get(k) for k in FIELDS}
