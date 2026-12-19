@@ -73,8 +73,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Read public EUR health meters (no Azure credentials)
-        run: python3 modules/M03-awareness/health_rates.py
+      - name: Verify dated EUR price evidence offline (refresh manually before activation)
+        run: python3 modules/M03-awareness/check_price.py
   health-build:
     runs-on: ubuntu-latest
     timeout-minutes: 5
