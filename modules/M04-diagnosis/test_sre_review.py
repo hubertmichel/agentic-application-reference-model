@@ -1,4 +1,7 @@
 import unittest
+import subprocess
+import sys
+import json
 from sre_review import HERE, assess, read, digest
 
 
@@ -23,6 +26,29 @@ class SreReviewTests(unittest.TestCase):
         r = self.assess("OPERATOR_TRANSCRIBED")
         self.assertEqual(r["responseProvenance"], "OPERATOR_TRANSCRIBED")
         self.assertFalse(r["sessionAuditVerified"])
+
+    def test_cli_transcribed_requires_explicit_response(self):
+        r = subprocess.run([sys.executable, str(HERE / "sre_review.py"),
+                            "--provenance", "OPERATOR_TRANSCRIBED"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--response is required", r.stderr)
+        self.assertEqual(r.stdout, "")
+
+    def test_cli_bundled_control_cannot_be_transcribed(self):
+        r = subprocess.run([sys.executable, str(HERE / "sre_review.py"),
+                            "--provenance", "OPERATOR_TRANSCRIBED",
+                            "--response", str(HERE / "sre.review.synthetic.json")],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+
+    def test_cli_explicit_observed_response_reproduces(self):
+        r = subprocess.run([sys.executable, str(HERE / "sre_review.py"),
+                            "--provenance", "OPERATOR_TRANSCRIBED",
+                            "--response", str(HERE / "sre.review.observed.json")],
+                           capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(r.stdout), read(HERE / "sre.assessment.observed.json"))
 
     def test_live_claim_rejected(self):
         self.response["classification"] = "LIVE_INCIDENT"
