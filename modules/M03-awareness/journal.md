@@ -55,3 +55,7 @@
 ## 19 décembre 2026 · M03.4
 
 [Essai autorisé et relevés](propagation.fr.md). CustomDeployment-20261219190223 puis CustomDeployment-20261219190319. Seuil mémoire de catalog-api à 1 % puis 80 %, critique inchangé à 90 %. Quatre états dégradés, racine saine, produit visible. Restauration relue et 15 entités saines.
+
+## 19 décembre 2026 · M03.5
+
+[Recette Catalogue](catalog.fr.md). Expiration initiale du sélecteur, casse corrigée, cinq contrôles visuels conformes. Codes HTTP agrégés uniquement. Pilote isolé fourni séparément. Aucun changement de configuration Azure.

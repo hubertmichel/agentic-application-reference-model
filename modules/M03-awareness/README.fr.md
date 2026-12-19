@@ -60,3 +60,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.4 — Propagation et retour au vert
 
 [Essai illustré](propagation.fr.md) · [Observations](propagation.json). Les 15 entités sont revenues à Healthy après restauration à 80 %.
+
+## M03.5 — Santé fonctionnelle du catalogue
+
+[Recette, règles et sonde](catalog.fr.md) · [Observations](catalog.observed.json).
