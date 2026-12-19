@@ -27,3 +27,9 @@
 - Le premier rendu Grafana coupait deux nœuds. Ajustement de la hauteur par panneau et ajout du contrôle des coordonnées des libellés.
 - [Recette Grafana 12.3.2](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50515361066/job/155868677914) sur instance éphémère. Vérification visuelle des deux PNG après les tests API et navigateur. Les captures sont versionnées dans le [comparatif](comparison.fr.md).
 - Décision proposée pour M03.3 — mesurer le parcours Catalogue, puis comparer le résultat aux dépendances candidates. Aucune panne injectée ni opération de déploiement.
+
+## 19 décembre 2026 · M03.2e · Extension eShop
+
+- Conservation de la branche Catalogue et des huit ressources initiales. Ajout dans le Bicep de dix composants, de 23 dépendances et de quatre rattachements directs à la racine.
+- Contrôles de couverture, cycles, identifiants, propagation et compilation dans M03 awareness. Les captures M03.2d restent celles du modèle initial.
+- [Recette complète](health.fr.md) à effectuer dans Azure. Le différentiel attendu de 37 créations provient de la comparaison des modèles hors ligne. Aucune simulation Azure ni création attestée à ce stade.
