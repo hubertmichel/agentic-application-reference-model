@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-19",
+  "environment": "lab01",
+  "region": "westeurope",
+  "source": "Azure portal, IAM, Health Models graph and private Grafana dashboard",
+  "build": 50536910487,
+  "commit": "f528db233d7bb9935451c1a060b6072633901260",
+  "deployments": {
+    "CustomDeployment-20261219214310": "Succeeded",
+    "CustomDeployment-20261219214441": "Succeeded"
+  },
+  "tablesRead": ["AarmCatalog_CL", "AarmJourneys_CL", "AarmSlo_CL"],
+  "rule": "dcr-aarm-slo-lab01",
+  "dashboard": "aarm-m03-eshop-slo-lab01",
+  "journeys": ["catalog", "identity", "basket", "order", "payment"],
+  "healthModels": ["Unknown", "Unknown", "Unknown", "Unknown", "Unknown"],
+  "grafana": ["Inconnu", "Inconnu", "Inconnu", "Inconnu", "Inconnu"],
+  "root": "Healthy",
+  "newOrders": 0,
+  "scheduled": false,
+  "liveIngestionTested": false
+}

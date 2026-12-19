@@ -14,10 +14,12 @@ class Transactions(TestCase):
             self.assertEqual(text.count('AarmJourneys_CL'),5)
         store=(D/'health.transactions-store.bicep').read_text()
         self.assertIn("scope: rule",store)
+        self.assertNotIn('conditionVersion',store)
+        store=(D/'health.table-access.bicep').read_text()
         self.assertIn("StringEquals 'AarmJourneys_CL'",store)
         self.assertIn("guid(workspace.id, health.id, reader, 'AarmCatalog_CL')",store)
         self.assertIn("StringEquals 'AarmCatalog_CL'",store)
-        self.assertEqual(store.count('StringEquals'),2)
+        self.assertEqual(store.count('StringEquals'),6)
         self.assertNotIn('federatedIdentityCredentials',store)
         self.assertIn("impact: 'Suppressed'",(D/'health.transactions.bicep').read_text())
 

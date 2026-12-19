@@ -31,3 +31,8 @@ Depuis le module, exécuter `python3 -m unittest test_business` pour rejouer loc
 Le pilote se termine après trois lots. Le signal Azure continue à interroger la table toutes les cinq minutes. Pour désactiver le dispositif après accord, retirer la fédération, les deux attributions dédiées, le lien puis la nouvelle entité, la règle et l’identité. Conserver les preuves avant toute suppression de la table ou du tableau. Préserver le workspace et les ressources des modules précédents.
 
 [Schéma Azure](https://learn.microsoft.com/azure/templates/microsoft.cloudhealth/healthmodels/entities) · [Collecte](https://learn.microsoft.com/azure/azure-monitor/logs/logs-ingestion-api-overview) · [Accès conditionnel](https://learn.microsoft.com/azure/azure-monitor/logs/granular-rbac-use-case)
+
+
+## Maintenance depuis M03.11
+
+La lecture des tables est gérée uniquement par health.table-access.bicep après création du stockage. Pour un laboratoire arrêté à ce module, choisir le profil catalog. Sur lab01 déjà en M03.11, conserver le profil slo. Un redéploiement du stockage seul préserve les accès.

@@ -1,0 +1,94 @@
+[
+  {
+    "name": "TimeGenerated",
+    "type": "datetime"
+  },
+  {
+    "name": "WindowEnd",
+    "type": "datetime"
+  },
+  {
+    "name": "Policy",
+    "type": "string"
+  },
+  {
+    "name": "Journey",
+    "type": "string"
+  },
+  {
+    "name": "Starts",
+    "type": "int"
+  },
+  {
+    "name": "UnknownCount",
+    "type": "int"
+  },
+  {
+    "name": "ActiveDays",
+    "type": "int"
+  },
+  {
+    "name": "Starts24h",
+    "type": "int"
+  },
+  {
+    "name": "Score",
+    "type": "int"
+  },
+  {
+    "name": "CompletionTarget",
+    "type": "real"
+  },
+  {
+    "name": "CompletionSli",
+    "type": "real"
+  },
+  {
+    "name": "CompletionBad",
+    "type": "int"
+  },
+  {
+    "name": "CompletionAllowed",
+    "type": "int"
+  },
+  {
+    "name": "CompletionRemaining",
+    "type": "int"
+  },
+  {
+    "name": "CompletionSpent",
+    "type": "real"
+  },
+  {
+    "name": "CompletionBurn24h",
+    "type": "real"
+  },
+  {
+    "name": "TimelyTarget",
+    "type": "real"
+  },
+  {
+    "name": "TimelySli",
+    "type": "real"
+  },
+  {
+    "name": "TimelyBad",
+    "type": "int"
+  },
+  {
+    "name": "TimelyAllowed",
+    "type": "int"
+  },
+  {
+    "name": "TimelyRemaining",
+    "type": "int"
+  },
+  {
+    "name": "TimelySpent",
+    "type": "real"
+  },
+  {
+    "name": "TimelyBurn24h",
+    "type": "real"
+  }
+]

@@ -36,3 +36,8 @@ Le modèle et le tableau privé aarm-m03-eshop-journeys-lab01 utilisent la même
 8. Pour revenir aux lectures antérieures, redéployer health.business.bicep sans propagation et health.journeys.bicep en mode observe. Ce retour conserve les données, les accès et les commandes de démonstration. Il ne supprime aucune ressource.
 
 [Code Playwright](transactions.py) · [Calcul KQL](transactions.kql) · [Définition des signaux](transactions.signals.json) · [Configuration amont du processeur](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/src/OrderProcessor/appsettings.json)
+
+
+## Maintenance depuis M03.11
+
+La lecture des tables est gérée uniquement par health.table-access.bicep après création du stockage. Pour un laboratoire arrêté à ce module, choisir le profil journeys. Sur lab01 déjà en M03.11, conserver le profil slo. Un redéploiement du stockage seul préserve les accès.

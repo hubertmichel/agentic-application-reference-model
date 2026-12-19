@@ -1,0 +1,440 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "new-dashboard-template"
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "builtIn": true,
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "query": {
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "group": "grafana",
+            "kind": "DataQuery",
+            "spec": {},
+            "version": "v0"
+          }
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-1": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"catalog\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+          "id": 1,
+          "links": [],
+          "title": "Catalogue · 10 s / 2 s",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Inconnu",
+                  "decimals": 3
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"identity\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+          "id": 2,
+          "links": [],
+          "title": "Connexion · 15 s / 3 s",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Inconnu",
+                  "decimals": 3
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"basket\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+          "id": 3,
+          "links": [],
+          "title": "Panier · 30 s / 3 s",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Inconnu",
+                  "decimals": 3
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"order\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+          "id": 4,
+          "links": [],
+          "title": "Commande · 30 s / 5 s",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Inconnu",
+                  "decimals": 3
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "azure-monitor"
+                      },
+                      "group": "grafana-azure-monitor-datasource",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "queryType": "Azure Log Analytics",
+                        "subscription": "${SUBSCRIPTION}",
+                        "azureLogAnalytics": {
+                          "resources": [
+                            "${WORKSPACE_ID}"
+                          ],
+                          "resultFormat": "table",
+                          "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"payment\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+                        }
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+          "id": 5,
+          "links": [],
+          "title": "Paiement fictif · 180 s / 120 s",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "options": {
+                "showHeader": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "noValue": "Inconnu",
+                  "decimals": 3
+                },
+                "overrides": []
+              }
+            },
+            "version": "13.2.0"
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "GridLayout",
+      "spec": {
+        "items": [
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-1"
+              },
+              "height": 6,
+              "width": 24,
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-2"
+              },
+              "height": 6,
+              "width": 24,
+              "x": 0,
+              "y": 6
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-3"
+              },
+              "height": 6,
+              "width": 24,
+              "x": 0,
+              "y": 12
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-4"
+              },
+              "height": 6,
+              "width": 24,
+              "x": 0,
+              "y": 18
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-5"
+              },
+              "height": 6,
+              "width": 24,
+              "x": 0,
+              "y": 24
+            }
+          }
+        ]
+      }
+    },
+    "links": [],
+    "liveNow": false,
+    "preload": false,
+    "tags": [
+      "AARM",
+      "M03.11"
+    ],
+    "timeSettings": {
+      "autoRefresh": "5m",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "fiscalYearStartMonth": 0,
+      "from": "now-2d",
+      "hideTimepicker": true,
+      "timezone": "utc",
+      "to": "now"
+    },
+    "title": "AARM · Objectifs métier sur 28 jours",
+    "variables": []
+  }
+}

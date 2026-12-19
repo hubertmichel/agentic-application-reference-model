@@ -1,0 +1,269 @@
+{
+  "title": "AARM · Objectifs métier sur 28 jours",
+  "uid": null,
+  "id": null,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-2d",
+    "to": "now"
+  },
+  "refresh": "5m",
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "__inputs": [
+    {
+      "name": "DS_AZURE_MONITOR",
+      "type": "datasource",
+      "pluginId": "grafana-azure-monitor-datasource",
+      "pluginName": "Azure Monitor",
+      "label": "Azure Monitor"
+    },
+    {
+      "name": "SUBSCRIPTION",
+      "type": "constant",
+      "label": "ID abonnement lab01",
+      "value": "",
+      "description": "Identifiant Azure du laboratoire"
+    },
+    {
+      "name": "WORKSPACE_ID",
+      "type": "constant",
+      "label": "Workspace ARM ID",
+      "value": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Catalogue · 10 s / 2 s",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"catalog\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Connexion · 15 s / 3 s",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"identity\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Panier · 30 s / 3 s",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"basket\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Commande · 30 s / 5 s",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"order\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Paiement fictif · 180 s / 120 s",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "28 jours UTC · deux objectifs · burn 24 h en multiples de la tolérance. Valeur absente ou aucune donnée = inconnu.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "let R = AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"payment\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc;\nunion (R | project Objectif=\"Aboutissement\", CiblePct=CompletionTarget, SliPct=CompletionSli, EcartsConnus=CompletionBad, Budget=CompletionAllowed, Solde=CompletionRemaining, ConsommePct=CompletionSpent, Burn24h=CompletionBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd),\n(R | project Objectif=\"Rapidité\", CiblePct=TimelyTarget, SliPct=TimelySli, EcartsConnus=TimelyBad, Budget=TimelyAllowed, Solde=TimelyRemaining, ConsommePct=TimelySpent, Burn24h=TimelyBurn24h, Starts24h, Starts, ActiveDays, UnknownCount, WindowEnd)"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "AARM",
+    "M03.8"
+  ]
+}

@@ -74,6 +74,20 @@ def run():
                     else:
                         raise AssertionError('occupied basket accepted')
         assert len(tx.aggregate(results,'now'))==5 and count==5
+        # Rehearse one isolated M03.11 checkout after resetting the local fixture only.
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        from slo_probe import measure
+        bag=0
+        signed=False
+        tx.submitted=0
+        with TemporaryDirectory() as tmp, browser.new_context(service_workers='block') as ctx:
+            ctx.route('**/*',handle)
+            measure(ctx.new_page(),root,tmp)
+            rows=[json.loads(line) for line in (Path(tmp)/'outcomes.ndjson').read_text().splitlines()]
+            assert len(rows)==5 and all(r['outcome']=='success' for r in rows)
+            assert count==6
         browser.close()
         print('Five isolated journeys verified, nonempty basket preserved.')
 

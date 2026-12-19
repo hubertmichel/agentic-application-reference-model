@@ -1,0 +1,32 @@
+[
+  {
+    "id": "catalog",
+    "title": "SLO · Catalogue",
+    "check": "Budget sur 28 jours",
+    "query": "AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"catalog\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc\n| where Score in (0,1,2)\n| project Score"
+  },
+  {
+    "id": "identity",
+    "title": "SLO · Connexion",
+    "check": "Budget sur 28 jours",
+    "query": "AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"identity\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc\n| where Score in (0,1,2)\n| project Score"
+  },
+  {
+    "id": "basket",
+    "title": "SLO · Panier",
+    "check": "Budget sur 28 jours",
+    "query": "AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"basket\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc\n| where Score in (0,1,2)\n| project Score"
+  },
+  {
+    "id": "order",
+    "title": "SLO · Commande",
+    "check": "Budget sur 28 jours",
+    "query": "AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"order\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc\n| where Score in (0,1,2)\n| project Score"
+  },
+  {
+    "id": "payment",
+    "title": "SLO · Paiement fictif",
+    "check": "Budget sur 28 jours",
+    "query": "AarmSlo_CL\n| where Policy == \"M03.10-draft-1\" and Journey == \"payment\"\n| where TimeGenerated between (ago(1d) .. now())\n| where WindowEnd == startofday(now() - 3m) and TimeGenerated >= WindowEnd + 3m\n| top 1 by TimeGenerated desc\n| where Score in (0,1,2)\n| project Score"
+  }
+]
