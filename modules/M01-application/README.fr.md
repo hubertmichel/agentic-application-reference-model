@@ -51,10 +51,10 @@ Le workflow AARM M01 local exécute ces validations sur un runner éphémère. L
 
 ## 3. Déployer dans Azure
 
-Consulter [azure-runbook.fr.md](azure-runbook.fr.md). Région choisie : West Europe. Plafond autorisé : 20 € pour une session courte, avec estimation préalable et nettoyage. **Aucune ressource n’est créée par la CI.** Aucun déploiement avant validation du test local, de l’identité, du plan de ressources et de l’estimation.
+Consulter [azure-runbook.fr.md](azure-runbook.fr.md). Région choisie : West Europe. Plafond autorisé : 20 € pour une session courte, avec estimation préalable et nettoyage. **Aucune ressource n’est créée par la CI.** Les tests locaux, previews et tarifs publics ne nécessitent aucune identité Azure ; le préflight OIDC manuel, protégé, est limité au rôle Reader du groupe M01. Voir le [candidat de déploiement](azure-lab/deployment-candidate.fr.md). Aucun déploiement avant validation du test local, de l’identité, du plan de ressources et de l’estimation.
 
 ## 4. Validation
 
 [Critères et preuves](acceptance.md) · [Architecture](architecture.mmd) · [Journal](journal.md).
 
-Statut : code amont inspecté, script et workflow préparés ; réussite d’exécution à démontrer. L’application n’est opérationnelle qu’une fois les gates effectivement validées.
+Statut : baseline locale et préflight Reader vérifiés ; déploiement cloud en attente de G3. Voir la [revue cloud](cloud-gate.fr.md).
