@@ -83,3 +83,7 @@ PR #29 fusionnée. Déploiements 20261219202228 et 20261219202303. Simulation en
 ## M03.8 · 19 décembre 2026
 
 PR #30 fusionnée. Déploiements 20261219204125 et 20261219204241. Quatre nouveaux signaux isolés, cinq panneaux concordants. Les 16 états de référence ont été conservés. Les quatre nouveaux parcours attendent leur collecte. [Protocole et résultats](journeys.fr.md).
+
+## M03.9 · 19 décembre 2026
+
+PR #31 fusionnée après contrôles. Déploiement 20261219205348 partiel. Azure a accepté table, règle et publication. Le rôle de lecture existait déjà. Réutiliser son identifiant et restreindre la condition aux deux tables. [Procédure de recette](transactions.fr.md).

@@ -36,4 +36,5 @@ def reduce_batch(journey, attempts, now):
         success += passed
         fast += passed and a['ms'] <= spec['budgetMs']
     return dict(TimeGenerated=max(times).astimezone(timezone.utc).isoformat(),
-                Journey=journey,Started=5,Succeeded=success,Fast=fast)
+                Journey=journey,Started=5,Succeeded=success,Fast=fast,
+                SlowestMs=max(a['ms'] for a in attempts))

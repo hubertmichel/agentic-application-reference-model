@@ -42,6 +42,7 @@ jobs:
           python3 grafana_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
           python3 -m venv "$RUNNER_TEMP/aarm-browser"
           "$RUNNER_TEMP/aarm-browser/bin/pip" install playwright==1.56.0
+          "$RUNNER_TEMP/aarm-browser/bin/python" transactions_fixture.py
           "$RUNNER_TEMP/aarm-browser/bin/python" grafana_capture.py
           "$RUNNER_TEMP/aarm-browser/bin/python" catalog_fixture.py
           "$RUNNER_TEMP/aarm-browser/bin/python" journeys_capture.py
@@ -90,7 +91,7 @@ jobs:
           set -euo pipefail
           az bicep version || az bicep install
           mkdir -p compiled
-          for template in reader signals ingestion business dashboard rehearsal journeys; do
+          for template in reader signals ingestion business dashboard rehearsal journeys transactions-store transactions; do
             az bicep build --file "health.$template.bicep" --outfile "compiled/$template.json"
           done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
