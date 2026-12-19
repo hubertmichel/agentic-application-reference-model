@@ -1,0 +1,12 @@
+// LIVE uniquement. Adapter le pivot UTC et le parcours au déclenchement.
+// Ce contrôle ne reconstruit pas les lignes simulées en mémoire.
+let pivot = datetime(2026-12-19T21:16:00Z);
+let route = "payment";
+AarmBurn_CL
+| where TimeGenerated between ((pivot - 10m) .. pivot)
+| where Journey == route and Policy == "M03.12-v1/M03.10-draft-1"
+| where WindowEnd between ((pivot - 18m) .. (pivot - 3m)) and TimeGenerated >= WindowEnd + 3m
+| project TimeGenerated, WindowEnd, Journey, Policy, CompletionBps, TimelyBps,
+          N5, U5, Completion5, Timely5, N60, U60, Completion60, Timely60,
+          N30, U30, Completion30, Timely30, N360, U360, Completion360, Timely360
+| order by TimeGenerated desc

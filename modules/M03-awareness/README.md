@@ -45,3 +45,7 @@ CI compiles Bicep and checks parity with the generated ARM reference without dep
 ## M03.3 — Live memory pressure
 
 [Runbook and evidence](dynamic.fr.md) · [Portal dashboard](grafana.memory.v2.json) · [Portable dashboard](grafana.memory.json). All 13 Azure Container Apps have a memory metric signal. Do not redeploy the topology-only template over instrumented entities. Memory health alone does not establish journey availability.
+
+## M03.13 — Offline incident investigation
+
+[French runbook](incident.fr.md) · [Payment evidence packet](incident.payment.json) · [Offline correlation](incident.py). Run python3 incident.py from this directory. No agent connection or remediation.
