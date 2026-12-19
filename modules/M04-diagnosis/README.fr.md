@@ -55,3 +55,7 @@ Zéro appel Azure, zéro nouvelle ressource, aucune modification du pilote. Seul
 ## M04.2 — Chronologie distribuée
 
 [Atelier, traces et collecte indépendante](timeline.fr.md) · [Dossier historique sans export](timeline.historical.json) · [Scénario synthétique](timeline.synthetic.json) · [Gabarit KQL privé](timeline.capture.kql). Le pilote historique n'a aucune trace attestée ; l'atelier contient sept spans inventés et ne peut pas être rattaché à cet incident.
+
+## M04.3 — Double RCA technique et systémique
+
+[Guide et backlog NRHI](rca.fr.md) · [Dossier reproductible](rca.payment.json) · [Moteur hors ligne](rca.py). Cause réelle non établie, cinq constats de preuve/gouvernance, trois améliorations proposées avec critères d'acceptation. Le refus de droits est un garde-fou, pas une défaillance.
