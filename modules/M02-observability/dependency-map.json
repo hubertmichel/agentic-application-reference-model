@@ -1,0 +1,315 @@
+{
+  "schema": "aarm.m02.dependency-map.v1",
+  "source_commit": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "classification": "declared_not_observed",
+  "sources": [
+    "src/eShop.AppHost/AppHost.cs",
+    "src/eShop.AppHost/Extensions.cs"
+  ],
+  "nodes": [
+    {
+      "id": "webapp",
+      "kind": "application"
+    },
+    {
+      "id": "mobile-bff",
+      "kind": "application"
+    },
+    {
+      "id": "webhooksclient",
+      "kind": "application"
+    },
+    {
+      "id": "identity-api",
+      "kind": "application"
+    },
+    {
+      "id": "basket-api",
+      "kind": "application"
+    },
+    {
+      "id": "catalog-api",
+      "kind": "application"
+    },
+    {
+      "id": "ordering-api",
+      "kind": "application"
+    },
+    {
+      "id": "webhooks-api",
+      "kind": "application"
+    },
+    {
+      "id": "order-processor",
+      "kind": "application"
+    },
+    {
+      "id": "payment-processor",
+      "kind": "application"
+    },
+    {
+      "id": "redis",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "eventbus",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "postgres",
+      "kind": "infrastructure"
+    }
+  ],
+  "external_ingress_declared": [
+    "identity-api",
+    "mobile-bff",
+    "webapp"
+  ],
+  "dependencies": [
+    {
+      "source": "identity-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "identitydb"
+    },
+    {
+      "source": "basket-api",
+      "target": "redis",
+      "kind": "reference",
+      "detail": "redis"
+    },
+    {
+      "source": "basket-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "basket-api",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "Identity__Url"
+    },
+    {
+      "source": "catalog-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "catalog-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "catalogdb"
+    },
+    {
+      "source": "ordering-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "ordering-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "orderingdb"
+    },
+    {
+      "source": "ordering-api",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "Identity__Url"
+    },
+    {
+      "source": "order-processor",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "order-processor",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "orderingdb"
+    },
+    {
+      "source": "payment-processor",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "webhooksdb"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "Identity__Url"
+    },
+    {
+      "source": "mobile-bff",
+      "target": "catalog-api",
+      "kind": "route",
+      "detail": "catalog"
+    },
+    {
+      "source": "mobile-bff",
+      "target": "ordering-api",
+      "kind": "route",
+      "detail": "orders"
+    },
+    {
+      "source": "mobile-bff",
+      "target": "identity-api",
+      "kind": "route",
+      "detail": "identity"
+    },
+    {
+      "source": "webhooksclient",
+      "target": "webhooks-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webhooksclient",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "IdentityUrl"
+    },
+    {
+      "source": "webapp",
+      "target": "basket-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webapp",
+      "target": "catalog-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webapp",
+      "target": "ordering-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webapp",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "webapp",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "IdentityUrl"
+    }
+  ],
+  "callback_configuration": [
+    {
+      "source": "identity-api",
+      "target": "basket-api",
+      "kind": "callback_configuration"
+    },
+    {
+      "source": "identity-api",
+      "target": "ordering-api",
+      "kind": "callback_configuration"
+    },
+    {
+      "source": "identity-api",
+      "target": "webhooks-api",
+      "kind": "callback_configuration"
+    },
+    {
+      "source": "identity-api",
+      "target": "webhooksclient",
+      "kind": "callback_configuration"
+    },
+    {
+      "source": "identity-api",
+      "target": "webapp",
+      "kind": "callback_configuration"
+    }
+  ],
+  "self_callback_configuration": [
+    "webapp",
+    "webhooksclient"
+  ],
+  "startup_waits": [
+    {
+      "source": "basket-api",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "catalog-api",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "ordering-api",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "ordering-api",
+      "target": "postgres",
+      "kind": "startup_wait",
+      "logical_resource": "orderingdb"
+    },
+    {
+      "source": "order-processor",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "order-processor",
+      "target": "ordering-api",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "payment-processor",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "webapp",
+      "target": "eventbus",
+      "kind": "startup_wait"
+    },
+    {
+      "source": "webapp",
+      "target": "identity-api",
+      "kind": "startup_wait"
+    }
+  ],
+  "logical_databases": [
+    "catalogdb",
+    "identitydb",
+    "orderingdb",
+    "webhooksdb"
+  ],
+  "excluded_optional": [
+    "foundry",
+    "ollama"
+  ],
+  "runtime_trace_validation": "not_measured"
+}
