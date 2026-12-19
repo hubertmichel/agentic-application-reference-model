@@ -416,7 +416,7 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "ms",
+                  "unit": "suffix:ms",
                   "decimals": 0,
                   "noValue": "Inconnu",
                   "color": {
@@ -492,7 +492,7 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "s",
+                  "unit": "suffix:s",
                   "decimals": 0,
                   "noValue": "Inconnu",
                   "color": {

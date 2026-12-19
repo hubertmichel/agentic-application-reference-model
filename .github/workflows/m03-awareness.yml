@@ -89,7 +89,7 @@ jobs:
           set -euo pipefail
           az bicep version || az bicep install
           mkdir -p compiled
-          for template in reader signals ingestion business; do
+          for template in reader signals ingestion business dashboard; do
             az bicep build --file "health.$template.bicep" --outfile "compiled/$template.json"
           done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

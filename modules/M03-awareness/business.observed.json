@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-19",
+  "run": 50526399686,
+  "region": "westeurope",
+  "totals": {
+    "Started": 15,
+    "Succeeded": 15,
+    "Fast": 15,
+    "Http200": 15
+  },
+  "batches": [
+    {
+      "TimeGenerated": "2026-12-19T18:55:05.316496+00:00",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "Http200": 5,
+      "SlowestMs": 1539
+    },
+    {
+      "TimeGenerated": "2026-12-19T18:59:58.086013+00:00",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "Http200": 5,
+      "SlowestMs": 1265
+    },
+    {
+      "TimeGenerated": "2026-12-19T19:04:58.064594+00:00",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "Http200": 5,
+      "SlowestMs": 1237
+    }
+  ],
+  "graph": {
+    "utc": "2026-12-19T19:01:08.839Z",
+    "states": {
+      "hm-aarm-m03-weu-lab01": "Healthy",
+      "aarm-catalog-synthetic": "Healthy",
+      "aarm-catalog-journey": "Healthy",
+      "aarm-webapp": "Healthy",
+      "aarm-catalog-api": "Healthy",
+      "aarm-postgres": "Healthy",
+      "aarm-mobile-bff": "Healthy",
+      "aarm-ordering-api": "Healthy",
+      "aarm-identity-api": "Healthy",
+      "aarm-webhooksclient": "Healthy",
+      "aarm-webhooks-api": "Healthy",
+      "aarm-order-processor": "Healthy",
+      "aarm-basket-api": "Healthy",
+      "aarm-redis": "Healthy",
+      "aarm-payment-processor": "Healthy",
+      "aarm-eventbus": "Healthy"
+    }
+  },
+  "score": 0,
+  "impact": "Suppressed",
+  "grafana": [
+    "Sain",
+    "100%",
+    "100%",
+    "5",
+    "1237 ms",
+    "18 s"
+  ],
+  "grafanaUTC": "2026-12-19T19:05:33.935Z"
+}
