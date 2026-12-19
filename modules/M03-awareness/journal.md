@@ -25,7 +25,7 @@
 
 - Après fusion de la PR #21, consultation du Designer Azure et de la règle Suppressed du catalogue en lecture seule. Deux captures cadrées sans en-tête de compte.
 - Le premier rendu Grafana coupait deux nœuds. Ajustement de la hauteur par panneau et ajout du contrôle des coordonnées des libellés.
-- [Recette Grafana 12.3.2](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50515361066/job/155868677914) sur instance éphémère. Vérification visuelle des deux PNG après les tests API et navigateur. Les captures sont versionnées dans le [comparatif](comparison.fr.md).
+- [Recette Grafana 12.3.2](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50515361066/job/155868677914) sur instance éphémère. Vérification visuelle des deux PNG après les tests API et navigateur. Les captures sont versionnées dans le [comparatif](comparison.catalog.fr.md).
 - Décision proposée pour M03.3 — mesurer le parcours Catalogue, puis comparer le résultat aux dépendances candidates. Aucune panne injectée ni opération de déploiement.
 
 ## 19 décembre 2026 · M03.2e · Extension eShop
@@ -33,3 +33,11 @@
 - Conservation de la branche Catalogue et des huit ressources initiales. Ajout dans le Bicep de dix composants, de 23 dépendances et de quatre rattachements directs à la racine.
 - Contrôles de couverture, cycles, identifiants, propagation et compilation dans M03 awareness. Les captures M03.2d restent celles du modèle initial.
 - [Recette complète](health.fr.md) à effectuer dans Azure. Le différentiel attendu de 37 créations provient de la comparaison des modèles hors ligne. Aucune simulation Azure ni création attestée à ce stade.
+
+## 19 décembre 2026 · M03.2e · Recette Azure après fusion de la PR #23
+
+1. Vérification du commit da3f330 et de la [parité Bicep et ARM](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50516119541/job/155870877376). Après actualisation du Designer, 5 entités et 4 relations correspondaient au catalogue initial.
+2. Comparaison des noms et des couples parent-enfant. Extraction des 37 ajouts de la référence ARM contrôlée par la CI. Retrait des dépendances de déploiement vers les ressources préexistantes, sans changer les liens fonctionnels. Paramètres limités au modèle et à la racine lab01. Validation du portail sans simulation ARM what-if distincte.
+3. Déploiement incrémental CustomDeployment-20261219182203 en West Europe. Les 37 noms attendus figurent chacun une fois dans les opérations Succeeded. Aucun nouvel accès, signal ou mécanisme d’alerte.
+4. Inventaire du Designer et comparaison des 25 couples techniques aux CSV du panneau général et au graphe AARM. Aucun écart. Vérification visuelle de Suppressed sur basket-api. Les PNG du [run Grafana](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50516119541/job/155870935837) sont identiques aux captures précédentes.
+5. [Relevé expurgé](deployment.eshop.json) et [comparatif actualisé](comparison.fr.md). Pour une nouvelle exécution complète, attendre zéro changement fonctionnel. La santé du service reste à mesurer.

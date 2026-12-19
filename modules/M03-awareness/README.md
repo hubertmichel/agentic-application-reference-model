@@ -36,4 +36,8 @@ CI compiles Bicep and checks parity with the generated ARM reference without dep
 
 ## M03.2d — Azure Monitor Health Models and Grafana
 
-[Four screenshots and a worked example in French](comparison.fr.md). Use Azure Designer to inspect health propagation along the catalog path. The catalog's Suppressed setting isolates the root. Use Grafana to identify five direct and four indirect PostgreSQL consumers. CI now renders both panels on a temporary instance and checks label bounds. The CSVs describe dependencies. No outage or live service health was measured.
+[Four screenshots and a worked example in French](comparison.catalog.fr.md). Use Azure Designer to inspect health propagation along the catalog path. The catalog's Suppressed setting isolates the root. Use Grafana to identify five direct and four indirect PostgreSQL consumers. CI now renders both panels on a temporary instance and checks label bounds. The CSVs describe dependencies. No outage or live service health was measured.
+
+## M03.2e — Full eShop verification
+
+[Updated comparison](comparison.fr.md) · [Deployment evidence](deployment.eshop.json). All 37 additions succeeded. The 13 components and 25 dependencies match Grafana exactly. Azure also includes a root, a catalog journey and six structural links. The portal validated the incremental ARM subset without a separate ARM what-if. Service health remains unmeasured.
