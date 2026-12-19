@@ -35,10 +35,12 @@ def origin(url):
     return root
 
 
-def history(page,root):
-    page.goto(root+HISTORY,wait_until='domcontentloaded')
+def history(page,root,until=None):
+    def timeout():
+        return {} if until is None else {'timeout':max(1,int((until-time.monotonic())*1000))}
+    page.goto(root+HISTORY,wait_until='domcontentloaded',**timeout())
     require(page.url==root+HISTORY)
-    page.locator('.orders-empty, .orders-list').first.wait_for()
+    page.locator('.orders-empty, .orders-list').first.wait_for(**timeout())
     rows=page.locator('.orders-item:has(.order-number)').evaluate_all(
         """rows => rows.map(row => ['.order-number','.order-total','.order-status'].map(
         s => row.querySelector(s).innerText.trim()))""")
@@ -83,7 +85,7 @@ def attempt(page,root,i,results,journal=None):
     stage='catalog'
     if journal:
         journal.start(stage)
-    row=observe(page,root,i)
+    row=observe(page,root,i,inclusive=True) if journal else observe(page,root,i)
     if journal and not row['match']:
         journal.finish({'browser_error':'unknown','timeout':'timeout'}.get(row['result'],'failure'),row['ms'])
     require(row['match'] and row['http']==200)
@@ -102,8 +104,11 @@ def attempt(page,root,i,results,journal=None):
     page.get_by_placeholder('Password').fill(os.environ['DEMO_PASSWORD'])
     page.get_by_role('button',name='Login',exact=True).click()
     page.locator('.user-menu-name').wait_for(state='attached')
-    require(page.url.startswith(root+'/') and page.locator('.user-menu-name').text_content().strip().casefold() in
+    account_ok=(page.url.startswith(root+'/') and page.locator('.user-menu-name').text_content().strip().casefold() in
             {'bob','bob smith','bobsmith@email.com'})
+    if journal and not account_ok:
+        journal.finish('failure',elapsed(start))
+    require(account_ok)
     results[stage].append((True,elapsed(start)))
     if journal:
         journal.finish('success',results[stage][-1][1])
@@ -113,12 +118,17 @@ def attempt(page,root,i,results,journal=None):
     if journal:
         journal.start(stage)
     start=time.monotonic()
-    add(page,root)
-    page.get_by_role('button',name=re.compile('^Increase quantity')).click()
-    line(page,2)
-    page.get_by_role('button',name=re.compile('^Remove ')).click()
-    page.get_by_text('Your shopping bag is empty',exact=True).wait_for()
-    empty(page,root)
+    try:
+        add(page,root)
+        page.get_by_role('button',name=re.compile('^Increase quantity')).click()
+        line(page,2)
+        page.get_by_role('button',name=re.compile('^Remove ')).click()
+        page.get_by_text('Your shopping bag is empty',exact=True).wait_for()
+        empty(page,root)
+    except (ValueError, AssertionError):
+        if journal:
+            journal.finish('failure',elapsed(start))
+        raise
     results[stage].append((True,elapsed(start)))
     if journal:
         journal.finish('success',results[stage][-1][1])
@@ -147,9 +157,11 @@ def attempt(page,root,i,results,journal=None):
             journal.finish('failure',elapsed(start))
         raise
     visible=time.monotonic()
+    stamp=datetime.now(timezone.utc)
     results[stage].append((True,elapsed(start)))
     if journal:
         journal.finish('success',results[stage][-1][1])
+        journal.start('payment',stamp)
     return key,visible
 
 

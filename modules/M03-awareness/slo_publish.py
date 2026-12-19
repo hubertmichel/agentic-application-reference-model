@@ -20,17 +20,20 @@ def destination():
     return f'{endpoint}/dataCollectionRules/{rule}/streams/Custom-AarmSlo_CL?api-version=2023-01-01'
 
 
-def export(path, now):
+def export(path, now, registry=None):
     end=(now-timedelta(minutes=3)).replace(hour=0,minute=0,second=0,microsecond=0)
-    return snapshots(reconcile(path,end,now),end.isoformat())
+    return snapshots(reconcile(path,end,now,registry),end.isoformat())
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('journal',type=Path)
     parser.add_argument('--publish-lab01',action='store_true')
+    parser.add_argument('--registry',type=Path)
     args=parser.parse_args()
-    rows=export(args.journal,datetime.now(timezone.utc))
+    if args.publish_lab01 and not args.registry:
+        parser.error('independent registry required')
+    rows=export(args.journal,datetime.now(timezone.utc),args.registry)
     print(json.dumps(rows,indent=2))
     if args.publish_lab01:
         url=destination()

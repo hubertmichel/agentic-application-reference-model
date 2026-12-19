@@ -75,7 +75,50 @@ class Operations(unittest.TestCase):
             self.assertIn(s['query'].split('| where Score')[0].strip(),q)
             self.assertIn('WindowEnd == startofday',q)
         self.assertIn("impact: 'Suppressed'",(D/'health.slo.bicep').read_text())
-        self.assertEqual((D/'health.slo-store.bicep').read_text().count('StringEquals'),3)
+        for name in ('ingestion','transactions-store','slo-store'):
+            self.assertNotIn('conditionVersion',(D/f'health.{name}.bicep').read_text())
+        self.assertIn("profile == 'slo'",(D/'health.table-access.bicep').read_text())
         with patch.dict('os.environ',SLO_ENDPOINT='https://invalid.example',SLO_ID='dcr-'+'a'*32):
             with self.assertRaises(ValueError):
                 destination()
+
+    def test_independent_registry(self):
+        with tempfile.TemporaryDirectory() as path, tempfile.TemporaryDirectory() as registry:
+            j=Journal(path,registry)
+            end=utc(END)
+            j.start('payment',end-timedelta(milliseconds=1))
+            j.finish('success',120000)
+            data=reconcile(path,end,end+timedelta(minutes=4),registry)
+            self.assertEqual(data['expected']['payment'],1)
+            for name in ('outcomes.ndjson','starts.ndjson'):
+                p=Path(path)/name
+                self.assertEqual(p.stat().st_mode & 0o777,0o600)
+                p.write_text('')
+            with self.assertRaises(ValueError):
+                reconcile(path,end,end,registry)
+            Path(path).chmod(0o755)
+            with self.assertRaises(PermissionError):
+                Journal(path)
+
+    def test_short_window(self):
+        ledger=sample()
+        ledger['starts']=ledger['starts'][:500]
+        ledger['expected']['payment']=500
+        for i,r in enumerate(ledger['starts']):
+            r.update(started='2026-12-18T12:00:00Z',outcome='timeout' if i<2 else 'success',ms=90000)
+        row=snapshots(ledger,END)[-1]
+        self.assertNotIn('Score',row)
+        self.assertEqual(row['CompletionBurn24h'],4)
+        ledger['starts'][1]['outcome']='unknown'
+        self.assertNotIn('CompletionBurn24h',snapshots(ledger,END)[-1])
+
+    def test_origin_and_boundary(self):
+        from slo_probe import trusted_origin
+        from catalog_probe import expired
+        self.assertFalse(expired(10000,10000,True))
+        self.assertTrue(expired(10000,10000,False))
+        fqdn='webapp.test.westeurope.azurecontainerapps.io'
+        with patch.dict('os.environ',ESHOP_URL='https://'+fqdn),patch('subprocess.check_output',side_effect=['test-ebf0',fqdn,'test-ebf0',fqdn.replace('test','other')]):
+            self.assertEqual(trusted_origin(),'https://'+fqdn)
+            with self.assertRaises(ValueError):
+                trusted_origin()

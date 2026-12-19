@@ -20,7 +20,11 @@ def summarize(starts, rows):
     return dict(n=n, success=len(ok), fast=fast, state=state)
 
 
-def observe(page, url, key, deadline=10000):
+def expired(ms, deadline, inclusive):
+    return ms > deadline if inclusive else ms >= deadline
+
+
+def observe(page, url, key, deadline=10000, inclusive=False):
     from playwright.sync_api import Error, TimeoutError
     row = dict(id=key, http=None, match=False)
     start = time.monotonic_ns()
@@ -48,7 +52,7 @@ def observe(page, url, key, deadline=10000):
     except Error:
         row["result"] = "browser_error"
     row["ms"] = (time.monotonic_ns() - start + 999999) // 1000000
-    if row["ms"] >= deadline:
+    if expired(row["ms"],deadline,inclusive):
         row.update(match=False, result="timeout")
     return row
 

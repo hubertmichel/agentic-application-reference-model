@@ -3,29 +3,59 @@ import argparse
 import json
 import os
 import uuid
+import stat
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from slo import POLICY, evaluate, utc, TARGET
 
 
+def private(folder):
+    info=folder.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.getuid() or info.st_mode & 0o077:
+        raise PermissionError('owner-only directory required')
+
+
+def secure_file(path,mode):
+    flags=os.O_NOFOLLOW | os.O_NONBLOCK
+    flags |= (os.O_APPEND|os.O_CREAT|os.O_WRONLY) if mode=='a' else os.O_RDONLY
+    fd=os.open(path,flags,0o600)
+    info=os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or info.st_mode & 0o077 or info.st_nlink!=1:
+        os.close(fd)
+        raise PermissionError('owner-only regular file required')
+    return os.fdopen(fd,mode,encoding='utf8')
+
+
 class Journal:
-    def __init__(self, path):
+    def __init__(self, path, registry=None):
         self.path = Path(path)
-        self.path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.registry = Path(registry) if registry else None
+        for folder in (self.path,self.registry):
+            if folder is None:
+                continue
+            folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+            private(folder)
+        if self.registry and self.path.samefile(self.registry):
+            raise ValueError('independent directory required')
         self.active = None
 
     def write(self, name, data):
-        with (self.path/name).open('a', encoding='utf8') as file:
+        folder=self.registry if name=='expected.ndjson' else self.path
+        private(folder)
+        with secure_file(folder/name,'a') as file:
             file.write(json.dumps(data)+'\n')
             file.flush()
             os.fsync(file.fileno())
 
-    def start(self, journey):
+    def start(self, journey, when=None):
         if journey not in POLICY['journeys'] or self.active:
             raise ValueError('invalid or overlapping stage')
         token = uuid.uuid4().hex
-        self.write('starts.ndjson', dict(version=POLICY['version'], journey=journey,
-                   attempt=token, started=datetime.now(timezone.utc).isoformat()))
+        event=dict(version=POLICY['version'],journey=journey,attempt=token,
+                   started=(when or datetime.now(timezone.utc)).isoformat())
+        if self.registry:
+            self.write('expected.ndjson',event)
+        self.write('starts.ndjson',event)
         self.active = token
 
     def finish(self, outcome, ms):
@@ -35,12 +65,14 @@ class Journal:
         self.active = None
 
 
-def reconcile(path, end, now):
+def reconcile(path, end, now, registry=None):
+    private(Path(path))
     def read(name):
         p = Path(path)/name
         if not p.exists() and name == 'outcomes.ndjson':
             return []
-        return [json.loads(line) for line in p.read_text().splitlines()]
+        with secure_file(p,'r') as file:
+            return [json.loads(line) for line in file]
     rows = {}
     counts = dict.fromkeys(POLICY['journeys'],0)
     for r in read('starts.ndjson'):
@@ -51,6 +83,17 @@ def reconcile(path, end, now):
         rows[r['attempt']] = dict(r,outcome='unknown',ms=None)
         if end-timedelta(days=POLICY['windowDays']) <= utc(r['started']) < end:
             counts[r['journey']] += 1
+    if registry:
+        folder=Path(registry)
+        private(folder)
+        if Path(path).samefile(folder):
+            raise ValueError('independent directory required')
+        with secure_file(folder/'expected.ndjson','r') as file:
+            expected=[json.loads(line) for line in file]
+        if not expected or len(expected)!=len(rows) or any(
+                entry!=dict(version=POLICY['version'],attempt=r['attempt'],journey=r['journey'],started=r['started'])
+                for entry,r in zip(expected,rows.values())):
+            raise ValueError('independent start registry mismatch')
     seen = set()
     for r in read('outcomes.ndjson'):
         if set(r) != {'attempt','outcome','ms'} or r['attempt'] in seen or r['attempt'] not in rows:
@@ -80,15 +123,15 @@ def snapshots(ledger, end):
             bps = profile[TARGET[metric]]
             row[prefix+'Target'] = bps/100
             row[prefix+'Bad'] = summary[metric+'KnownBad']
+            if events and all(r['outcome']!='unknown' for r in events):
+                bad = sum(r['outcome']!='success' or r['ms']>spec[field] for r in events)
+                row[prefix+'Burn24h'] = bad*10000/(len(events)*(10000-bps))
             values = summary[metric]
             if values is None:
                 continue
             row.update({prefix+name:values[k] for name,k in
                         [('Sli','sliPct'),('Bad','bad'),('Allowed','allowed'),
                          ('Remaining','remaining'),('Spent','consumedPct')]})
-            if events:
-                bad = sum(r['outcome']!='success' or r['ms']>spec[field] for r in events)
-                row[prefix+'Burn24h'] = bad*10000/(len(events)*(10000-bps))
             scores.append(2 if not values['met'] else int(values['consumedPct']>=80))
         # Never turn insufficient coverage green. Preserve known breaches.
         if len(scores)==2 or any(scores):

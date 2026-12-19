@@ -83,22 +83,5 @@ resource publish 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
-resource health 'Microsoft.CloudHealth/healthmodels@2026-11-01' existing = {
-  name: 'hm-aarm-m03-weu-lab01'
-}
-var reader = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3b03c2da-16b3-4a49-8834-0f8130efdd3b')
-resource query 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(workspace.id, health.id, reader, 'AarmCatalog_CL')
-  scope: workspace
-  properties: {
-    roleDefinitionId: reader
-    principalId: health.identity.principalId
-    principalType: 'ServicePrincipal'
-    conditionVersion: '2.0'
-    condition: '''
-(!(ActionMatches{'Microsoft.OperationalInsights/workspaces/tables/data/read'}) OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmCatalog_CL'))
-'''
-  }
-  dependsOn: [ table ]
-}
+// Reader scope is managed only by health.table-access.bicep.
 output clientId string = writer.properties.clientId

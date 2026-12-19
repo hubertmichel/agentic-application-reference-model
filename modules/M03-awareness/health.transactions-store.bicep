@@ -73,22 +73,4 @@ resource publish 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
-resource health 'Microsoft.CloudHealth/healthmodels@2026-11-01' existing = {
-  name: 'hm-aarm-m03-weu-lab01'
-}
-var reader = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3b03c2da-16b3-4a49-8834-0f8130efdd3b')
-resource query 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  // Same assignment as M03.6. A second assignment with the same role, principal and scope conflicts.
-  name: guid(workspace.id, health.id, reader, 'AarmCatalog_CL')
-  scope: workspace
-  properties: {
-    roleDefinitionId: reader
-    principalId: health.identity.principalId
-    principalType: 'ServicePrincipal'
-    conditionVersion: '2.0'
-    condition: '''
-(!(ActionMatches{'Microsoft.OperationalInsights/workspaces/tables/data/read'}) OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmCatalog_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmJourneys_CL'))
-'''
-  }
-  dependsOn: [ table ]
-}
+// Reader scope is managed only by health.table-access.bicep.
