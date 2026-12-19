@@ -88,3 +88,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.10 · Objectifs métier
 
 [SLI, SLO et budgets par parcours](slo.fr.md) · [Politique proposée](slo.policy.json) · [Calcul hors ligne](slo.py)
+
+## M03.11 · Pilotage des SLO
+
+[Procédure et atelier](slo-operations.fr.md) · [Stockage](health.slo-store.bicep) · [Vues Azure et Grafana](health.slo.bicep)

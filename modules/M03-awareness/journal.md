@@ -93,3 +93,7 @@ Déploiements 20261219205651 et 20261219205947 réussis. PR #32 fusionnée. Exé
 ## M03.10 · 19 décembre 2026
 
 PR #33 fusionnée après contrôles. [Dix objectifs proposés](slo.fr.md) sur 28 jours. Paiement confirmé cinq fois sous 180 s, entre zéro et quatre fois sous 120 s. Calcul hors ligne et exercice fictif. Aucun changement Azure ni nouvelle commande. Prochaine étape prévue après validation métier des cibles, instrumenter les départs et les durées par tentative.
+
+## M03.11 · 19 décembre 2026
+
+[Suivi des budgets sur 28 jours](slo-operations.fr.md). Journalisation par tentative, rapprochement des résultats, burn rate du dernier jour, cinq signaux isolés et tableau dédié. Recette hors ligne. Activation et collecte continue distinctes.
