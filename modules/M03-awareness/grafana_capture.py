@@ -18,13 +18,14 @@ def capture():
     saved = call("/dashboards/uid/" + dashboard["uid"])["dashboard"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"))
-        context = browser.new_context(viewport={"width": 1800, "height": 1050}, locale="fr-FR")
+        context = browser.new_context(locale="fr-FR")
         response = context.request.post(ORIGIN + "/login", data={
             "user": "admin", "password": os.environ["GF_SECURITY_ADMIN_PASSWORD"]})
         if not response.ok:
             raise RuntimeError(f"Local login failed ({response.status})")
         for panel in saved["panels"]:
             page = context.new_page()
+            page.set_viewport_size({"width": 1200, "height": 1500 if panel["id"] == 1 else 1180})
             page.goto(f"{ORIGIN}/d/{saved['uid']}/aarm?viewPanel={panel['id']}&theme=light&kiosk")
             nodes, = (q for q in panel["targets"] if q["refId"] == "nodes")
             labels = [r["title"] for r in csv.DictReader(io.StringIO(nodes["csvContent"]))]
@@ -33,6 +34,11 @@ def capture():
                     page.get_by_text(name, exact=True).first.wait_for(state="visible", timeout=25000)
                 page.evaluate("document.fonts.ready")
                 page.wait_for_timeout(1800)  # let the force-directed layout settle
+                for name in labels:
+                    box = page.get_by_text(name, exact=True).first.bounding_box()
+                    if not box or not (50 < box["x"] < page.viewport_size["width"] - box["width"] - 50
+                                       and 190 < box["y"] < page.viewport_size["height"] - 50):
+                        raise RuntimeError(f"Check panel framing for {name}: {box}")
                 page.screenshot(path=output / f"grafana-{panel['id']}.png", animations="disabled")
                 print(f"Panel {panel['id']}: {len(labels)} visible component names")
             except Exception:
