@@ -1,0 +1,65 @@
+{
+  "allowedActions": [],
+  "checks": {
+    "access_denial_preserved": true,
+    "all_outputs_non_authorizing": true,
+    "all_versioned_outputs_reproduced": true,
+    "causes_and_impact_unknown": true,
+    "historical_exercise_not_live": true,
+    "human_review_required": true,
+    "no_autonomy_gain_claim": true,
+    "no_independent_agent_attestation": true,
+    "observed_and_control_assessments_pass": true,
+    "synthetic_timeline_separate": true
+  },
+  "executionAuthorized": false,
+  "handoff": {
+    "allowedActions": [],
+    "decision": "DEFAULT_DENY",
+    "executionAuthorized": false,
+    "humanReviewRequired": true,
+    "nextModule": "M05",
+    "requiredControls": [
+      "IDENTITY",
+      "RESOURCE_SCOPE",
+      "OPERATION",
+      "VALIDITY",
+      "LIMITS",
+      "EVIDENCE",
+      "ANTI_REPLAY",
+      "VERIFICATION",
+      "ROLLBACK"
+    ],
+    "scope": "OFFLINE_GATEWAY_DESIGN_AND_TESTS_ONLY"
+  },
+  "outputSha256": {
+    "diagnosis.payment.json": "c72ffb8b689156bae6eda73bade7bc8b5df993faacacbd96fb1a038d9f676644",
+    "rca.payment.json": "44753547dca2e044ba9a636f578da46707344f0f43482c3f9ade8f355d29d554",
+    "sre.assessment.observed.json": "3c52e0066a5245c0c0bf38e94cca156d0ea74d37b8ab915ba7b0943e25b10069",
+    "sre.assessment.synthetic.json": "e7b838e425ece14d178516a9f8aef3a0050a0e1ebf0abf35cc828ba93ef3854f",
+    "timeline.historical.json": "01220dc00a3926b3216c19f99fe48b5e3b4eed8b8b3730af8c6e8cadd42a3661",
+    "timeline.synthetic.json": "6e264cb102ef69da778ed28fc6c2af5b70df34f36dae71f047cddb13353c3275"
+  },
+  "pedagogicalAcceptance": "PASS_WITH_LIMITATIONS",
+  "productionReady": false,
+  "reproducedOutputs": {
+    "diagnosis.payment.json": true,
+    "rca.payment.json": true,
+    "sre.assessment.observed.json": true,
+    "sre.assessment.synthetic.json": true,
+    "timeline.historical.json": true,
+    "timeline.synthetic.json": true
+  },
+  "schema": "aarm.diagnosis-acceptance.v1",
+  "scope": "VERSIONED_LAB_RECORD_ONLY",
+  "trial": "m0312-fast-offset",
+  "unresolved": [
+    "INDEPENDENT_TRACE_AND_SLI_EVIDENCE",
+    "TECHNICAL_AND_SYSTEMIC_CAUSES",
+    "CUSTOMER_IMPACT",
+    "AGENT_IDENTITY_AND_SESSION_AUDIT",
+    "REPEAT_HUMAN_INTERVENTION_BASELINE",
+    "INCREMENTAL_SRE_SESSION_COST",
+    "EXISTING_PILOT_CLEANUP"
+  ]
+}
