@@ -101,3 +101,13 @@ PR #33 fusionnée après contrôles. [Dix objectifs proposés](slo.fr.md) sur 28
 La première CI M03.11 a vérifié la sonde et l’import des cinq panneaux. La capture historique attendait un seul tableau et en a trouvé deux. Exécuter l’import SLO après les captures historiques pour préserver leur environnement.
 
 PR #34 fusionnée après correction des compteurs et des écarts connus. CI 50536910487 réussie. [Recette M03.11](slo.observed.json) en West Europe. Stockage 20261219214310 et vues 20261219214441 réussis. Cinq états inconnus concordants, racine saine, zéro commande. Maintenance ultérieure du code sans nouveau déploiement. La condition de lecture relève désormais uniquement de health.table-access.bicep, profil slo. Registre distinct obligatoire à la publication.
+
+## M03.12 · 19 décembre 2026
+
+PR #35 fusionnée après contrôles. [Deux paires de fenêtres](burn.fr.md) adaptées à 28 jours. Simulation en mémoire limitée au paiement et à 35 minutes. Toutes les entités restent isolées. Aucune commande et aucun groupe d’action.
+
+Déploiement 20261219215857 réussi. Le portail confirme la condition de lecture sur les quatre tables. Déploiement 20261219215954 partiel. Azure refuse autoMitigate et resolveConfiguration ensemble. Conserver uniquement resolveConfiguration avec autoResolved et PT5M. Nouvelle soumission 20261219220118 réussie, règles fast et slow créées. Début de l’exercice KQL à 21 h 01 UTC. Grafana indique 20× et 14× pour l’aboutissement, 2× et 1,4× pour la rapidité.
+
+Health Models confirme le paiement Unhealthy puis Healthy, avec la racine Healthy. Grafana affiche un retour à 0× sur cinq minutes malgré 14× sur une heure. La première requête a bien produit une ligne dans Logs, sans incident visible lors du contrôle. Déploiement ciblé 20261219221402 sur fast uniquement, avec une mesure simulée horodatée cinq minutes avant l’évaluation. Alerte observée à 22 h 16, heure de Paris, sur payment et completion. Le décalage testé est conservé dans la simulation. La cause du premier silence n’est pas établie.
+
+Résolution automatique confirmée dans l’historique à 22 h 27, heure de Paris. Restauration explicite 20261219223605 réussie avec exercise à false. Les règles fast et slow sont Enabled. Les cinq parcours sont Inconnus dans les deux vues et la racine reste Healthy. [Relevé de recette M03.12](burn.observed.json).

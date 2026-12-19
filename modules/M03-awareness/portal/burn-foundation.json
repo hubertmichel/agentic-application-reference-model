@@ -1,0 +1,291 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.49.2.45890",
+      "templateHash": "15690326007736102022"
+    }
+  },
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "minLength": 4
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "aarm-m0312-store",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "workspaceName": {
+            "value": "[parameters('workspaceName')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.49.2.45890",
+              "templateHash": "17286390700475497677"
+            }
+          },
+          "parameters": {
+            "workspaceName": {
+              "type": "string",
+              "minLength": 4
+            }
+          },
+          "variables": {
+            "$fxv#0": [
+              {
+                "name": "TimeGenerated",
+                "type": "datetime"
+              },
+              {
+                "name": "WindowEnd",
+                "type": "datetime"
+              },
+              {
+                "name": "Policy",
+                "type": "string"
+              },
+              {
+                "name": "Journey",
+                "type": "string"
+              },
+              {
+                "name": "N5",
+                "type": "int"
+              },
+              {
+                "name": "U5",
+                "type": "int"
+              },
+              {
+                "name": "CompletionBps",
+                "type": "int"
+              },
+              {
+                "name": "Completion5",
+                "type": "int"
+              },
+              {
+                "name": "TimelyBps",
+                "type": "int"
+              },
+              {
+                "name": "Timely5",
+                "type": "int"
+              },
+              {
+                "name": "N30",
+                "type": "int"
+              },
+              {
+                "name": "U30",
+                "type": "int"
+              },
+              {
+                "name": "Completion30",
+                "type": "int"
+              },
+              {
+                "name": "Timely30",
+                "type": "int"
+              },
+              {
+                "name": "N60",
+                "type": "int"
+              },
+              {
+                "name": "U60",
+                "type": "int"
+              },
+              {
+                "name": "Completion60",
+                "type": "int"
+              },
+              {
+                "name": "Timely60",
+                "type": "int"
+              },
+              {
+                "name": "N360",
+                "type": "int"
+              },
+              {
+                "name": "U360",
+                "type": "int"
+              },
+              {
+                "name": "Completion360",
+                "type": "int"
+              },
+              {
+                "name": "Timely360",
+                "type": "int"
+              }
+            ],
+            "columns": "[variables('$fxv#0')]",
+            "publisher": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3913510d-42f4-4e42-8a64-420c390055eb')]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "apiVersion": "2023-09-01",
+              "name": "[format('{0}/{1}', parameters('workspaceName'), 'AarmBurn_CL')]",
+              "properties": {
+                "plan": "Analytics",
+                "schema": {
+                  "name": "AarmBurn_CL",
+                  "columns": "[variables('columns')]"
+                }
+              }
+            },
+            {
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "apiVersion": "2024-03-11",
+              "name": "dcr-aarm-burn-lab01",
+              "location": "westeurope",
+              "kind": "Direct",
+              "properties": {
+                "streamDeclarations": {
+                  "Custom-AarmBurn_CL": {
+                    "columns": "[variables('columns')]"
+                  }
+                },
+                "destinations": {
+                  "logAnalytics": [
+                    {
+                      "name": "lab01",
+                      "workspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "Custom-AarmBurn_CL"
+                    ],
+                    "destinations": [
+                      "lab01"
+                    ],
+                    "transformKql": "source",
+                    "outputStream": "Custom-AarmBurn_CL"
+                  }
+                ]
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.OperationalInsights/workspaces/tables', parameters('workspaceName'), 'AarmBurn_CL')]"
+              ]
+            },
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.Insights/dataCollectionRules', 'dcr-aarm-burn-lab01')]",
+              "name": "[guid(resourceId('Microsoft.Insights/dataCollectionRules', 'dcr-aarm-burn-lab01'), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-catalog-lab01'), variables('publisher'))]",
+              "properties": {
+                "roleDefinitionId": "[variables('publisher')]",
+                "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-catalog-lab01'), '2023-01-31').principalId]",
+                "principalType": "ServicePrincipal"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Insights/dataCollectionRules', 'dcr-aarm-burn-lab01')]"
+              ]
+            }
+          ],
+          "outputs": {
+            "ruleId": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.Insights/dataCollectionRules', 'dcr-aarm-burn-lab01'), '2024-03-11').immutableId]"
+            },
+            "ingestionEndpoint": {
+              "type": "string",
+              "value": "[reference(resourceId('Microsoft.Insights/dataCollectionRules', 'dcr-aarm-burn-lab01'), '2024-03-11').endpoints.logsIngestion]"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "aarm-m0312-access",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "workspaceName": {
+            "value": "[parameters('workspaceName')]"
+          },
+          "profile": {
+            "value": "burn"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.49.2.45890",
+              "templateHash": "12195368580746652362"
+            }
+          },
+          "parameters": {
+            "workspaceName": {
+              "type": "string",
+              "minLength": 4
+            },
+            "profile": {
+              "type": "string",
+              "allowedValues": [
+                "catalog",
+                "journeys",
+                "slo",
+                "burn"
+              ]
+            }
+          },
+          "variables": {
+            "reader": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '3b03c2da-16b3-4a49-8834-0f8130efdd3b')]",
+            "catalog": "(!(ActionMatches{'Microsoft.OperationalInsights/workspaces/tables/data/read'}) OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmCatalog_CL'))\n",
+            "journeys": "(!(ActionMatches{'Microsoft.OperationalInsights/workspaces/tables/data/read'}) OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmCatalog_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmJourneys_CL'))\n",
+            "slo": "(!(ActionMatches{'Microsoft.OperationalInsights/workspaces/tables/data/read'}) OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmCatalog_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmJourneys_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmSlo_CL'))\n",
+            "burn": "(!(ActionMatches{'Microsoft.OperationalInsights/workspaces/tables/data/read'}) OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmCatalog_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmJourneys_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmSlo_CL') OR (@Resource[Microsoft.OperationalInsights/workspaces/tables:name] StringEquals 'AarmBurn_CL'))\n"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Authorization/roleAssignments",
+              "apiVersion": "2022-04-01",
+              "scope": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]",
+              "name": "[guid(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName')), resourceId('Microsoft.CloudHealth/healthmodels', 'hm-aarm-m03-weu-lab01'), variables('reader'), 'AarmCatalog_CL')]",
+              "properties": {
+                "roleDefinitionId": "[variables('reader')]",
+                "principalId": "[reference(resourceId('Microsoft.CloudHealth/healthmodels', 'hm-aarm-m03-weu-lab01'), '2026-11-01', 'full').identity.principalId]",
+                "principalType": "ServicePrincipal",
+                "conditionVersion": "2.0",
+                "condition": "[if(equals(parameters('profile'), 'burn'), variables('burn'), if(equals(parameters('profile'), 'slo'), variables('slo'), if(equals(parameters('profile'), 'journeys'), variables('journeys'), variables('catalog'))))]"
+              }
+            }
+          ]
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'aarm-m0312-store')]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "title": "AARM · Burn rate multi-fenêtres · lab01",
+  "uid": null,
+  "id": null,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "5m",
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "__inputs": [
+    {
+      "name": "DS_AZURE_MONITOR",
+      "type": "datasource",
+      "pluginId": "grafana-azure-monitor-datasource",
+      "pluginName": "Azure Monitor",
+      "label": "Azure Monitor"
+    },
+    {
+      "name": "SUBSCRIPTION",
+      "type": "constant",
+      "label": "ID abonnement lab01",
+      "value": "",
+      "description": "Identifiant Azure du laboratoire"
+    },
+    {
+      "name": "WORKSPACE_ID",
+      "type": "constant",
+      "label": "Workspace ARM ID",
+      "value": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Catalogue · burn rate",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"catalog\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Connexion · burn rate",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"identity\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Panier · burn rate",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"basket\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Commande · burn rate",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"order\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Paiement fictif · burn rate",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+      "timeFrom": "15m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          },
+          "queryType": "Azure Log Analytics",
+          "subscription": "${SUBSCRIPTION}",
+          "azureLogAnalytics": {
+            "resources": [
+              "${WORKSPACE_ID}"
+            ],
+            "resultFormat": "table",
+            "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"payment\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 6
+      },
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Inconnu",
+          "decimals": 3
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "AARM",
+    "M03.12"
+  ]
+}
