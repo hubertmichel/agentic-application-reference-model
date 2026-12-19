@@ -7,7 +7,7 @@ resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existin
   name: workspaceName
 }
 
-var source = loadTextContent('grafana.business.v2.json')
+var source = string(loadJsonContent('grafana.business.v2.json').spec)
 var content = replace(replace(source, '\${SUBSCRIPTION}', subscription().subscriptionId), '\${WORKSPACE_ID}', workspace.id)
 
 resource dashboard 'Microsoft.Dashboard/dashboards@2025-09-01-preview' = {
