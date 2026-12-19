@@ -84,3 +84,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 [Procédure et interprétation des cinq preuves](transactions.fr.md) · [Contrôles Playwright](transactions.py)
 
 [Résultats M03.9 et captures du pilote](results39.fr.md)
+
+## M03.10 · Objectifs métier
+
+[SLI, SLO et budgets par parcours](slo.fr.md) · [Politique proposée](slo.policy.json) · [Calcul hors ligne](slo.py)
