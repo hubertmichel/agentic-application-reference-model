@@ -66,3 +66,38 @@ class Burn(unittest.TestCase):
         with patch.dict('os.environ',BURN_ID='dcr-'+'1'*32,BURN_ENDPOINT='https://invalid.example'):
             with self.assertRaises(ValueError):
                 destination()
+
+    def test_all_ten_objectives(self):
+        ledger=scenario('normal')
+        from burn import POLICY
+        cohort=ledger['starts'][:100]
+        ledger['starts']=[dict(r,journey=key,attempt=key+r['attempt'],ms=spec['timelyMs'])
+                          for key,spec in POLICY['journeys'].items() for r in cohort]
+        rows=aggregate(ledger,NOW)
+        self.assertEqual(len(rows),5)
+        for row in rows:
+            self.assertEqual([decision(row,k) for k in METRICS],[0,0])
+        for r in ledger['starts']:
+            r['ms']+=1
+        for row in aggregate(ledger,NOW):
+            self.assertEqual([decision(row,k) for k in METRICS],[0,2])
+        for r in ledger['starts']:
+            r['outcome']='timeout'
+        for row in aggregate(ledger,NOW):
+            self.assertEqual([decision(row,k) for k in METRICS],[2,2])
+
+    def test_arm_profiles(self):
+        access=(D/'health.table-access.bicep').read_text()
+        condition=access.split("var burn = ")[1].split('resource query')[0]
+        self.assertEqual(condition.count('StringEquals'),4)
+        for key in ('Catalog','Journeys','Slo','Burn'):
+            self.assertIn(f"StringEquals 'Aarm{key}_CL'",condition)
+        view=json.loads((D/'portal/burn.json').read_text())
+        self.assertFalse(view['parameters']['exercise']['defaultValue'])
+        alerts=next(r for r in view['resources'] if r['type']=='Microsoft.Insights/scheduledQueryRules')
+        props=alerts['properties']
+        self.assertNotIn('actions',props)
+        self.assertTrue(props['enabled'])
+        self.assertEqual(props['evaluationFrequency'],'PT5M')
+        self.assertTrue(props['resolveConfiguration']['autoResolved'])
+        self.assertNotIn('autoMitigate',props)
