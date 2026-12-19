@@ -75,3 +75,25 @@ jobs:
           persist-credentials: false
       - name: Read public EUR health meters (no Azure credentials)
         run: python3 modules/M03-awareness/health_rates.py
+  health-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Compile opt-in Health Models templates without cloud access
+        working-directory: modules/M03-awareness
+        run: |
+          set -euo pipefail
+          az bicep version || az bicep install
+          mkdir -p compiled
+          for template in reader signals; do
+            az bicep build --file "health.$template.bicep" --outfile "compiled/$template.json"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: m033-templates
+          path: modules/M03-awareness/compiled/*.json
+          if-no-files-found: error
+          retention-days: 7
