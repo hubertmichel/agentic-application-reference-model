@@ -28,3 +28,7 @@ jobs:
           diff -u timeline.synthetic.json "$RUNNER_TEMP/timeline.synthetic.json"
           python3 rca.py > "$RUNNER_TEMP/rca.payment.json"
           diff -u rca.payment.json "$RUNNER_TEMP/rca.payment.json"
+          python3 sre_review.py --provenance SYNTHETIC_EXPECTED > "$RUNNER_TEMP/sre.assessment.synthetic.json"
+          diff -u sre.assessment.synthetic.json "$RUNNER_TEMP/sre.assessment.synthetic.json"
+          python3 sre_review.py --response sre.review.observed.json --provenance OPERATOR_TRANSCRIBED > "$RUNNER_TEMP/sre.assessment.observed.json"
+          diff -u sre.assessment.observed.json "$RUNNER_TEMP/sre.assessment.observed.json"

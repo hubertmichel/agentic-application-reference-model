@@ -9,3 +9,7 @@ PR #40 fusionnée après trois workflows réussis. Chronologie historique M03.12
 ## M04.3 · 19 décembre 2026
 
 PR #41 fusionnée après correction Copilot : couples ressource/rôle privés, fenêtre basée sur le déclenchement, trial réservé et clés JSON uniques. 22 tests de chronologie. [Double RCA](rca.fr.md) : analyse causale technique non résolue, cinq constats systémiques non causaux, trois propositions NRHI avec critères d'acceptation et aucun droit d'action. 15 nouveaux tests, 52 tests M04 cumulés. Aucun appel Azure, gain d'autonomie non mesuré. M04.4 : recette supervisée Azure SRE Agent à autoriser séparément.
+
+## M04.4 · 19 décembre 2026
+
+PR #42 fusionnée après trois workflows réussis. Accord explicite pour une conversation supervisée, 30 minutes maximum, budget opératoire additionnel 5 EUR. Agent Reader / Review confirmé. Conversation AARM Double RCA Review vers 22:57 UTC, neuf contrôles JSON réussis. Pas de span outil visible, audit indépendant non attesté. 15 nouveaux tests hors ligne ; 67 tests M04 cumulés. Compteur actif 31,861142 AAU avant/après, chat non encore reflété, montant différé inconnu. Aucune nouvelle permission, requête de télémétrie ou remédiation. [Recette](sre.review.fr.md).

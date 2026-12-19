@@ -59,3 +59,7 @@ Zéro appel Azure, zéro nouvelle ressource, aucune modification du pilote. Seul
 ## M04.3 — Double RCA technique et systémique
 
 [Guide et backlog NRHI](rca.fr.md) · [Dossier reproductible](rca.payment.json) · [Moteur hors ligne](rca.py). Cause réelle non établie, cinq constats de preuve/gouvernance, trois améliorations proposées avec critères d'acceptation. Le refus de droits est un garde-fou, pas une défaillance.
+
+## M04.4 — Intégration supervisée Azure SRE Agent
+
+[Recette réelle et limites](sre.review.fr.md) · [Prompt](sre.review.prompt.fr.txt) · [Réponse observée](sre.review.observed.json) · [Évaluation](sre.assessment.observed.json). Une conversation Reader / Review, neuf contrôles de réponse réussis ; pas de nouvel accès, ni écriture, ni requête de télémétrie. Facturation active différée, montant non établi.

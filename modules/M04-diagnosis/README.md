@@ -15,3 +15,7 @@ Scope, classification, source, time window, duplicate components, types and cove
 ## M04.3 — Double RCA
 
 [French workshop and NRHI improvement backlog](rca.fr.md) · [Reproducible RCA packet](rca.payment.json). The historical KQL simulation trigger is distinct from an actual technical root cause. Systemic evidence gaps are not confirmed systemic causes. Human approval is preserved; no autonomy gain or execution authorization is asserted.
+
+## M04.4 — Supervised Azure SRE Agent review
+
+[French pilot record](sre.review.fr.md) · [Transcribed response](sre.review.observed.json) · [Offline assessment](sre.assessment.observed.json). One authorized Review/Reader conversation; nine structured-output checks passed. No tool span visible in saved history; no independent session audit, new telemetry or execution authorization. Active usage cost pending.
