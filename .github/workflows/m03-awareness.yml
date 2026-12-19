@@ -40,3 +40,18 @@ jobs:
             -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.3.2@sha256:ba93c9d192e58b23e064c7f501d453426ccf4a85065bf25b705ab1e98602bfb1
           curl --retry 20 --retry-delay 2 --retry-all-errors --max-time 5 -fsS http://127.0.0.1:3300/api/health
           python3 grafana_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
+  bicep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Compile Bicep and compare with the M03 ARM reference (no Azure login)
+        working-directory: modules/M03-awareness
+        run: |
+          set -euo pipefail
+          az bicep version || az bicep install
+          az bicep build --file azure.catalog.bicep --outfile "$RUNNER_TEMP/catalog.json"
+          az bicep build-params --file azure.catalog.lab01.bicepparam --outfile "$RUNNER_TEMP/lab01.json"
+          python3 check_bicep.py "$RUNNER_TEMP/catalog.json" "$RUNNER_TEMP/lab01.json"
