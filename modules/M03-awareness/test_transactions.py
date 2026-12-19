@@ -15,6 +15,9 @@ class Transactions(TestCase):
         store=(D/'health.transactions-store.bicep').read_text()
         self.assertIn("scope: rule",store)
         self.assertIn("StringEquals 'AarmJourneys_CL'",store)
+        self.assertIn("guid(workspace.id, health.id, reader, 'AarmCatalog_CL')",store)
+        self.assertIn("StringEquals 'AarmCatalog_CL'",store)
+        self.assertEqual(store.count('StringEquals'),2)
         self.assertNotIn('federatedIdentityCredentials',store)
         self.assertIn("impact: 'Suppressed'",(D/'health.transactions.bicep').read_text())
 
