@@ -92,3 +92,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.11 · Pilotage des SLO
 
 [Procédure et atelier](slo-operations.fr.md) · [Stockage](health.slo-store.bicep) · [Vues Azure et Grafana](health.slo.bicep)
+
+## M03.12 · Risque de dépassement des SLO
+
+[Procédure et décisions](burn.fr.md) · [Calcul des fenêtres](burn.py) · [KQL](burn.kql) · [Health Models, Grafana et alertes](health.burn.bicep)

@@ -96,6 +96,7 @@ jobs:
           for template in reader signals ingestion business dashboard rehearsal journeys transactions-store transactions slo-store table-access slo burn-store burn-foundation burn; do
             az bicep build --file "health.$template.bicep" --outfile "compiled/$template.json"
           done
+          python3 check_burn_arm.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: m033-templates

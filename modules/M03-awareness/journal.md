@@ -101,3 +101,7 @@ PR #33 fusionnée après contrôles. [Dix objectifs proposés](slo.fr.md) sur 28
 La première CI M03.11 a vérifié la sonde et l’import des cinq panneaux. La capture historique attendait un seul tableau et en a trouvé deux. Exécuter l’import SLO après les captures historiques pour préserver leur environnement.
 
 PR #34 fusionnée après correction des compteurs et des écarts connus. CI 50536910487 réussie. [Recette M03.11](slo.observed.json) en West Europe. Stockage 20261219214310 et vues 20261219214441 réussis. Cinq états inconnus concordants, racine saine, zéro commande. Maintenance ultérieure du code sans nouveau déploiement. La condition de lecture relève désormais uniquement de health.table-access.bicep, profil slo. Registre distinct obligatoire à la publication.
+
+## M03.12 · 19 décembre 2026
+
+PR #35 fusionnée après contrôles. [Deux paires de fenêtres](burn.fr.md) adaptées à 28 jours. Simulation en mémoire limitée au paiement et à 35 minutes. Toutes les entités restent isolées. Aucune commande et aucun groupe d’action.

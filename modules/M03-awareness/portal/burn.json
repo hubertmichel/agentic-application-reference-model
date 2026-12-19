@@ -1,0 +1,644 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.49.2.45890",
+      "templateHash": "14487496020165549414"
+    }
+  },
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "minLength": 4
+    },
+    "authenticationSetting": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exercise": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Temporary payment exercise. Restore false after the lab."
+      }
+    },
+    "anchor": {
+      "type": "string",
+      "defaultValue": "[utcNow()]"
+    }
+  },
+  "variables": {
+    "$fxv#0": "| union (print T0=unixtime_seconds_todatetime(ANCHOR) | where now() >= T0 and now() < T0 + 35m | extend TimeGenerated=now(), WindowEnd=ago(3m), Journey='payment', Mode='SIMULATION', N5=toint(100), U5=toint(0), CompletionBps=toint(9990), Completion5=toint(iff(now() < T0 + 10m,2,0)), TimelyBps=toint(9900), Timely5=toint(iff(now() < T0 + 10m,2,0)), N30=toint(500), U30=toint(0), Completion30=toint(iff(now() < T0 + 10m,14,0)), Timely30=toint(iff(now() < T0 + 10m,14,0)), N60=toint(1000), U60=toint(0), Completion60=toint(14), Timely60=toint(14), N360=toint(6000), U360=toint(0), Completion360=toint(14), Timely360=toint(14))",
+    "$fxv#1": [
+      {
+        "id": "fast",
+        "level": 1,
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Score == 2\n| project TimeGenerated, Journey, Objective, Score, Mode"
+      },
+      {
+        "id": "slow",
+        "level": 2,
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Score == 1\n| project TimeGenerated, Journey, Objective, Score, Mode"
+      }
+    ],
+    "$fxv#2": [
+      {
+        "id": "catalog",
+        "title": "Burn · Catalogue",
+        "check": "5 min / 1 h · 30 min / 6 h",
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"catalog\"\n| where isnotnull(Score)\n| summarize Score=max(Score)\n| where isnotnull(Score)"
+      },
+      {
+        "id": "identity",
+        "title": "Burn · Connexion",
+        "check": "5 min / 1 h · 30 min / 6 h",
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"identity\"\n| where isnotnull(Score)\n| summarize Score=max(Score)\n| where isnotnull(Score)"
+      },
+      {
+        "id": "basket",
+        "title": "Burn · Panier",
+        "check": "5 min / 1 h · 30 min / 6 h",
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"basket\"\n| where isnotnull(Score)\n| summarize Score=max(Score)\n| where isnotnull(Score)"
+      },
+      {
+        "id": "order",
+        "title": "Burn · Commande",
+        "check": "5 min / 1 h · 30 min / 6 h",
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"order\"\n| where isnotnull(Score)\n| summarize Score=max(Score)\n| where isnotnull(Score)"
+      },
+      {
+        "id": "payment",
+        "title": "Burn · Paiement fictif",
+        "check": "5 min / 1 h · 30 min / 6 h",
+        "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"payment\"\n| where isnotnull(Score)\n| summarize Score=max(Score)\n| where isnotnull(Score)"
+      }
+    ],
+    "$fxv#3": {
+      "apiVersion": "dashboard.grafana.app/v2",
+      "kind": "Dashboard",
+      "metadata": {
+        "name": "new-dashboard-template"
+      },
+      "spec": {
+        "annotations": [
+          {
+            "kind": "AnnotationQuery",
+            "spec": {
+              "builtIn": true,
+              "enable": true,
+              "hide": true,
+              "iconColor": "rgba(0, 211, 255, 1)",
+              "name": "Annotations & Alerts",
+              "query": {
+                "datasource": {
+                  "name": "-- Grafana --"
+                },
+                "group": "grafana",
+                "kind": "DataQuery",
+                "spec": {},
+                "version": "v0"
+              }
+            }
+          }
+        ],
+        "cursorSync": "Off",
+        "editable": true,
+        "elements": {
+          "panel-1": {
+            "kind": "Panel",
+            "spec": {
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "hidden": false,
+                        "query": {
+                          "datasource": {
+                            "name": "azure-monitor"
+                          },
+                          "group": "grafana-azure-monitor-datasource",
+                          "kind": "DataQuery",
+                          "spec": {
+                            "queryType": "Azure Log Analytics",
+                            "subscription": "${SUBSCRIPTION}",
+                            "azureLogAnalytics": {
+                              "resources": [
+                                "${WORKSPACE_ID}"
+                              ],
+                              "resultFormat": "table",
+                              "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"catalog\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+                            }
+                          },
+                          "version": "v0"
+                        },
+                        "refId": "A"
+                      }
+                    }
+                  ],
+                  "queryOptions": {},
+                  "transformations": []
+                }
+              },
+              "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+              "id": 1,
+              "links": [],
+              "title": "Catalogue · burn rate",
+              "vizConfig": {
+                "group": "table",
+                "kind": "VizConfig",
+                "spec": {
+                  "options": {
+                    "showHeader": true
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "noValue": "Inconnu",
+                      "decimals": 3
+                    },
+                    "overrides": []
+                  }
+                },
+                "version": "13.2.0"
+              }
+            }
+          },
+          "panel-2": {
+            "kind": "Panel",
+            "spec": {
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "hidden": false,
+                        "query": {
+                          "datasource": {
+                            "name": "azure-monitor"
+                          },
+                          "group": "grafana-azure-monitor-datasource",
+                          "kind": "DataQuery",
+                          "spec": {
+                            "queryType": "Azure Log Analytics",
+                            "subscription": "${SUBSCRIPTION}",
+                            "azureLogAnalytics": {
+                              "resources": [
+                                "${WORKSPACE_ID}"
+                              ],
+                              "resultFormat": "table",
+                              "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"identity\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+                            }
+                          },
+                          "version": "v0"
+                        },
+                        "refId": "A"
+                      }
+                    }
+                  ],
+                  "queryOptions": {},
+                  "transformations": []
+                }
+              },
+              "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+              "id": 2,
+              "links": [],
+              "title": "Connexion · burn rate",
+              "vizConfig": {
+                "group": "table",
+                "kind": "VizConfig",
+                "spec": {
+                  "options": {
+                    "showHeader": true
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "noValue": "Inconnu",
+                      "decimals": 3
+                    },
+                    "overrides": []
+                  }
+                },
+                "version": "13.2.0"
+              }
+            }
+          },
+          "panel-3": {
+            "kind": "Panel",
+            "spec": {
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "hidden": false,
+                        "query": {
+                          "datasource": {
+                            "name": "azure-monitor"
+                          },
+                          "group": "grafana-azure-monitor-datasource",
+                          "kind": "DataQuery",
+                          "spec": {
+                            "queryType": "Azure Log Analytics",
+                            "subscription": "${SUBSCRIPTION}",
+                            "azureLogAnalytics": {
+                              "resources": [
+                                "${WORKSPACE_ID}"
+                              ],
+                              "resultFormat": "table",
+                              "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"basket\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+                            }
+                          },
+                          "version": "v0"
+                        },
+                        "refId": "A"
+                      }
+                    }
+                  ],
+                  "queryOptions": {},
+                  "transformations": []
+                }
+              },
+              "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+              "id": 3,
+              "links": [],
+              "title": "Panier · burn rate",
+              "vizConfig": {
+                "group": "table",
+                "kind": "VizConfig",
+                "spec": {
+                  "options": {
+                    "showHeader": true
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "noValue": "Inconnu",
+                      "decimals": 3
+                    },
+                    "overrides": []
+                  }
+                },
+                "version": "13.2.0"
+              }
+            }
+          },
+          "panel-4": {
+            "kind": "Panel",
+            "spec": {
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "hidden": false,
+                        "query": {
+                          "datasource": {
+                            "name": "azure-monitor"
+                          },
+                          "group": "grafana-azure-monitor-datasource",
+                          "kind": "DataQuery",
+                          "spec": {
+                            "queryType": "Azure Log Analytics",
+                            "subscription": "${SUBSCRIPTION}",
+                            "azureLogAnalytics": {
+                              "resources": [
+                                "${WORKSPACE_ID}"
+                              ],
+                              "resultFormat": "table",
+                              "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"order\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+                            }
+                          },
+                          "version": "v0"
+                        },
+                        "refId": "A"
+                      }
+                    }
+                  ],
+                  "queryOptions": {},
+                  "transformations": []
+                }
+              },
+              "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+              "id": 4,
+              "links": [],
+              "title": "Commande · burn rate",
+              "vizConfig": {
+                "group": "table",
+                "kind": "VizConfig",
+                "spec": {
+                  "options": {
+                    "showHeader": true
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "noValue": "Inconnu",
+                      "decimals": 3
+                    },
+                    "overrides": []
+                  }
+                },
+                "version": "13.2.0"
+              }
+            }
+          },
+          "panel-5": {
+            "kind": "Panel",
+            "spec": {
+              "data": {
+                "kind": "QueryGroup",
+                "spec": {
+                  "queries": [
+                    {
+                      "kind": "PanelQuery",
+                      "spec": {
+                        "hidden": false,
+                        "query": {
+                          "datasource": {
+                            "name": "azure-monitor"
+                          },
+                          "group": "grafana-azure-monitor-datasource",
+                          "kind": "DataQuery",
+                          "spec": {
+                            "queryType": "Azure Log Analytics",
+                            "subscription": "${SUBSCRIPTION}",
+                            "azureLogAnalytics": {
+                              "resources": [
+                                "${WORKSPACE_ID}"
+                              ],
+                              "resultFormat": "table",
+                              "query": "AarmBurn_CL\n| where Policy == \"M03.12-v1/M03.10-draft-1\" and TimeGenerated between (ago(10m) .. now())\n| where WindowEnd between (ago(18m) .. ago(3m)) and TimeGenerated >= WindowEnd + 3m\n| extend Mode=\"LIVE\"\n| summarize arg_max(TimeGenerated, *) by Journey\n| mv-expand Objective=dynamic([\"completion\",\"timely\"]) to typeof(string)\n| extend TargetBps=iff(Objective==\"completion\",CompletionBps,TimelyBps)\n| where TargetBps between (1 .. 9999)\n| extend B5=iff(Objective==\"completion\",Completion5,Timely5)\n| extend X5=iff(N5>=20 and U5==0 and B5 between (0 .. N5),10000.0*B5/N5/(10000-TargetBps),real(null))\n| extend B30=iff(Objective==\"completion\",Completion30,Timely30)\n| extend X30=iff(N30>=20 and U30==0 and B30 between (0 .. N30),10000.0*B30/N30/(10000-TargetBps),real(null))\n| extend B60=iff(Objective==\"completion\",Completion60,Timely60)\n| extend X60=iff(N60>=20 and U60==0 and B60 between (0 .. N60),10000.0*B60/N60/(10000-TargetBps),real(null))\n| extend B360=iff(Objective==\"completion\",Completion360,Timely360)\n| extend X360=iff(N360>=20 and U360==0 and B360 between (0 .. N360),10000.0*B360/N360/(10000-TargetBps),real(null))\n| extend Hit2=isnotnull(X5) and B5>=2 and tolong(B5)*1000000>=tolong(1344)*N5*(10000-TargetBps) and isnotnull(X60) and B60>=2 and tolong(B60)*1000000>=tolong(1344)*N60*(10000-TargetBps)\n| extend Hit1=isnotnull(X30) and B30>=2 and tolong(B30)*1000000>=tolong(560)*N30*(10000-TargetBps) and isnotnull(X360) and B360>=2 and tolong(B360)*1000000>=tolong(560)*N360*(10000-TargetBps)\n| extend Score=case(Hit2,2,Hit1,1,isnull(X5) or isnull(X30) or isnull(X60) or isnull(X360),long(null),0)\n| where Journey == \"payment\"\n| project Mode, Objective, Score, X5, X60, X30, X360, N5, N60, N30, N360, U360, WindowEnd"
+                            }
+                          },
+                          "version": "v0"
+                        },
+                        "refId": "A"
+                      }
+                    }
+                  ],
+                  "queryOptions": {},
+                  "transformations": []
+                }
+              },
+              "description": "0 stable · 1 soutenu · 2 rapide · Inconnu si couverture insuffisante. X = multiple, N = départs, U = inconnus.",
+              "id": 5,
+              "links": [],
+              "title": "Paiement fictif · burn rate",
+              "vizConfig": {
+                "group": "table",
+                "kind": "VizConfig",
+                "spec": {
+                  "options": {
+                    "showHeader": true
+                  },
+                  "fieldConfig": {
+                    "defaults": {
+                      "noValue": "Inconnu",
+                      "decimals": 3
+                    },
+                    "overrides": []
+                  }
+                },
+                "version": "13.2.0"
+              }
+            }
+          }
+        },
+        "layout": {
+          "kind": "GridLayout",
+          "spec": {
+            "items": [
+              {
+                "kind": "GridLayoutItem",
+                "spec": {
+                  "element": {
+                    "kind": "ElementReference",
+                    "name": "panel-1"
+                  },
+                  "height": 6,
+                  "width": 24,
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "kind": "GridLayoutItem",
+                "spec": {
+                  "element": {
+                    "kind": "ElementReference",
+                    "name": "panel-2"
+                  },
+                  "height": 6,
+                  "width": 24,
+                  "x": 0,
+                  "y": 6
+                }
+              },
+              {
+                "kind": "GridLayoutItem",
+                "spec": {
+                  "element": {
+                    "kind": "ElementReference",
+                    "name": "panel-3"
+                  },
+                  "height": 6,
+                  "width": 24,
+                  "x": 0,
+                  "y": 12
+                }
+              },
+              {
+                "kind": "GridLayoutItem",
+                "spec": {
+                  "element": {
+                    "kind": "ElementReference",
+                    "name": "panel-4"
+                  },
+                  "height": 6,
+                  "width": 24,
+                  "x": 0,
+                  "y": 18
+                }
+              },
+              {
+                "kind": "GridLayoutItem",
+                "spec": {
+                  "element": {
+                    "kind": "ElementReference",
+                    "name": "panel-5"
+                  },
+                  "height": 6,
+                  "width": 24,
+                  "x": 0,
+                  "y": 24
+                }
+              }
+            ]
+          }
+        },
+        "links": [],
+        "liveNow": false,
+        "preload": false,
+        "tags": [
+          "AARM",
+          "M03.12"
+        ],
+        "timeSettings": {
+          "autoRefresh": "5m",
+          "autoRefreshIntervals": [
+            "5s",
+            "10s",
+            "30s",
+            "1m",
+            "5m",
+            "15m",
+            "30m",
+            "1h",
+            "2h",
+            "1d"
+          ],
+          "fiscalYearStartMonth": 0,
+          "from": "now-15m",
+          "hideTimepicker": true,
+          "timezone": "utc",
+          "to": "now"
+        },
+        "title": "AARM · Burn rate multi-fenêtres · lab01",
+        "variables": []
+      }
+    },
+    "rehearsal": "[replace(variables('$fxv#0'), 'ANCHOR', string(dateTimeToEpoch(parameters('anchor'))))]",
+    "marker": "| summarize arg_max",
+    "prefix": "[if(parameters('exercise'), format('{0} {1}', variables('rehearsal'), variables('marker')), variables('marker'))]",
+    "rules": "[variables('$fxv#1')]",
+    "journeys": "[variables('$fxv#2')]",
+    "source": "[string(variables('$fxv#3').spec)]",
+    "content": "[replace(replace(variables('source'), '${SUBSCRIPTION}', subscription().subscriptionId), '${WORKSPACE_ID}', resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName')))]"
+  },
+  "resources": [
+    {
+      "copy": {
+        "name": "business",
+        "count": "[length(variables('journeys'))]"
+      },
+      "type": "Microsoft.CloudHealth/healthmodels/entities",
+      "apiVersion": "2026-11-01",
+      "name": "[format('{0}/{1}', 'hm-aarm-m03-weu-lab01', format('aarm-{0}-burn', variables('journeys')[copyIndex()].id))]",
+      "properties": {
+        "displayName": "[variables('journeys')[copyIndex()].title]",
+        "impact": "Suppressed",
+        "canvasPosition": {
+          "x": "[add(320, mul(320, copyIndex()))]",
+          "y": 2400
+        },
+        "signalGroups": {
+          "azureLogAnalytics": {
+            "logAnalyticsWorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]",
+            "authenticationSetting": "[parameters('authenticationSetting')]",
+            "signals": [
+              {
+                "name": "[format('aarm-{0}-rate', variables('journeys')[copyIndex()].id)]",
+                "displayName": "[variables('journeys')[copyIndex()].check]",
+                "signalKind": "LogAnalyticsQuery",
+                "refreshInterval": "PT5M",
+                "dataUnit": "Count",
+                "queryText": "[replace(variables('journeys')[copyIndex()].query, variables('marker'), variables('prefix'))]",
+                "valueColumnName": "Score",
+                "evaluationRules": {
+                  "degradedRule": {
+                    "operator": "GreaterThanOrEqual",
+                    "threshold": 1
+                  },
+                  "unhealthyRule": {
+                    "operator": "GreaterThanOrEqual",
+                    "threshold": 2
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Dashboard/dashboards",
+      "apiVersion": "2025-09-01-preview",
+      "name": "aarm-m03-eshop-burn-lab01",
+      "location": "westeurope",
+      "properties": {}
+    },
+    {
+      "type": "Microsoft.Dashboard/dashboards/dashboardDefinitions",
+      "apiVersion": "2025-09-01-preview",
+      "name": "[format('{0}/{1}', 'aarm-m03-eshop-burn-lab01', 'default')]",
+      "properties": {
+        "serializedData": "[replace(variables('content'), variables('marker'), variables('prefix'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Dashboard/dashboards', 'aarm-m03-eshop-burn-lab01')]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "alerts",
+        "count": "[length(variables('rules'))]"
+      },
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "apiVersion": "2023-12-01",
+      "name": "[format('aarm-m03-burn-{0}-lab01', variables('rules')[copyIndex()].id)]",
+      "location": "westeurope",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "[format('AARM lab01 · {0} · {1}', if(parameters('exercise'), 'SIMULATION', 'Burn rate'), variables('rules')[copyIndex()].id)]",
+        "description": "[format('M03.12 lab01 · {0} · sans notification', if(parameters('exercise'), 'SIMULATION KQL temporaire', 'Mesures du registre'))]",
+        "enabled": true,
+        "severity": "[variables('rules')[copyIndex()].level]",
+        "evaluationFrequency": "PT5M",
+        "windowSize": "PT15M",
+        "scopes": [
+          "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]"
+        ],
+        "autoMitigate": true,
+        "resolveConfiguration": {
+          "autoResolved": true,
+          "timeToResolve": "PT5M"
+        },
+        "criteria": {
+          "allOf": [
+            {
+              "copy": [
+                {
+                  "name": "dimensions",
+                  "count": "[length(createArray('Journey', 'Objective'))]",
+                  "input": {
+                    "name": "[createArray('Journey', 'Objective')[copyIndex('dimensions')]]",
+                    "operator": "Include",
+                    "values": [
+                      "*"
+                    ]
+                  }
+                }
+              ],
+              "query": "[replace(variables('rules')[copyIndex()].query, variables('marker'), variables('prefix'))]",
+              "timeAggregation": "Count",
+              "operator": "GreaterThan",
+              "threshold": 0,
+              "failingPeriods": {
+                "numberOfEvaluationPeriods": 1,
+                "minFailingPeriodsToAlert": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
