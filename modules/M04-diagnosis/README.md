@@ -11,3 +11,7 @@ Scope, classification, source, time window, duplicate components, types and cove
 ## M04.2 — Distributed timeline
 
 [French workshop and read-only capture protocol](timeline.fr.md). The historical case has no trace export. An independent synthetic fixture models seven spans across four trace aliases, parent edges and messaging links without claiming queue latency or root cause. The private KQL template is disabled by default; no query or pilot was performed.
+
+## M04.3 — Double RCA
+
+[French workshop and NRHI improvement backlog](rca.fr.md) · [Reproducible RCA packet](rca.payment.json). The historical KQL simulation trigger is distinct from an actual technical root cause. Systemic evidence gaps are not confirmed systemic causes. Human approval is preserved; no autonomy gain or execution authorization is asserted.
