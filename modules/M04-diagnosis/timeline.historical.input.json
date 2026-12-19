@@ -1,0 +1,11 @@
+{
+  "schema": "aarm.timeline-input.v1",
+  "environment": "lab01",
+  "trial": "m0312-fast-offset",
+  "source": "HISTORICAL_NO_EXPORT",
+  "diagnosisSha256": "c72ffb8b689156bae6eda73bade7bc8b5df993faacacbd96fb1a038d9f676644",
+  "windowStart": "2026-12-19T21:11:00Z",
+  "windowEnd": "2026-12-19T21:16:00Z",
+  "transactionAlias": null,
+  "spans": []
+}

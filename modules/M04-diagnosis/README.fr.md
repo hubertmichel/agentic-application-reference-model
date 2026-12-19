@@ -51,3 +51,7 @@ Les contrôles M05/M06 ne sont pas implémentés ici. La sortie M04 est destiné
 ## Coût et nettoyage
 
 Zéro appel Azure, zéro nouvelle ressource, aucune modification du pilote. Seul le temps du runner GitHub dépend du forfait. Les copies locales peuvent être supprimées ; conserver les preuves historiques. Le coût courant de l'agent M03.14 et son retrait restent traités dans [sa recette](../M03-awareness/sre.observed.fr.md). Toute future collecte active exige une vérification du budget et un accord distinct sur la fenêtre et les droits.
+
+## M04.2 — Chronologie distribuée
+
+[Atelier, traces et collecte indépendante](timeline.fr.md) · [Dossier historique sans export](timeline.historical.json) · [Scénario synthétique](timeline.synthetic.json) · [Gabarit KQL privé](timeline.capture.kql). Le pilote historique n'a aucune trace attestée ; l'atelier contient sept spans inventés et ne peut pas être rattaché à cet incident.

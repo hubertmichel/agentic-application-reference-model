@@ -1,0 +1,27 @@
+{
+  "allowedActions": [],
+  "classification": "NO_TRACE_EXPORT",
+  "clockSynchronizationVerified": false,
+  "coverage": {
+    "missingLinkTargets": 0,
+    "missingParentTargets": 0,
+    "spans": 0,
+    "traceAliases": 0
+  },
+  "criticalPath": null,
+  "customerImpact": null,
+  "decision": "NO_TRACE_BASED_CONCLUSION",
+  "diagnosisSha256": "c72ffb8b689156bae6eda73bade7bc8b5df993faacacbd96fb1a038d9f676644",
+  "environment": "lab01",
+  "executionAuthorized": false,
+  "inputSha256": "af77bd1da7408f40464be56b4f058485c3bf054e87e740a36aeace4b8529779a",
+  "parentEdges": [],
+  "rootCause": null,
+  "schema": "aarm.timeline.v1",
+  "sendProcessGaps": [],
+  "source": "HISTORICAL_NO_EXPORT",
+  "spanLinks": [],
+  "timeline": [],
+  "transactionCorrelationVerified": false,
+  "trial": "m0312-fast-offset"
+}

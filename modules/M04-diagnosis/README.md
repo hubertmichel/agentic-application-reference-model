@@ -7,3 +7,7 @@ M04 is Diagnosis in the AARM roadmap. M05 will introduce the autonomy gateway; M
 Inputs: [M03 incident packet](../M03-awareness/incident.payment.json), preserving the simulation label, and [separate reported evidence](evidence.payment.json), bound to the packet digest. Run `python3 diagnosis.py` and `python3 -m unittest -v` in this directory. The [example output](diagnosis.payment.json) is reproducible. Six components and 30 reported minute averages make sustained memory pressure less plausible for two payment processors; event-delivery and persistence delays remain unassessed. Reported summaries are not independently authenticated. The alert instance, customer impact and root cause remain unverified.
 
 Scope, classification, source, time window, duplicate components, types and coverage are checked. Neither a LIVE label nor a high memory value proves impact or causality. No Azure call, account permission, secret, action, or additional resource. No execution authorization, even after review. Costs and cleanup of the existing SRE pilot remain separate. See the French guide for acceptance and future work.
+
+## M04.2 — Distributed timeline
+
+[French workshop and read-only capture protocol](timeline.fr.md). The historical case has no trace export. An independent synthetic fixture models seven spans across four trace aliases, parent edges and messaging links without claiming queue latency or root cause. The private KQL template is disabled by default; no query or pilot was performed.

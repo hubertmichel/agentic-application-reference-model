@@ -1,0 +1,173 @@
+{
+  "allowedActions": [],
+  "classification": "SYNTHETIC_ONLY",
+  "clockSynchronizationVerified": false,
+  "coverage": {
+    "missingLinkTargets": 0,
+    "missingParentTargets": 0,
+    "spans": 7,
+    "traceAliases": 4
+  },
+  "criticalPath": null,
+  "customerImpact": null,
+  "decision": "REVIEW_TIMELINE_ONLY",
+  "diagnosisSha256": null,
+  "environment": "lab01",
+  "executionAuthorized": false,
+  "inputSha256": "8a99aa530570d84daa66394800560a746f8070c57c5090e1ff2b73355ae95028",
+  "parentEdges": [
+    {
+      "from": [
+        "t01",
+        "s01"
+      ],
+      "present": true,
+      "to": [
+        "t01",
+        "s02"
+      ]
+    },
+    {
+      "from": [
+        "t02",
+        "s01"
+      ],
+      "present": true,
+      "to": [
+        "t02",
+        "s02"
+      ]
+    },
+    {
+      "from": [
+        "t02",
+        "s01"
+      ],
+      "present": true,
+      "to": [
+        "t02",
+        "s03"
+      ]
+    }
+  ],
+  "rootCause": null,
+  "schema": "aarm.timeline.v1",
+  "sendProcessGaps": [
+    {
+      "from": [
+        "t01",
+        "s02"
+      ],
+      "interpretation": "OBSERVED_TIMESTAMP_GAP_NOT_QUEUE_LATENCY",
+      "signedTimestampGapMs": 59650,
+      "to": [
+        "t02",
+        "s01"
+      ]
+    },
+    {
+      "from": [
+        "t02",
+        "s03"
+      ],
+      "interpretation": "OBSERVED_TIMESTAMP_GAP_NOT_QUEUE_LATENCY",
+      "signedTimestampGapMs": 600,
+      "to": [
+        "t03",
+        "s01"
+      ]
+    }
+  ],
+  "source": "SYNTHETIC_FIXTURE",
+  "spanLinks": [
+    {
+      "from": [
+        "t01",
+        "s02"
+      ],
+      "present": true,
+      "to": [
+        "t02",
+        "s01"
+      ]
+    },
+    {
+      "from": [
+        "t02",
+        "s03"
+      ],
+      "present": true,
+      "to": [
+        "t03",
+        "s01"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "component": "ordering-api",
+      "durationMs": 900,
+      "end": "2026-12-19T12:00:00.900Z",
+      "phase": "REQUEST",
+      "span": "s01",
+      "start": "2026-12-19T12:00:00.000Z",
+      "trace": "t01"
+    },
+    {
+      "component": "ordering-api",
+      "durationMs": 50,
+      "end": "2026-12-19T12:00:00.350Z",
+      "phase": "SEND",
+      "span": "s02",
+      "start": "2026-12-19T12:00:00.300Z",
+      "trace": "t01"
+    },
+    {
+      "component": "order-processor",
+      "durationMs": 2200,
+      "end": "2026-12-19T12:01:02.200Z",
+      "phase": "PROCESS",
+      "span": "s01",
+      "start": "2026-12-19T12:01:00.000Z",
+      "trace": "t02"
+    },
+    {
+      "component": "order-processor",
+      "durationMs": 900,
+      "end": "2026-12-19T12:01:01.500Z",
+      "phase": "DB_CALL",
+      "span": "s02",
+      "start": "2026-12-19T12:01:00.600Z",
+      "trace": "t02"
+    },
+    {
+      "component": "order-processor",
+      "durationMs": 100,
+      "end": "2026-12-19T12:01:01.900Z",
+      "phase": "SEND",
+      "span": "s03",
+      "start": "2026-12-19T12:01:01.800Z",
+      "trace": "t02"
+    },
+    {
+      "component": "payment-processor",
+      "durationMs": 2500,
+      "end": "2026-12-19T12:01:05.000Z",
+      "phase": "PROCESS",
+      "span": "s01",
+      "start": "2026-12-19T12:01:02.500Z",
+      "trace": "t03"
+    },
+    {
+      "component": "ordering-api",
+      "durationMs": 300,
+      "end": "2026-12-19T12:01:07.300Z",
+      "phase": "READ_STATUS",
+      "span": "s01",
+      "start": "2026-12-19T12:01:07.000Z",
+      "trace": "t04"
+    }
+  ],
+  "transactionCorrelationVerified": false,
+  "trial": "m0402-synthetic-atelier"
+}

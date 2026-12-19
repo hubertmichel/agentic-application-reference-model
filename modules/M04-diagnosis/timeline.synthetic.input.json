@@ -1,0 +1,92 @@
+{
+  "schema": "aarm.timeline-input.v1",
+  "environment": "lab01",
+  "trial": "m0402-synthetic-atelier",
+  "source": "SYNTHETIC_FIXTURE",
+  "diagnosisSha256": null,
+  "windowStart": "2026-12-19T12:00:00Z",
+  "windowEnd": "2026-12-19T12:05:00Z",
+  "transactionAlias": "x01",
+  "spans": [
+    {
+      "trace": "t01",
+      "span": "s01",
+      "parent": null,
+      "links": [],
+      "component": "ordering-api",
+      "phase": "REQUEST",
+      "start": "2026-12-19T12:00:00.000Z",
+      "end": "2026-12-19T12:00:00.900Z"
+    },
+    {
+      "trace": "t01",
+      "span": "s02",
+      "parent": "s01",
+      "links": [],
+      "component": "ordering-api",
+      "phase": "SEND",
+      "start": "2026-12-19T12:00:00.300Z",
+      "end": "2026-12-19T12:00:00.350Z"
+    },
+    {
+      "trace": "t02",
+      "span": "s01",
+      "parent": null,
+      "links": [
+        {
+          "trace": "t01",
+          "span": "s02"
+        }
+      ],
+      "component": "order-processor",
+      "phase": "PROCESS",
+      "start": "2026-12-19T12:01:00.000Z",
+      "end": "2026-12-19T12:01:02.200Z"
+    },
+    {
+      "trace": "t02",
+      "span": "s02",
+      "parent": "s01",
+      "links": [],
+      "component": "order-processor",
+      "phase": "DB_CALL",
+      "start": "2026-12-19T12:01:00.600Z",
+      "end": "2026-12-19T12:01:01.500Z"
+    },
+    {
+      "trace": "t02",
+      "span": "s03",
+      "parent": "s01",
+      "links": [],
+      "component": "order-processor",
+      "phase": "SEND",
+      "start": "2026-12-19T12:01:01.800Z",
+      "end": "2026-12-19T12:01:01.900Z"
+    },
+    {
+      "trace": "t03",
+      "span": "s01",
+      "parent": null,
+      "links": [
+        {
+          "trace": "t02",
+          "span": "s03"
+        }
+      ],
+      "component": "payment-processor",
+      "phase": "PROCESS",
+      "start": "2026-12-19T12:01:02.500Z",
+      "end": "2026-12-19T12:01:05.000Z"
+    },
+    {
+      "trace": "t04",
+      "span": "s01",
+      "parent": null,
+      "links": [],
+      "component": "ordering-api",
+      "phase": "READ_STATUS",
+      "start": "2026-12-19T12:01:07.000Z",
+      "end": "2026-12-19T12:01:07.300Z"
+    }
+  ]
+}
