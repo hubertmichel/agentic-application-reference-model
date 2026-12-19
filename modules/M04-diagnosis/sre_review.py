@@ -67,10 +67,16 @@ def assess(response, reference, provenance):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--response", type=Path, default=HERE / "sre.review.synthetic.json")
+    parser.add_argument("--response", type=Path)
     parser.add_argument("--reference", type=Path, default=HERE / "rca.payment.json")
     parser.add_argument("--provenance", choices=["SYNTHETIC_EXPECTED", "OPERATOR_TRANSCRIBED"], required=True)
     args = parser.parse_args()
+    if args.response is None:
+        if args.provenance == "OPERATOR_TRANSCRIBED":
+            parser.error("--response is required for OPERATOR_TRANSCRIBED")
+        args.response = HERE / "sre.review.synthetic.json"
+    if args.provenance == "OPERATOR_TRANSCRIBED" and args.response.resolve() == (HERE / "sre.review.synthetic.json").resolve():
+        parser.error("the bundled synthetic control cannot be labeled OPERATOR_TRANSCRIBED")
     print(json.dumps(assess(read(args.response), read(args.reference), args.provenance), indent=2, sort_keys=True))
 
 
