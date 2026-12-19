@@ -1,0 +1,123 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.49.2.45890",
+      "templateHash": "10353061419831018905"
+    }
+  },
+  "variables": {
+    "lab": "rg-aarm-m01-weu-lab01",
+    "region": "francecentral",
+    "tags": {
+      "module": "M03.14",
+      "environment": "lab01"
+    },
+    "scopeOk": "[and(equals(toLower(resourceGroup().name), variables('lab')), endsWith(subscription().subscriptionId, 'ebf0'))]",
+    "roles": [
+      "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+      "43d0d8ad-25c7-4714-9337-8ba259a9fe05",
+      "73c42c96-874c-492b-b04d-ab87d138a893"
+    ]
+  },
+  "resources": [
+    {
+      "condition": "[variables('scopeOk')]",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "id-aarm-sre-lab01",
+      "location": "[variables('region')]",
+      "tags": "[variables('tags')]"
+    },
+    {
+      "condition": "[variables('scopeOk')]",
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2023-09-01",
+      "name": "log-aarm-sre-fc-lab01",
+      "location": "[variables('region')]",
+      "tags": "[variables('tags')]",
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30
+      }
+    },
+    {
+      "condition": "[variables('scopeOk')]",
+      "type": "Microsoft.Insights/components",
+      "apiVersion": "2020-02-02",
+      "name": "appi-aarm-sre-lab01",
+      "kind": "web",
+      "location": "[variables('region')]",
+      "tags": "[variables('tags')]",
+      "properties": {
+        "Application_Type": "web",
+        "Request_Source": "SreAgent",
+        "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', 'log-aarm-sre-fc-lab01')]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', 'log-aarm-sre-fc-lab01')]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "readers",
+        "count": "[length(variables('roles'))]"
+      },
+      "condition": "[variables('scopeOk')]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceGroup().id, resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01'), variables('roles')[copyIndex()])]",
+      "properties": {
+        "principalType": "ServicePrincipal",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01'), '2023-01-31').principalId]",
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles')[copyIndex()])]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01')]"
+      ]
+    },
+    {
+      "condition": "[variables('scopeOk')]",
+      "type": "Microsoft.App/agents",
+      "apiVersion": "2026-01-01",
+      "name": "aarm-sre-fc-lab01",
+      "location": "[variables('region')]",
+      "tags": "[variables('tags')]",
+      "identity": {
+        "type": "SystemAssigned, UserAssigned",
+        "userAssignedIdentities": {
+          "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01'))]": {}
+        }
+      },
+      "properties": {
+        "actionConfiguration": {
+          "mode": "Review",
+          "accessLevel": "Low",
+          "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01')]"
+        },
+        "knowledgeGraphConfiguration": {
+          "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01')]",
+          "managedResources": [
+            "[resourceGroup().id]"
+          ]
+        },
+        "logConfiguration": {
+          "applicationInsightsConfiguration": {
+            "appId": "[reference(resourceId('Microsoft.Insights/components', 'appi-aarm-sre-lab01'), '2020-02-02').AppId]",
+            "connectionString": "[reference(resourceId('Microsoft.Insights/components', 'appi-aarm-sre-lab01'), '2020-02-02').ConnectionString]"
+          }
+        },
+        "upgradeChannel": "Stable"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'id-aarm-sre-lab01')]",
+        "readers",
+        "[resourceId('Microsoft.Insights/components', 'appi-aarm-sre-lab01')]"
+      ]
+    }
+  ]
+}
