@@ -1,0 +1,102 @@
+name: M01 Azure Deploy eShop
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: '13 apps, 3 entrées publiques, données fictives. Saisir DEPLOY-M01. Nettoyage manuel avant 15 h 30 Paris.'
+        type: string
+        required: true
+permissions:
+  contents: read
+  id-token: write
+concurrency: m01-bootstrap-what-if
+jobs:
+  deploy:
+    if: inputs.confirm == 'DEPLOY-M01' && github.ref == 'refs/heads/main' && github.repository == 'hubertmichel/agentic-application-reference-model'
+    environment: aarm-m01-azure-deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RG: rg-aarm-m01-weu-lab01
+      SUB: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      UseFoundry: 'false'
+      AarmM01Lab: 'true'
+      AarmM01Existing: 'true'
+      Azure__Location: westeurope
+      Azure__ResourceGroup: rg-aarm-m01-weu-lab01
+      Azure__AllowResourceGroupCreation: 'false'
+      Azure__SubscriptionId: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      Parameters__existingResourceGroup: rg-aarm-m01-weu-lab01
+      Parameters__existingAcrName: aarmm011502451908weu01
+      Parameters__existingEnvName: cae-aarm-m01-weu-lab01
+      Parameters__existingIdentityName: id-aarm-m01-acrpull
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Check lab window
+        run: test "$(date -u +%s)" -lt "$(date -u -d '2026-12-19 14:00 UTC' +%s)"
+      - run: bash modules/M01-application/bootstrap.sh
+      - name: Apply reviewed Azure-only lab profile
+        run: bash modules/M01-application/azure-lab/apply.sh
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: .work/eshop/global.json
+      - name: Install pinned Aspire CLI
+        run: |
+          dotnet tool install --global Aspire.Cli --version 17.0.0
+          "$HOME/.dotnet/tools/aspire" --version
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Check exact foundations and registry access
+        run: |
+          set -euo pipefail
+          [[ "$SUB" == *ebf0 ]]
+          test "$(az account show --query id -o tsv)" = "$SUB"
+          test "$(az group show -n "$RG" --query location -o tsv)" = westeurope
+          az resource list -g "$RG" --query '[].{name:name,type:type,region:location}' -o json > "$RUNNER_TEMP/live.json"
+          python3 - "$RUNNER_TEMP/live.json" <<'PY'
+          import json, os, sys
+          expected = {
+              os.environ['Parameters__existingAcrName']: 'microsoft.containerregistry/registries',
+              os.environ['Parameters__existingEnvName']: 'microsoft.app/managedenvironments',
+              os.environ['Parameters__existingIdentityName']: 'microsoft.managedidentity/userassignedidentities',
+              'log-aarm-m01-weu-lab01': 'microsoft.operationalinsights/workspaces',
+          }
+          with open(sys.argv[1]) as f:
+              rows = json.load(f)
+          if len(rows) != 4 or any(r['region'] != 'westeurope' for r in rows) or {r['name']:r['type'].lower() for r in rows} != expected:
+              raise SystemExit("Unexpected inventory. Inspect existing resources before retrying.")
+          PY
+          test "$(az acr show -g "$RG" -n "$Parameters__existingAcrName" --query sku.name -o tsv)" = Basic
+          az acr login -n "$Parameters__existingAcrName" --only-show-errors --output none
+      - name: Deploy pinned eShop to existing lab only
+        working-directory: .work/eshop
+        run: |
+          set -euo pipefail
+          umask 077
+          log="$(mktemp)"
+          trap 'rm -f -- "$log"' EXIT
+          remaining=$(( $(date -u -d '2026-12-19 14:00 UTC' +%s) - $(date -u +%s) ))
+          if (( remaining < 1200 )); then echo 'Less than 20 minutes remaining before deployment cutoff.'; exit 1; fi
+          if ! timeout 20m "$HOME/.dotnet/tools/aspire" deploy --non-interactive >"$log" 2>&1; then
+            grep -Eo 'error (CS|NU|MSB|NETSDK)[0-9]{4}|AuthorizationFailed|QuotaExceeded|DENIED|UNAUTHORIZED|ResourceNotFound|InvalidTemplateDeployment|DeploymentFailed|InvalidOperationException' "$log" | sort -u || true
+            echo "::error::Inspect partial resources and Azure deployment operations before cleanup."
+            exit 1
+          fi
+      - name: Verify expected apps and latest ready revisions
+        run: |
+          set -euo pipefail
+          az resource list -g "$RG" --resource-type Microsoft.App/containerApps --query '[].name' -o tsv | sort > "$RUNNER_TEMP/apps"
+          printf '%s\n' redis eventbus postgres identity-api basket-api catalog-api ordering-api order-processor payment-processor webhooks-api mobile-bff webhooksclient webapp | sort | diff - "$RUNNER_TEMP/apps"
+          while read -r app; do
+            id="/subscriptions/$SUB/resourceGroups/$RG/providers/Microsoft.App/containerApps/$app"
+            test "$(az resource show --ids "$id" --query "properties.provisioningState=='Succeeded' && properties.latestReadyRevisionName!=null && properties.latestReadyRevisionName==properties.latestRevisionName" -o json)" = true
+            echo "- $app : révision prête" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/apps"
+      - name: Manual cleanup reminder
+        if: always()
+        run: echo "Contrôler le groupe et terminer le nettoyage avant 14h30 UTC, même en cas d’échec." >> "$GITHUB_STEP_SUMMARY"
