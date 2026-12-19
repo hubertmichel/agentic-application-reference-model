@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-19",
+  "environment": "lab01",
+  "region": "westeurope",
+  "timeZone": "UTC",
+  "source": "Azure portal observations, KQL simulation only",
+  "deployments": {
+    "20261219215857": "Foundation succeeded. AarmBurn_CL, dcr-aarm-burn-lab01, scoped writer and conditional reader on four tables.",
+    "20261219215954": "Partial. Both rules rejected autoMitigate with resolveConfiguration.",
+    "20261219220118": "Succeeded with resolveConfiguration alone. Exercise enabled.",
+    "20261219221402": "Fast rule only, second exercise with timestamp offset.",
+    "20261219223605": "Succeeded. Exercise false, five entities, dashboard and definition, both rules."
+  },
+  "viewsExercise": {
+    "anchor": "21:01Z",
+    "windowsMinutes": [5,60,30,360],
+    "payment": [
+      {"at":"21:05:23Z","completion":[20,14,28,2.333],"timely":[2,1.4,2.8,0.233],"scores":[2,0],"N5":100},
+      {"at":"21:11:26Z","completion":[0,14,0,2.333],"timely":[0,1.4,0,0.233],"scores":[0,0]}
+    ],
+    "healthPayment": ["Unhealthy","Healthy"],
+    "root": "Healthy",
+    "logs": "21:07:18.881Z fast query returned one payment completion row. No incident observed on first check. Cause undetermined."
+  },
+  "alertExercise": {
+    "anchor": "21:14Z",
+    "timeGeneratedOffsetMinutes": -5,
+    "windowEndOffsetMinutes": -8,
+    "rule": "aarm-m03-burn-fast-lab01",
+    "severity": 1,
+    "journey": "payment",
+    "objective": "completion",
+    "rows": 1,
+    "threshold": 0,
+    "fired": "21:16Z",
+    "resolved": "21:27Z",
+    "source": "Azure Monitor alert history, minute precision"
+  },
+  "restored": {"exercise":false,"enabled":["fast","slow"],"grafanaUnknown":5,"healthUnknown":5,"root":"Healthy"},
+  "limits": {"realIngestionTested":false,"orders":0,"externalNotifications":0,"simulatedRowsIngested":0,"scheduledProbes":0,"slowIncidentTestedInAzure":false}
+}

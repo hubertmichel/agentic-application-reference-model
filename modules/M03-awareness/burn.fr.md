@@ -66,3 +66,15 @@ python3 burn_views.py
 ## Exports pour le portail
 
 [Stockage et accès](portal/burn-foundation.json) · [Entités, tableau et alertes](portal/burn.json). Les sources Bicep font référence. Régénérer les exports depuis les modèles compilés après toute modification. La CI compare les structures en excluant les métadonnées du compilateur.
+
+## Recette du 19 décembre 2026 · lab01
+
+| Heure de Paris | Constat |
+|---|---|
+| 22 h 05 | Grafana affiche 20× sur 5 min et 14× sur 1 h pour l’aboutissement. Health Models passe le paiement à Unhealthy. |
+| 22 h 11 | La fenêtre courte revient à 0×. L’heure reste à 14×. Le retour à Healthy est confirmé à 22 h 15. |
+| 22 h 14 | Second essai sur la seule règle rapide. La première requête avait retourné une ligne sans incident visible. La cause reste indéterminée. |
+| 22 h 16 → 22 h 27 | Azure Monitor déclenche puis résout automatiquement l’alerte de sévérité 1 pour payment / completion. |
+| 22 h 36 | Lancement de la restauration avec exercise désactivé. Déploiement réussi. Les deux règles restent actives et les cinq parcours reviennent à Inconnu dans les deux vues. La racine reste Healthy. |
+
+Les deux essais ont des horloges distinctes. Les onze minutes mesurent la durée affichée de l’alerte. La dégradation était simulée en KQL, sans écriture de mesures fictives, commande ni notification externe. La règle lente a été testée hors ligne. La publication réelle de bout en bout reste à vérifier. [Relevé des observations en UTC](burn.observed.json).
