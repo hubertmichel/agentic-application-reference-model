@@ -87,3 +87,5 @@ PR #30 fusionnée. Déploiements 20261219204125 et 20261219204241. Quatre nouvea
 ## M03.9 · 19 décembre 2026
 
 PR #31 fusionnée après contrôles. Déploiement 20261219205348 partiel. Azure a accepté table, règle et publication. Le rôle de lecture existait déjà. Réutiliser son identifiant et restreindre la condition aux deux tables. [Procédure de recette](transactions.fr.md).
+
+Déploiements 20261219205651 et 20261219205947 réussis. PR #32 fusionnée. Exécution 50533061323, cinq commandes fictives confirmées Paid, sans rejeu. Les cinq agrégats ont été relus et les vues concordent. Paiement dégradé pour délai, racine saine. [Preuves](results39.fr.md).

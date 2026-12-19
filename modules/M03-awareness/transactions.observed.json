@@ -1,0 +1,118 @@
+{
+  "grafana": [
+    "Sain",
+    "Sain",
+    "Sain",
+    "Sain",
+    "Dégradé"
+  ],
+  "grafanaUTC": "2026-12-19T20:08:37.842Z",
+  "logs": [
+    [
+      "basket",
+      5,
+      5,
+      5,
+      1335
+    ],
+    [
+      "catalog",
+      5,
+      5,
+      5,
+      1339
+    ],
+    [
+      "identity",
+      5,
+      5,
+      5,
+      2158
+    ],
+    [
+      "order",
+      5,
+      5,
+      5,
+      1189
+    ],
+    [
+      "payment",
+      5,
+      5,
+      0,
+      157502
+    ]
+  ],
+  "kql": "AarmJourneys_CL | where TimeGenerated between (datetime(2026-12-19T20:03:58Z) .. datetime(2026-12-19T20:03:59Z)) | project Journey, Started, Succeeded, Fast, SlowestMs | order by Journey asc",
+  "run": 50533061323,
+  "rows": [
+    {
+      "TimeGenerated": "2026-12-19T20:03:58.184902+00:00",
+      "Journey": "catalog",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "SlowestMs": 1339
+    },
+    {
+      "TimeGenerated": "2026-12-19T20:03:58.184902+00:00",
+      "Journey": "identity",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "SlowestMs": 2158
+    },
+    {
+      "TimeGenerated": "2026-12-19T20:03:58.184902+00:00",
+      "Journey": "basket",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "SlowestMs": 1335
+    },
+    {
+      "TimeGenerated": "2026-12-19T20:03:58.184902+00:00",
+      "Journey": "order",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 5,
+      "SlowestMs": 1189
+    },
+    {
+      "TimeGenerated": "2026-12-19T20:03:58.184902+00:00",
+      "Journey": "payment",
+      "Started": 5,
+      "Succeeded": 5,
+      "Fast": 0,
+      "SlowestMs": 157502
+    }
+  ],
+  "deployments": [
+    "20261219205651",
+    "20261219205947"
+  ],
+  "states": {
+    "hm-aarm-m03-weu-lab01": "Healthy",
+    "aarm-catalog-synthetic": "Healthy",
+    "aarm-identity-synthetic": "Healthy",
+    "aarm-basket-synthetic": "Healthy",
+    "aarm-order-synthetic": "Healthy",
+    "aarm-payment-synthetic": "Degraded",
+    "aarm-catalog-journey": "Healthy",
+    "aarm-webapp": "Healthy",
+    "aarm-catalog-api": "Healthy",
+    "aarm-postgres": "Healthy",
+    "aarm-mobile-bff": "Healthy",
+    "aarm-ordering-api": "Healthy",
+    "aarm-identity-api": "Healthy",
+    "aarm-webhooksclient": "Healthy",
+    "aarm-webhooks-api": "Healthy",
+    "aarm-order-processor": "Healthy",
+    "aarm-basket-api": "Healthy",
+    "aarm-redis": "Healthy",
+    "aarm-payment-processor": "Healthy",
+    "aarm-eventbus": "Healthy"
+  },
+  "graphUTC": "2026-12-19T20:10:10.381Z"
+}

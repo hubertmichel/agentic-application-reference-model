@@ -82,3 +82,5 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.9 · Transactions synthétiques
 
 [Procédure et interprétation des cinq preuves](transactions.fr.md) · [Contrôles Playwright](transactions.py)
+
+[Résultats M03.9 et captures du pilote](results39.fr.md)
