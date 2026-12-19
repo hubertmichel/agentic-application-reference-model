@@ -13,3 +13,7 @@ PR #41 fusionnée après correction Copilot : couples ressource/rôle privés, f
 ## M04.4 · 19 décembre 2026
 
 PR #42 fusionnée après trois workflows réussis. Accord explicite pour une conversation supervisée, 30 minutes maximum, budget opératoire additionnel 5 EUR. Agent Reader / Review confirmé. Conversation AARM Double RCA Review vers 22:57 UTC, neuf contrôles JSON réussis. Pas de span outil visible, audit indépendant non attesté. 15 nouveaux tests hors ligne ; 67 tests M04 cumulés. Compteur actif 31,861142 AAU avant/après, chat non encore reflété, montant différé inconnu. Aucune nouvelle permission, requête de télémétrie ou remédiation. [Recette](sre.review.fr.md).
+
+## M04.5 · 20 décembre 2026
+
+PR #43 fusionnée après correction Copilot : chemin explicite obligatoire pour une transcription, témoin synthétique fourni interdit sous cette provenance ; trois nouveaux tests, 70 cumulés et trois workflows verts. Recette intégrée M04.5 : six sorties reproduites, dix contrôles, huit tests supplémentaires (78 cumulés). Passage pédagogique vers M05 hors ligne uniquement, pas de certification de production. Aucun appel Azure ; coût différé M04.4 et nettoyage du pilote non clôturés. [Recette](acceptance.fr.md).
