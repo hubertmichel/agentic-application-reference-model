@@ -115,3 +115,7 @@ Résolution automatique confirmée dans l’historique à 22 h 27, heure de Pari
 ## M03.13 · 19 décembre 2026
 
 Après fusion de la PR #36, relecture locale de l’alerte de paiement M03.12. Six composants dans le périmètre déclaré, aucune mesure mémoire attribuable à cet essai. Exercice séparé avec deux mesures retenues sur six composants et deux mesures exclues. Six tests locaux réussis. [Dossier et procédure](incident.fr.md). Aucune opération Azure ni activation d’agent.
+
+## M03.14 · 19 décembre 2026
+
+PR #38. Agent pilote en France Central, application en West Europe. Authentification rétablie dans le bon annuaire. Rôle Standard User limité à l'agent. Conversation manuelle de diagnostic ; lecture de la règle et de 30 moyennes mémoire, refus Log Analytics respecté. Aucun impact client ni cause établis, aucune remédiation. [Recette et limites](sre.observed.fr.md).
