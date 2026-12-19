@@ -46,3 +46,10 @@ Reporter l’URL et le statut réel des runs CI ; corriger les échecs éventuel
 ## Correction du candidat v0.3 — 19 décembre 2026
 - [Run 50472307664](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50472307664) : échec hors ligne à la compilation de l'AppHost, CS1061 ligne 25 (`AddAzureUserAssignedIdentity`). Extension confirmée dans le [code Aspire v17.0.0](https://github.com/microsoft/aspire/blob/v17.0.0/src/Aspire.Hosting.Azure/AzureUserAssignedIdentityExtensions.cs) : ajout de `using Aspire.Hosting.Azure;`. Upload de l'inventaire seulement après génération réussie. Aucune opération Azure.
 - Corrections revue Copilot PR #6 : groupes de concurrence séparés (PR / rafraîchissement tarifaire manuel), retry des TimeoutError borné, fixtures et tests négatifs des contrôles bootstrap. Nouvelle exécution de CI indispensable.
+
+## M01 v0.4 — Simulation des fondations, 19 décembre 2026
+
+- PR #6 fusionnée (1aa2382). Les cinq workflows du correctif 884f763 sont verts. Le modèle applicatif conserve un wrapper abonnement exclu de la simulation.
+- Portails vérifiés. aarm-m01-deploy est Contributor sur le seul groupe dédié. aarm-m01-preview reste Reader. Fédération GitHub sans secret client, environnement aarm-m01-azure-deploy réservé à main, revue hubertmichel obligatoire sans contournement administrateur.
+- Après fusion, lancer M01 Azure bootstrap What-If via Actions sur main et approuver la demande de l’environnement. Vérifier la connexion, la région et le groupe vide, puis la validation ARM et les quatre créations simulées (registre Basic, identité, workspace, environnement ACA). Le nom proposé du registre dérive de l’identifiant du dépôt. Sa disponibilité reste à vérifier.
+- Enregistrer le lien de l’exécution et son résultat. En cas d’écart, arrêter et examiner les diagnostics. Le workflow ne provisionne rien. Le chiffrage complet et le quota de l’environnement restent à vérifier avant le lancement des applications.
