@@ -68,3 +68,10 @@ Saisir CREATE-M01 puis examiner le commit avant approbation GitHub. Le workflow 
 - AcrPull attribué à id-aarm-m01-acrpull au seul registre du laboratoire. Contributor hérité par aarm-m01-deploy. Connexion ACR puis push réel à vérifier, aucun rôle AcrPush ajouté.
 - Workflow M01 Azure Deploy eShop sur main, saisie DEPLOY-M01 et approbation de l’environnement protégé. Trois entrées publiques, données fictives uniquement. Le contrôle avant Aspire refuse un démarrage après 14 h 40 Paris pour réserver 20 minutes de déploiement et 30 minutes de nettoyage. Cette fenêtre est propre à la session. Le timeout ne supprime aucune ressource et des opérations ARM peuvent continuer.
 - Vérifier les 13 révisions, puis catalogue, session, panier, commande et historique. Consigner le résultat et les coûts. En cas d’échec, inventorier immédiatement les ressources partielles. Nettoyage manuel à terminer avant 15 h 30 Paris. Vérifier la portée et l’autorisation avant suppression, puis le groupe vide et les coûts différés.
+
+## M01.3 — Recette fonctionnelle Azure, 19 décembre 2026
+
+- [Déploiement 50488913267](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50488913267) : succès et 13 dernières révisions prêtes.
+- Recette navigateur HTTPS : 101 produits, filtre Cycling avec 9 produits, fiche produit AeroLite Cycling Helmet à 129,99 USD, redirection et formulaire Identity accessibles. Session authentifiée, panier, checkout, historique et dashboard protégé restent à vérifier. Le formulaire expose les comptes de démonstration prédéfinis ; périmètre synthétique et temporaire uniquement.
+- Voir [rapport M01.3](functional-acceptance.fr.md). Ajout d'une recette Playwright cloud déclenchée manuellement après fusion, avec consentement explicite et une commande fictive, sans connexion Azure. Résultat attendu : quatre parcours réussis. Aucune exécution cloud Playwright encore constatée.
+- L'expiration de 15 h 30 Paris reste inchangée. Nettoyage et dépenses finales non vérifiés.
