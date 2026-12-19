@@ -56,6 +56,17 @@ class TestSlo(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evaluate(data,END)
 
+    def test_partial_and_integral(self):
+        data = sample()
+        data['starts'][0]['outcome']='unknown'
+        r=evaluate(data,END)['payment']
+        self.assertIsNone(r['completion'])
+        self.assertEqual((r['completionKnownBad'],r['timelyKnownBad']),(7,79))
+        rows=json.loads((D/'transactions.observed.json').read_text())['rows']
+        for field,value in [('Fast',0.5),('Started',5.0),('SlowestMs',True),('Succeeded',5.0)]:
+            with self.assertRaises(ValueError):
+                pilot(rows[:-1]+[dict(rows[-1],**{field:value})])
+
     def test_evidence(self):
         rows=json.loads((D/'transactions.observed.json').read_text())['rows']
         r=pilot(rows)

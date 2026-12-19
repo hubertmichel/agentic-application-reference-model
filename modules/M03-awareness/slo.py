@@ -73,6 +73,7 @@ def evaluate(ledger, end):
         for metric, threshold in [('completion','deadlineMs'),('timely','timelyMs')]:
             bps = profile[TARGET[metric]]
             good = sum(s=='success' and ms<=spec[threshold] for _,s,ms in group.values())
+            summary[metric+"KnownBad"] = n-missing-good
             enough = complete and n*(10000-bps)>=10000
             summary[metric] = budget(n,good,bps) if enough else None
         report[key] = summary
@@ -88,7 +89,7 @@ def pilot(rows):
     for r in rows:
         k = r['Journey']
         n,ok,fast,m = (r[x] for x in ('Started','Succeeded','Fast','SlowestMs'))
-        if not (n==ok==5 and 0<=fast<=ok and m>=0):
+        if not (all(type(v) is int for v in (n,ok,fast,m)) and n==ok==5 and 0<=fast<=ok and m>=0):
             raise ValueError('requires the complete historical success batch')
         old = 10000 if k=='payment' else spec[k]['timelyMs']
         if (m<=old)!=(fast==n):
