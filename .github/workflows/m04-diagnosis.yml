@@ -21,3 +21,7 @@ jobs:
           python3 -m unittest -v
           python3 diagnosis.py > "$RUNNER_TEMP/diagnosis.payment.json"
           diff -u diagnosis.payment.json "$RUNNER_TEMP/diagnosis.payment.json"
+          python3 timeline.py > "$RUNNER_TEMP/timeline.historical.json"
+          diff -u timeline.historical.json "$RUNNER_TEMP/timeline.historical.json"
+          python3 timeline.py --capture timeline.synthetic.input.json > "$RUNNER_TEMP/timeline.synthetic.json"
+          diff -u timeline.synthetic.json "$RUNNER_TEMP/timeline.synthetic.json"
