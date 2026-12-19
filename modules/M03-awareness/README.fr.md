@@ -74,3 +74,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.7 · Propagation métier
 
 [Simulation, résultats et restauration](rehearsal.fr.md) · [Bicep](health.rehearsal.bicep)
+
+## M03.8 · Cinq parcours clients
+
+[Recette Azure et Grafana](journeys.fr.md) · [Bicep](health.journeys.bicep) · [Relevés](journeys.observed.json)

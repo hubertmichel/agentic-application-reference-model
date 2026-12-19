@@ -79,3 +79,7 @@ Le troisième lot a confirmé 5/5 à 19:04:58 UTC. Grafana affiche le même maxi
 ## M03.7 · 19 décembre 2026
 
 PR #29 fusionnée. Déploiements 20261219202228 et 20261219202303. Simulation en lecture seule sur les données, impact Standard temporaire, deux entités dégradées. Retour vérifié à Suppressed et aux 16 états initiaux. [Compte rendu](rehearsal.fr.md).
+
+## M03.8 · 19 décembre 2026
+
+PR #30 fusionnée. Déploiements 20261219204125 et 20261219204241. Quatre nouveaux signaux isolés, cinq panneaux concordants. Les 16 états de référence ont été conservés. Les quatre nouveaux parcours attendent leur collecte. [Protocole et résultats](journeys.fr.md).

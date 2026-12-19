@@ -1,0 +1,89 @@
+{
+  "started": "2026-12-19T19:41:03Z",
+  "utc": "2026-12-19T19:41:44.883Z",
+  "verified": "2026-12-19T19:43:16.839Z",
+  "deployments": [
+    "20261219204125",
+    "20261219204241"
+  ],
+  "baseline": {
+    "hm-aarm-m03-weu-lab01": "Healthy",
+    "aarm-catalog-synthetic": "Unknown",
+    "aarm-catalog-journey": "Healthy",
+    "aarm-webapp": "Healthy",
+    "aarm-catalog-api": "Healthy",
+    "aarm-postgres": "Healthy",
+    "aarm-mobile-bff": "Healthy",
+    "aarm-ordering-api": "Healthy",
+    "aarm-identity-api": "Healthy",
+    "aarm-webhooksclient": "Healthy",
+    "aarm-webhooks-api": "Healthy",
+    "aarm-order-processor": "Healthy",
+    "aarm-basket-api": "Healthy",
+    "aarm-redis": "Healthy",
+    "aarm-payment-processor": "Healthy",
+    "aarm-eventbus": "Healthy"
+  },
+  "during": {
+    "hm-aarm-m03-weu-lab01": "Healthy",
+    "aarm-catalog-synthetic": "Unknown",
+    "aarm-identity-synthetic": "Healthy",
+    "aarm-basket-synthetic": "Degraded",
+    "aarm-order-synthetic": "Degraded",
+    "aarm-payment-synthetic": "Unhealthy",
+    "aarm-catalog-journey": "Healthy",
+    "aarm-webapp": "Healthy",
+    "aarm-catalog-api": "Healthy",
+    "aarm-postgres": "Healthy",
+    "aarm-mobile-bff": "Healthy",
+    "aarm-ordering-api": "Healthy",
+    "aarm-identity-api": "Healthy",
+    "aarm-webhooksclient": "Healthy",
+    "aarm-webhooks-api": "Healthy",
+    "aarm-order-processor": "Healthy",
+    "aarm-basket-api": "Healthy",
+    "aarm-redis": "Healthy",
+    "aarm-payment-processor": "Healthy",
+    "aarm-eventbus": "Healthy"
+  },
+  "after": {
+    "hm-aarm-m03-weu-lab01": "Healthy",
+    "aarm-catalog-synthetic": "Unknown",
+    "aarm-identity-synthetic": "Unknown",
+    "aarm-basket-synthetic": "Unknown",
+    "aarm-order-synthetic": "Unknown",
+    "aarm-payment-synthetic": "Unknown",
+    "aarm-catalog-journey": "Healthy",
+    "aarm-webapp": "Healthy",
+    "aarm-catalog-api": "Healthy",
+    "aarm-postgres": "Healthy",
+    "aarm-mobile-bff": "Healthy",
+    "aarm-ordering-api": "Healthy",
+    "aarm-identity-api": "Healthy",
+    "aarm-webhooksclient": "Healthy",
+    "aarm-webhooks-api": "Healthy",
+    "aarm-order-processor": "Healthy",
+    "aarm-basket-api": "Healthy",
+    "aarm-redis": "Healthy",
+    "aarm-payment-processor": "Healthy",
+    "aarm-eventbus": "Healthy"
+  },
+  "values": [
+    "Inconnu",
+    "Sain",
+    "Dégradé",
+    "Dégradé",
+    "Indisponible"
+  ],
+  "restored": [
+    "Inconnu",
+    "Inconnu",
+    "Inconnu",
+    "Inconnu",
+    "Inconnu"
+  ],
+  "paymentAfter": {
+    "impact": "Suppressed",
+    "reason": "Log query returned no rows"
+  }
+}

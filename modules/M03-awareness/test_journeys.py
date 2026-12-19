@@ -59,3 +59,18 @@ class Journeys(unittest.TestCase):
         for bad in [rows[:-1],rows[1:]+rows[-1:],rows[:-1]+[dict(rows[-1],when='2026-12-19T18:45:00Z')]]:
             with self.assertRaises(ValueError):
                 reduce_batch('identity',bad,now)
+
+    def test_lab01(self):
+        r=json.loads((D/'journeys.observed.json').read_text())
+        self.assertEqual(len(r['baseline']),16)
+        self.assertEqual(len(r['during']),20)
+        self.assertEqual(set(r['during']),set(r['after']))
+        for key,value in r['baseline'].items():
+            self.assertEqual(r['during'][key],value)
+            self.assertEqual(r['after'][key],value)
+        labels={'Healthy':'Sain','Degraded':'Dégradé','Unhealthy':'Indisponible','Unknown':'Inconnu'}
+        ids=['aarm-'+k+'-synthetic' for k in ['catalog','identity','basket','order','payment']]
+        self.assertEqual(r['values'],['Inconnu','Sain','Dégradé','Dégradé','Indisponible'])
+        self.assertEqual(r['restored'],['Inconnu']*5)
+        for stage,panels in [('during','values'),('after','restored')]:
+            self.assertEqual([labels[r[stage][key]] for key in ids],r[panels])
