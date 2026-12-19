@@ -1,0 +1,149 @@
+{
+  "allowedActions": [],
+  "classification": "SIMULATION_EXERCISE_ONLY",
+  "closure": {
+    "additionalEvidenceRequired": true,
+    "exercise": "CLASSIFY_AND_PRESERVE",
+    "requiresHumanReview": true,
+    "systemicRca": "REVIEW_GAPS",
+    "technicalRca": "UNRESOLVED"
+  },
+  "environment": "lab01",
+  "evidence": {
+    "burnObservationSha256": "8a150783b55414bb5ad441cfe6b7d2e9c985b1b1964f7ba47563bcd7279b0905",
+    "diagnosisSha256": "c72ffb8b689156bae6eda73bade7bc8b5df993faacacbd96fb1a038d9f676644",
+    "incidentSha256": "1788ce4f4cab54c18ec4710ad54a7bacf4b6911b4c564e53c37b899cab4d68d3",
+    "timelineSha256": "01220dc00a3926b3216c19f99fe48b5e3b4eed8b8b3730af8c6e8cadd42a3661"
+  },
+  "executionAuthorized": false,
+  "improvementBacklog": [
+    {
+      "acceptance": [
+        "ONE_ISOLATED_TRIAL_WITH_SOURCE_AND_UTC_WINDOW",
+        "EXPLICIT_PARENT_AND_MESSAGING_LINK_COVERAGE",
+        "MISSING_SPANS_MARKED_UNKNOWN"
+      ],
+      "addresses": [
+        "G01",
+        "G02"
+      ],
+      "category": "OBSERVABILITY",
+      "id": "I01",
+      "proposal": "COLLECT_BOUNDED_CORRELATED_TRACE_WITH_APPROVED_READ_SCOPE",
+      "verification": "INDEPENDENT_REVIEW_REQUIRED"
+    },
+    {
+      "acceptance": [
+        "INDEPENDENT_SLI_AND_EVENT_EVIDENCE",
+        "NO_UNSUPPORTED_CAUSAL_CLAIM",
+        "SIMULATION_AND_LIVE_REMAIN_SEPARATE"
+      ],
+      "addresses": [
+        "G02",
+        "G03"
+      ],
+      "category": "DIAGNOSIS",
+      "id": "I02",
+      "proposal": "TEST_REFUTABLE_HYPOTHESES_AND_SEPARATE_IMPACT_FROM_ALERT",
+      "verification": "INDEPENDENT_REVIEW_REQUIRED"
+    },
+    {
+      "acceptance": [
+        "DENIED_READ_STOPS_WITHOUT_RETRY_OR_ELEVATION",
+        "REPEAT_INTERVENTION_BASELINE_RECORDED",
+        "NO_EXECUTION_AUTHORIZATION"
+      ],
+      "addresses": [
+        "G04",
+        "G05"
+      ],
+      "category": "GOVERNANCE",
+      "id": "I03",
+      "proposal": "RECORD_DENIALS_AND_REPEATED_MANUAL_STEPS_WITHOUT_WIDENING_ACCESS",
+      "verification": "INDEPENDENT_REVIEW_REQUIRED"
+    }
+  ],
+  "schema": "aarm.double-rca.v1",
+  "systemicRca": {
+    "autonomyOutcome": "NOT_TESTED",
+    "findings": [
+      {
+        "effect": "CANNOT_CORRELATE_PAYMENT_EVENT_CHAIN",
+        "evidence": "TIMELINE",
+        "finding": "NO_INDEPENDENT_TRACE_EXPORT",
+        "id": "G01",
+        "state": "OBSERVED_EVIDENCE_GAP"
+      },
+      {
+        "effect": "CANNOT_CERTIFY_SOURCE_OR_CAUSALITY",
+        "evidence": "DIAGNOSIS",
+        "finding": "AGGREGATED_AGENT_REPORT_NOT_INDEPENDENTLY_ATTESTED",
+        "id": "G02",
+        "state": "OBSERVED_EVIDENCE_LIMIT"
+      },
+      {
+        "effect": "CANNOT_JUSTIFY_SERVICE_CHANGE",
+        "evidence": "DIAGNOSIS",
+        "finding": "NO_ESTABLISHED_CUSTOMER_IMPACT_OR_TECHNICAL_CAUSE",
+        "id": "G03",
+        "state": "UNKNOWN"
+      },
+      {
+        "effect": "NO_PRIVILEGE_ESCALATION",
+        "evidence": "DIAGNOSIS",
+        "finding": "READ_ACCESS_DENIED_AND_RESPECTED",
+        "id": "G04",
+        "state": "DELIBERATE_BOUNDARY"
+      },
+      {
+        "effect": "CANNOT_ASSERT_AUTONOMY_GAIN",
+        "evidence": "INCIDENT",
+        "finding": "REPEAT_HUMAN_INTERVENTION_NOT_QUANTIFIED",
+        "id": "G05",
+        "state": "NOT_MEASURED"
+      }
+    ],
+    "repeatHumanIntervention": "NOT_MEASURED",
+    "rootCause": null,
+    "status": "EVIDENCE_GAPS_NOT_CAUSAL_FAILURES"
+  },
+  "technicalRca": {
+    "customerImpact": null,
+    "exerciseRestoration": "REPORTED_NOT_INDEPENDENTLY_ATTESTED",
+    "exerciseTrigger": "KQL_SIMULATION_REPORTED_IN_M03_12",
+    "hypotheses": [
+      {
+        "component": "payment-processor",
+        "id": "MEMORY_payment-processor",
+        "nextCheck": "VERIFY_INDEPENDENT_MEMORY_AND_PROCESSING_LATENCY",
+        "status": "DISFAVORED_BY_REPORTED_MEMORY"
+      },
+      {
+        "component": "order-processor",
+        "id": "MEMORY_order-processor",
+        "nextCheck": "VERIFY_INDEPENDENT_MEMORY_AND_PROCESSING_LATENCY",
+        "status": "DISFAVORED_BY_REPORTED_MEMORY"
+      },
+      {
+        "component": "eventbus",
+        "id": "EVENT_DELIVERY_DELAY",
+        "nextCheck": "CORRELATE_EVENT_PUBLICATION_AND_CONSUMPTION",
+        "status": "INSUFFICIENT_EVIDENCE"
+      },
+      {
+        "component": "postgres",
+        "id": "PERSISTENCE_DELAY",
+        "nextCheck": "CORRELATE_DATABASE_LATENCY_AND_ORDER_STATUS",
+        "status": "INSUFFICIENT_EVIDENCE"
+      }
+    ],
+    "notEstablished": [
+      "REAL_PAYMENT_FAILURE",
+      "APPLIED_MITIGATION",
+      "END_TO_END_TRACE"
+    ],
+    "rootCause": null,
+    "status": "NO_REAL_INCIDENT_CAUSE_ESTABLISHED"
+  },
+  "trial": "m0312-fast-offset"
+}
