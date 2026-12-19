@@ -51,3 +51,7 @@
 - CustomDeployment-20261219184150 — 13 mises à jour d’entités réussies avec le nom technique de l’authentification existante. Un signal mémoire par composant, aucune alerte. Les 15 états et les 13 valeurs ont été vérifiés dans le graphe. Aucune dégradation forcée.
 - Tableau Grafana v2 testé dans Azure Monitor via Edit as code. Les 13 valeurs rendues concordent avec les relevés Azure à la précision affichée. Les lectures successives ne constituent pas une série synchronisée.
 - Après accord explicite, inscription de Microsoft.Dashboard sur Sponsorship contrôlée à l’état Registered. Sauvegarde de aarm-m03-eshop-memory-lab01 dans le groupe lab01, West Europe. Rechargement de la ressource et contrôle des 13 valeurs. Aucun partage ni instance Azure Managed Grafana. [Procédure et captures](dynamic.fr.md).
+
+## 19 décembre 2026 · M03.4
+
+[Essai autorisé et relevés](propagation.fr.md). CustomDeployment-20261219190223 puis CustomDeployment-20261219190319. Seuil mémoire de catalog-api à 1 % puis 80 %, critique inchangé à 90 %. Quatre états dégradés, racine saine, produit visible. Restauration relue et 15 entités saines.

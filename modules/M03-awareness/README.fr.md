@@ -56,3 +56,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.3 — Pression mémoire en direct
 
 [Recette illustrée et procédure](dynamic.fr.md) · [Mesures relevées](health.observed.json) · [Grafana intégré](grafana.memory.v2.json) · [Grafana portable](grafana.memory.json). Le Bicep de topologie seul ne préserve pas les signaux. Lire la procédure avant tout redéploiement.
+
+## M03.4 — Propagation et retour au vert
+
+[Essai illustré](propagation.fr.md) · [Observations](propagation.json). Les 15 entités sont revenues à Healthy après restauration à 80 %.
