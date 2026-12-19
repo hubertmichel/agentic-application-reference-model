@@ -1,0 +1,6 @@
+[
+  {"id":"identity","title":"Connexion","check":"Session de test authentifiée et identité attendue","priority":"P1","budgetMs":3000,"ok":5,"fast":5},
+  {"id":"basket","title":"Panier","check":"Ajout, mise à jour de la quantité, puis retrait vérifiés","priority":"P2","budgetMs":3000,"ok":4,"fast":4},
+  {"id":"order","title":"Commande","check":"Confirmation et nouvelle commande dans l’historique","priority":"P1","budgetMs":5000,"ok":5,"fast":4},
+  {"id":"payment","title":"Paiement fictif","check":"Résultat du simulateur corrélé à la commande de test","priority":"P1","budgetMs":10000,"ok":0,"fast":0}
+]

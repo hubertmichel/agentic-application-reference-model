@@ -1,0 +1,6 @@
+AarmCatalog_CL
+| where tostring(column_ifexists("Journey", "")) == "__ID__"
+| where TimeGenerated between (ago(15m) .. now())
+| top 1 by TimeGenerated desc
+| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded
+| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)

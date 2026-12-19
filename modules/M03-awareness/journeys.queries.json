@@ -1,0 +1,18 @@
+[
+  {
+    "live": "AarmCatalog_CL\n| where tostring(column_ifexists(\"Journey\", \"\")) == \"identity\"\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score",
+    "simulation": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=5, Fast=5\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "live": "AarmCatalog_CL\n| where tostring(column_ifexists(\"Journey\", \"\")) == \"basket\"\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score",
+    "simulation": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=4, Fast=4\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "live": "AarmCatalog_CL\n| where tostring(column_ifexists(\"Journey\", \"\")) == \"order\"\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score",
+    "simulation": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=5, Fast=4\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  },
+  {
+    "live": "AarmCatalog_CL\n| where tostring(column_ifexists(\"Journey\", \"\")) == \"payment\"\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score",
+    "simulation": "print TimeGenerated=datetime(__START__), Started=5, Succeeded=0, Fast=0\n| where TimeGenerated between (ago(15m) .. now())\n| top 1 by TimeGenerated desc\n| where Started == 5 and Fast >= 0 and Succeeded >= Fast and Started >= Succeeded\n| extend Score = case(Succeeded == 0, 2, Fast < Started, 1, 0)\n| project Score"
+  }
+]
