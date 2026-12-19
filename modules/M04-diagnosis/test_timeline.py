@@ -1,4 +1,6 @@
 import copy
+import tempfile
+from pathlib import Path
 import unittest
 from timeline import HERE, build, digest, read
 
@@ -49,6 +51,38 @@ class TimelineTests(unittest.TestCase):
         self.historical["windowStart"] = "2026-12-19T21:12:00Z"
         with self.assertRaises(ValueError):
             self.build(self.historical)
+
+    def test_historical_window_independent_of_partial_memory(self):
+        self.diagnosis["memorySummaries"][0]["first"] = "2026-12-19T21:13:00Z"
+        self.diagnosis["memorySummaries"] = self.diagnosis["memorySummaries"][:1]
+        self.historical["diagnosisSha256"] = digest(self.diagnosis)
+        self.assertEqual(self.build(self.historical)["classification"], "NO_TRACE_EXPORT")
+        self.historical["windowStart"] = "2026-12-19T21:13:00Z"
+        with self.assertRaises(ValueError):
+            self.build(self.historical)
+
+    def test_historical_without_memory(self):
+        self.diagnosis["memorySummaries"] = []
+        self.historical["diagnosisSha256"] = digest(self.diagnosis)
+        self.assertEqual(self.build(self.historical)["coverage"]["spans"], 0)
+
+    def test_reserved_trial_rejected_with_other_diagnosis(self):
+        self.diagnosis["trial"] = "another-trial"
+        self.synthetic["trial"] = "m0312-fast-offset"
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_duplicate_keys_at_any_depth_rejected(self):
+        examples = ['{"trial":"a","trial":"b"}',
+                    '{"spans":[{"span":"s01","span":"s02"}]}',
+                    '{"spans":[{"links":[{"trace":"t01","trace":"t02"}]}]}']
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ambiguous.json"
+            for example in examples:
+                with self.subTest(example=example):
+                    path.write_text(example, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        read(path)
 
     def test_capture_cannot_bind_historical_diagnosis(self):
         self.synthetic["diagnosisSha256"] = self.historical["diagnosisSha256"]
