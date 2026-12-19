@@ -1,0 +1,20 @@
+// M04.2 — private, read-only collection template, disabled with empty defaults.
+// Replace the four values only in an approved private query session. Do not commit raw IDs.
+// Requires existing Application Insights export, workspace access and explicitly approved scope.
+// This returns candidate parent relationships, NOT OTel messaging span links.
+let windowStart = datetime(null);
+let windowEnd = datetime(null);
+let approvedResources = dynamic([]);
+let approvedOperations = dynamic([]);
+let roles = dynamic(["payment-processor","order-processor","eventbus","ordering-api","postgres","identity-api"]);
+union withsource=SourceTable AppRequests, AppDependencies
+| where isnotnull(windowStart) and isnotnull(windowEnd)
+| where windowEnd > windowStart and windowEnd-windowStart <= 5m
+| where array_length(approvedResources) between (1 .. 6)
+| where array_length(approvedOperations) between (1 .. 20)
+| where TimeGenerated >= windowStart and TimeGenerated < windowEnd
+| where _ResourceId in~ (approvedResources) and OperationId in (approvedOperations)
+| where AppRoleName in~ (roles)
+| project SourceTable, TimeGenerated, DurationMs, AppRoleName, OperationId, Id, ParentId, ItemCount
+| order by TimeGenerated asc
+| take 501
