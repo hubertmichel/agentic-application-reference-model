@@ -59,3 +59,7 @@
 ## 19 décembre 2026 · M03.5
 
 [Recette Catalogue](catalog.fr.md). Expiration initiale du sélecteur, casse corrigée, cinq contrôles visuels conformes. Codes HTTP agrégés uniquement. Pilote isolé fourni séparément. Aucun changement de configuration Azure.
+
+## 19 décembre 2026 · M03.6
+
+PR #27 fusionnée après trois contrôles réussis. [Protocole](business.fr.md) pour trois lots, écriture limitée à la règle dédiée, lecture conditionnelle et racine isolée. Les tests de simulation ne constituent pas une preuve de déploiement.

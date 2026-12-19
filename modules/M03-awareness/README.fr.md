@@ -64,3 +64,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.5 — Santé fonctionnelle du catalogue
 
 [Recette, règles et sonde](catalog.fr.md) · [Observations](catalog.observed.json).
+
+## M03.6 — Pilote métier
+
+[Déploiement, recette et arrêt](business.fr.md) · [Signal KQL](business.kql) · [Grafana intégré](grafana.business.v2.json).
