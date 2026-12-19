@@ -30,7 +30,7 @@ Importer [le dashboard](grafana.dashboard.json) comme nouvelle copie dans une in
 
 ## Limites et sources
 
-Le [journal](journal.md) distingue la recette ARM dans Azure, le test API Grafana et le contrôle de compilation Bicep. Le rendu Grafana et la réaction à une panne réelle restent à vérifier. Aucune ressource cloud nécessaire à la génération. Une instance Grafana hébergée peut entraîner des frais.
+Le [journal](journal.md) distingue la recette ARM dans Azure, le test API Grafana et le contrôle de compilation Bicep. Le [comparatif illustré](comparison.fr.md) documente le rendu Grafana. La réaction à une panne réelle reste à vérifier. Aucune ressource cloud nécessaire à la génération. Une instance Grafana hébergée peut entraîner des frais.
 
 - [Propagation Azure Monitor](https://learn.microsoft.com/fr-fr/azure/azure-monitor/health-models/concepts)
 - [Entités ARM](https://learn.microsoft.com/en-us/azure/templates/microsoft.cloudhealth/2026-11-01/healthmodels/entities) et [relations ARM](https://learn.microsoft.com/en-us/azure/templates/microsoft.cloudhealth/2026-11-01/healthmodels/relationships)
