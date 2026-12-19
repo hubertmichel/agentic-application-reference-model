@@ -70,7 +70,7 @@ def record_review(packet, proposal, decision, at):
     if decision not in {"ACCEPT_RECOMMENDATION", "REJECT_RECOMMENDATION"}:
         raise ValueError("explicit disposition required")
     expected = propose(packet, proposal["issuedAt"])
-    if proposal != expected:
+    if digest(proposal) != digest(expected):
         raise ValueError("proposal or evidence changed")
     if not utc(proposal["issuedAt"]) <= utc(at) < utc(proposal["expiresAt"]):
         raise ValueError("review outside validity window")
