@@ -45,3 +45,7 @@ Source : [Azure Retail Prices API](https://prices.azure.com/api/retail/prices), 
 7. Actualiser le journal et les critères G0–G5, puis seulement passer à M02.
 
 Les budgets Azure sont des alertes, pas des disjoncteurs financiers : [Microsoft Learn — budgets](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets). Les quotas régionaux et ceux de l'environnement sont distincts : [Microsoft Learn — ACA quotas](https://learn.microsoft.com/azure/container-apps/quotas). Facturation : [Microsoft Learn — ACA billing](https://learn.microsoft.com/azure/container-apps/billing).
+
+## Candidat v0.3
+
+Le [conducteur de déploiement isolé](azure-lab/deployment-candidate.fr.md) prépare la séparation bootstrap / déploiement eShop et la réutilisation des fondations via Aspire. Ne pas exécuter avant réussite des nouveaux checks, contrôle de coût complet, quotas et accord explicite. Le Reader reste inchangé. Le run tarifaire 50466607319 a reçu HTTP 429 ; aucune nouvelle mesure n'en est issue. Les tarifs précédents sont datés et archivés, et le workflow live devient manuel.
