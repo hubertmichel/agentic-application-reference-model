@@ -63,3 +63,7 @@ Zéro appel Azure, zéro nouvelle ressource, aucune modification du pilote. Seul
 ## M04.4 — Intégration supervisée Azure SRE Agent
 
 [Recette réelle et limites](sre.review.fr.md) · [Prompt](sre.review.prompt.fr.txt) · [Réponse observée](sre.review.observed.json) · [Évaluation](sre.assessment.observed.json). Une conversation Reader / Review, neuf contrôles de réponse réussis ; pas de nouvel accès, ni écriture, ni requête de télémétrie. Facturation active différée, montant non établi.
+
+## M04.5 — Recette finale et passage à M05
+
+[Guide de recette](acceptance.fr.md) · [Rapport machine](acceptance.payment.json). `python3 acceptance.py` recalcule les six sorties et contrôle dix invariants. Recette pédagogique avec réserves, passage à M05 hors ligne après fusion, aucune autorisation d'exécution. Preuves indépendantes, coût de session et nettoyage du pilote non clôturés.
