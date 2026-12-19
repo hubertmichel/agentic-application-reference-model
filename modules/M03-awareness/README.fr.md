@@ -100,3 +100,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.13 · Investigation d’une alerte métier
 
 [Guide et atelier](incident.fr.md) · [Dossier paiement](incident.payment.json) · [Corrélation locale](incident.py)
+
+## M03.14 · Investigation supervisée avec Azure SRE Agent
+
+[Recette réelle et preuves agrégées](sre.observed.fr.md) · [Prompt de revue](sre.review.fr.txt) · [Déploiement pilote](health.sre.bicep). Mode Review / Low, périmètre lab01, aucun raccordement automatique ni remédiation.
