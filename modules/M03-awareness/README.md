@@ -53,3 +53,7 @@ CI compiles Bicep and checks parity with the generated ARM reference without dep
 ## M03.14 — Supervised Azure SRE Agent investigation
 
 [French pilot evidence and limitations](sre.observed.fr.md) · [Review prompt](sre.review.fr.txt) · [Pilot Bicep](health.sre.bicep). Review / Low, lab-only scope. A manual investigation retrieved the alert rule definition and 30 one-minute memory averages. Log Analytics access was denied and respected. No customer impact or root cause established; no remediation.
+
+## M03.15 — Governed recommendation
+
+[French workshop and proposed response plan](decision.fr.md) · [Offline decision contract](decision.py) · [Payment example](decision.payment.json). Human disposition is evidence only, not an authenticated approval or execution grant.
