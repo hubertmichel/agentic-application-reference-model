@@ -97,3 +97,5 @@ PR #33 fusionnée après contrôles. [Dix objectifs proposés](slo.fr.md) sur 28
 ## M03.11 · 19 décembre 2026
 
 [Suivi des budgets sur 28 jours](slo-operations.fr.md). Journalisation par tentative, rapprochement des résultats, burn rate du dernier jour, cinq signaux isolés et tableau dédié. Recette hors ligne. Activation et collecte continue distinctes.
+
+La première CI M03.11 a vérifié la sonde et l’import des cinq panneaux. La capture historique attendait un seul tableau et en a trouvé deux. Exécuter l’import SLO après les captures historiques pour préserver leur environnement.
