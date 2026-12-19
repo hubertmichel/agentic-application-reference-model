@@ -1,0 +1,106 @@
+{
+  "alertMode": "SIMULATION",
+  "allowedActions": [],
+  "chronology": {
+    "fired": "2026-12-19T21:16Z",
+    "instanceVerifiedByAgent": false,
+    "resolved": "2026-12-19T21:27Z",
+    "source": "M03_INCIDENT_PACKET"
+  },
+  "classification": "EXERCISE",
+  "customerImpact": null,
+  "decision": "CLASSIFY_EXERCISE",
+  "environment": "lab01",
+  "evidenceQuality": "AGENT_REPORTED_NOT_INDEPENDENTLY_ATTESTED",
+  "evidenceSha256": "0e365e64d5f9fdc3076fd970d12169fe7f402c2c5b7fe905dd375288bbf8e466",
+  "executionAuthorized": false,
+  "hypotheses": [
+    {
+      "component": "payment-processor",
+      "id": "MEMORY_payment-processor",
+      "nextCheck": "VERIFY_INDEPENDENT_MEMORY_AND_PROCESSING_LATENCY",
+      "status": "DISFAVORED_BY_REPORTED_MEMORY"
+    },
+    {
+      "component": "order-processor",
+      "id": "MEMORY_order-processor",
+      "nextCheck": "VERIFY_INDEPENDENT_MEMORY_AND_PROCESSING_LATENCY",
+      "status": "DISFAVORED_BY_REPORTED_MEMORY"
+    },
+    {
+      "component": "eventbus",
+      "id": "EVENT_DELIVERY_DELAY",
+      "nextCheck": "CORRELATE_EVENT_PUBLICATION_AND_CONSUMPTION",
+      "status": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "component": "postgres",
+      "id": "PERSISTENCE_DELAY",
+      "nextCheck": "CORRELATE_DATABASE_LATENCY_AND_ORDER_STATUS",
+      "status": "INSUFFICIENT_EVIDENCE"
+    }
+  ],
+  "incidentSha256": "1788ce4f4cab54c18ec4710ad54a7bacf4b6911b4c564e53c37b899cab4d68d3",
+  "logAnalytics": "ACCESS_DENIED",
+  "memoryCoverage": {
+    "expectedComponents": 6,
+    "fullWindowComponents": 6,
+    "reportedComponents": 6,
+    "reportedPoints": 30
+  },
+  "memorySummaries": [
+    {
+      "component": "eventbus",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "maxPct": 5,
+      "minPct": 5
+    },
+    {
+      "component": "identity-api",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "maxPct": 13,
+      "minPct": 13
+    },
+    {
+      "component": "order-processor",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "maxPct": 6,
+      "minPct": 6
+    },
+    {
+      "component": "ordering-api",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "maxPct": 14,
+      "minPct": 14
+    },
+    {
+      "component": "payment-processor",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "maxPct": 4,
+      "minPct": 4
+    },
+    {
+      "component": "postgres",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "maxPct": 7,
+      "minPct": 7
+    }
+  ],
+  "requiresHumanReview": true,
+  "rootCause": null,
+  "ruleDefinition": "REPORTED_READ",
+  "schema": "aarm.diagnosis.v1",
+  "trial": "m0312-fast-offset"
+}
