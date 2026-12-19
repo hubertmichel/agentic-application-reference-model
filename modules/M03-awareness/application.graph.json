@@ -1,0 +1,214 @@
+{
+  "schema": "aarm.m03.graph.v1",
+  "application_id": "contoso-commerce",
+  "environment_id": "lab01",
+  "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "classification": "declared_not_observed",
+  "current_health": "unknown",
+  "nodes": [
+    {
+      "id": "basket-api",
+      "kind": "application"
+    },
+    {
+      "id": "catalog-api",
+      "kind": "application"
+    },
+    {
+      "id": "eventbus",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "identity-api",
+      "kind": "application"
+    },
+    {
+      "id": "mobile-bff",
+      "kind": "application"
+    },
+    {
+      "id": "order-processor",
+      "kind": "application"
+    },
+    {
+      "id": "ordering-api",
+      "kind": "application"
+    },
+    {
+      "id": "payment-processor",
+      "kind": "application"
+    },
+    {
+      "id": "postgres",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "redis",
+      "kind": "infrastructure"
+    },
+    {
+      "id": "webapp",
+      "kind": "application"
+    },
+    {
+      "id": "webhooks-api",
+      "kind": "application"
+    },
+    {
+      "id": "webhooksclient",
+      "kind": "application"
+    }
+  ],
+  "edges": [
+    {
+      "source": "basket-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "basket-api",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "Identity__Url"
+    },
+    {
+      "source": "basket-api",
+      "target": "redis",
+      "kind": "reference",
+      "detail": "redis"
+    },
+    {
+      "source": "catalog-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "catalog-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "catalogdb"
+    },
+    {
+      "source": "identity-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "identitydb"
+    },
+    {
+      "source": "mobile-bff",
+      "target": "catalog-api",
+      "kind": "route",
+      "detail": "catalog"
+    },
+    {
+      "source": "mobile-bff",
+      "target": "identity-api",
+      "kind": "route",
+      "detail": "identity"
+    },
+    {
+      "source": "mobile-bff",
+      "target": "ordering-api",
+      "kind": "route",
+      "detail": "orders"
+    },
+    {
+      "source": "order-processor",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "order-processor",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "orderingdb"
+    },
+    {
+      "source": "ordering-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "ordering-api",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "Identity__Url"
+    },
+    {
+      "source": "ordering-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "orderingdb"
+    },
+    {
+      "source": "payment-processor",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "webapp",
+      "target": "basket-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webapp",
+      "target": "catalog-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webapp",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "webapp",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "IdentityUrl"
+    },
+    {
+      "source": "webapp",
+      "target": "ordering-api",
+      "kind": "reference",
+      "detail": "API"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "eventbus",
+      "kind": "reference",
+      "detail": "RabbitMQ"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "Identity__Url"
+    },
+    {
+      "source": "webhooks-api",
+      "target": "postgres",
+      "kind": "database",
+      "detail": "webhooksdb"
+    },
+    {
+      "source": "webhooksclient",
+      "target": "identity-api",
+      "kind": "identity_url",
+      "detail": "IdentityUrl"
+    },
+    {
+      "source": "webhooksclient",
+      "target": "webhooks-api",
+      "kind": "reference",
+      "detail": "API"
+    }
+  ]
+}

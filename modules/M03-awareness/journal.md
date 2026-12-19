@@ -6,3 +6,10 @@
 4. Recette locale — Neuf tests Python réussis. Vérification complémentaire avec jsonschema Draft 2020-12 du schéma et du manifeste. Rejet de trois variantes contenant une action, un champ supplémentaire ou une santé déclarée à tort.
 5. Intégration — Le workflow M03 contrôle les deux fichiers générés et exécute les tests sur les PR concernées. Consulter les résultats GitHub avant fusion.
 6. Suite — Référencer les 25 relations M02 dans M03.2 et contrôler leurs extrémités. Conserver la distinction entre relations déclarées et opérations observées.
+
+## M03.2 • 19 décembre 2026
+
+1. Construction des 25 relations à partir du manifeste contrôlé et de la carte M02. Vérification des extrémités, des doublons et de la provenance.
+2. Simulation PostgreSQL hors ligne. Cinq dépendances directes et quatre indirectes. Aucune panne provoquée.
+3. Production d’une projection ARM du catalogue et d’un tableau Grafana à deux panneaux. Les deux variantes restent à valider sur les services cibles.
+4. Recette reproductible dans le guide. La prochaine étape M03.3 devra distinguer état inconnu, signal périmé et panne constatée.

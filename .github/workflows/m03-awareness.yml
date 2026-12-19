@@ -19,3 +19,4 @@ jobs:
           persist-credentials: false
       - run: python3 modules/M03-awareness/identity.py
       - run: python3 -m unittest discover -s modules/M03-awareness -p 'test_*.py' -v
+      - run: python3 modules/M03-awareness/graph.py --impact postgres
