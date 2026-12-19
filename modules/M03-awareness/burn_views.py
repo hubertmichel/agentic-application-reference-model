@@ -37,7 +37,7 @@ def replay():
         fields.append(k+'=toint('+val+')')
     return ("| union (print T0=unixtime_seconds_todatetime(ANCHOR) "
             "| where now() >= T0 and now() < T0 + 35m "
-            "| extend TimeGenerated=now(), WindowEnd=ago(3m), Journey='payment', Mode='SIMULATION', "
+            "| extend TimeGenerated=ago(5m), WindowEnd=ago(8m), Journey='payment', Mode='SIMULATION', "
             +', '.join(fields)+')')
 
 

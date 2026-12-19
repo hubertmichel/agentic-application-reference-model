@@ -63,6 +63,8 @@ class Burn(unittest.TestCase):
         self.assertIn('resolveConfiguration',body)
         self.assertEqual(docs['grafana.burn.json']['tags'],docs['grafana.burn.v2.json']['spec']['tags'])
         self.assertIn('T0 + 35m',replay())
+        self.assertIn('TimeGenerated=ago(5m), WindowEnd=ago(8m)',replay())
+        self.assertNotIn('TimeGenerated=now()',replay())
         with patch.dict('os.environ',BURN_ID='dcr-'+'1'*32,BURN_ENDPOINT='https://invalid.example'):
             with self.assertRaises(ValueError):
                 destination()
