@@ -1,0 +1,9 @@
+# M04.0–M04.1 — Evidence-bound diagnosis
+
+Planete IT · Michel Hubert · [French lab guide](README.fr.md) · [Journal](journal.md)
+
+M04 is Diagnosis in the AARM roadmap. M05 will introduce the autonomy gateway; M06 will address governed remediation. This offline increment separates stated alert facts from the SRE Agent's reported Azure Monitor summaries and tests competing hypotheses. It is not a causal inference engine or an executor.
+
+Inputs: [M03 incident packet](../M03-awareness/incident.payment.json), preserving the simulation label, and [separate reported evidence](evidence.payment.json), bound to the packet digest. Run `python3 diagnosis.py` and `python3 -m unittest -v` in this directory. The [example output](diagnosis.payment.json) is reproducible. Six components and 30 reported minute averages make sustained memory pressure less plausible for two payment processors; event-delivery and persistence delays remain unassessed. Reported summaries are not independently authenticated. The alert instance, customer impact and root cause remain unverified.
+
+Scope, classification, source, time window, duplicate components, types and coverage are checked. Neither a LIVE label nor a high memory value proves impact or causality. No Azure call, account permission, secret, action, or additional resource. No execution authorization, even after review. Costs and cleanup of the existing SRE pilot remain separate. See the French guide for acceptance and future work.

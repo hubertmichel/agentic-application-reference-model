@@ -1,0 +1,67 @@
+{
+  "schema": "aarm.diagnostic-evidence.v1",
+  "incidentSha256": "1788ce4f4cab54c18ec4710ad54a7bacf4b6911b4c564e53c37b899cab4d68d3",
+  "environment": "lab01",
+  "trial": "m0312-fast-offset",
+  "alertMode": "SIMULATION",
+  "source": "SRE_AGENT_REPORTED_SUMMARY",
+  "collectedAt": "2026-12-19T22:18:00Z",
+  "ruleDefinition": "REPORTED_READ",
+  "alertInstance": "NOT_VERIFIED_BY_AGENT",
+  "logAnalytics": "ACCESS_DENIED",
+  "metric": "MemoryPercentage",
+  "aggregation": "Average",
+  "granularity": "PT1M",
+  "windowStart": "2026-12-19T21:11:00Z",
+  "windowEnd": "2026-12-19T21:16:00Z",
+  "memory": [
+    {
+      "component": "eventbus",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "minPct": 5,
+      "maxPct": 5
+    },
+    {
+      "component": "identity-api",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "minPct": 13,
+      "maxPct": 13
+    },
+    {
+      "component": "order-processor",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "minPct": 6,
+      "maxPct": 6
+    },
+    {
+      "component": "ordering-api",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "minPct": 14,
+      "maxPct": 14
+    },
+    {
+      "component": "payment-processor",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "minPct": 4,
+      "maxPct": 4
+    },
+    {
+      "component": "postgres",
+      "count": 5,
+      "first": "2026-12-19T21:11:00Z",
+      "last": "2026-12-19T21:15:00Z",
+      "minPct": 7,
+      "maxPct": 7
+    }
+  ]
+}
