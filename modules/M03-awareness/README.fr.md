@@ -96,3 +96,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 ## M03.12 · Risque de dépassement des SLO
 
 [Procédure et décisions](burn.fr.md) · [Calcul des fenêtres](burn.py) · [KQL](burn.kql) · [Health Models, Grafana et alertes](health.burn.bicep)
+
+## M03.13 · Investigation d’une alerte métier
+
+[Guide et atelier](incident.fr.md) · [Dossier paiement](incident.payment.json) · [Corrélation locale](incident.py)

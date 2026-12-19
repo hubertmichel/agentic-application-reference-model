@@ -1,0 +1,44 @@
+{
+  "environment": "lab01",
+  "mode": "SIMULATION",
+  "trial": "atelier",
+  "journey": "payment",
+  "objective": "completion",
+  "rule": "aarm-m03-burn-fast-lab01",
+  "fired": "2026-12-19T12:00Z",
+  "resolved": null,
+  "samples": [
+    {
+      "environment": "lab01",
+      "mode": "SIMULATION",
+      "trial": "atelier",
+      "component": "eventbus",
+      "at": "2026-12-19T11:59Z",
+      "memoryPct": 92
+    },
+    {
+      "environment": "lab01",
+      "mode": "SIMULATION",
+      "trial": "atelier",
+      "component": "payment-processor",
+      "at": "2026-12-19T11:57Z",
+      "memoryPct": 51
+    },
+    {
+      "environment": "lab01",
+      "mode": "SIMULATION",
+      "trial": "atelier",
+      "component": "ordering-api",
+      "at": "2026-12-19T11:54Z",
+      "memoryPct": 84
+    },
+    {
+      "environment": "lab01",
+      "mode": "SIMULATION",
+      "trial": "atelier",
+      "component": "redis",
+      "at": "2026-12-19T11:58Z",
+      "memoryPct": 97
+    }
+  ]
+}

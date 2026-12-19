@@ -1,0 +1,114 @@
+{
+  "schema": "aarm.incident.v1",
+  "alert": {
+    "environment": "lab01",
+    "fired": "2026-12-19T21:16Z",
+    "journey": "payment",
+    "mode": "SIMULATION",
+    "objective": "completion",
+    "resolved": "2026-12-19T21:27Z",
+    "rule": "aarm-m03-burn-fast-lab01",
+    "trial": "m0312-fast-offset"
+  },
+  "severity": 1,
+  "windowsMinutes": [
+    5,
+    60
+  ],
+  "threshold": 13.44,
+  "policy": "M03.10-draft-1",
+  "target": {
+    "name": "Paiement fictif",
+    "priority": "P1",
+    "timelyMs": 120000,
+    "deadlineMs": 180000
+  },
+  "objectiveBps": 9990,
+  "topology": "declared_not_observed",
+  "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "links": [
+    [
+      "order-processor",
+      "eventbus"
+    ],
+    [
+      "order-processor",
+      "postgres"
+    ],
+    [
+      "ordering-api",
+      "eventbus"
+    ],
+    [
+      "ordering-api",
+      "identity-api"
+    ],
+    [
+      "ordering-api",
+      "postgres"
+    ],
+    [
+      "payment-processor",
+      "eventbus"
+    ]
+  ],
+  "components": [
+    {
+      "component": "eventbus",
+      "memoryPct": null,
+      "at": null,
+      "state": "Unknown",
+      "role": "dependency"
+    },
+    {
+      "component": "identity-api",
+      "memoryPct": null,
+      "at": null,
+      "state": "Unknown",
+      "role": "dependency"
+    },
+    {
+      "component": "order-processor",
+      "memoryPct": null,
+      "at": null,
+      "state": "Unknown",
+      "role": "entry"
+    },
+    {
+      "component": "ordering-api",
+      "memoryPct": null,
+      "at": null,
+      "state": "Unknown",
+      "role": "entry"
+    },
+    {
+      "component": "payment-processor",
+      "memoryPct": null,
+      "at": null,
+      "state": "Unknown",
+      "role": "entry"
+    },
+    {
+      "component": "postgres",
+      "memoryPct": null,
+      "at": null,
+      "state": "Unknown",
+      "role": "dependency"
+    }
+  ],
+  "excluded": 0,
+  "coincidentPressure": [],
+  "coverage": [
+    0,
+    6
+  ],
+  "rootCause": null,
+  "customerImpact": null,
+  "nextChecks": [
+    "Comparer confirmation, délai de grâce, consommation des événements et première lecture de Paid. Ne jamais rejouer le paiement.",
+    "Vérifier les traces horodatées et les erreurs avant toute attribution.",
+    "Contrôler la fraîcheur des deux fenêtres et du signal après résolution."
+  ],
+  "decision": "human_review",
+  "allowedActions": []
+}

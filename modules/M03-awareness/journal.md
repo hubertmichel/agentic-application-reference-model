@@ -111,3 +111,7 @@ Déploiement 20261219215857 réussi. Le portail confirme la condition de lecture
 Health Models confirme le paiement Unhealthy puis Healthy, avec la racine Healthy. Grafana affiche un retour à 0× sur cinq minutes malgré 14× sur une heure. La première requête a bien produit une ligne dans Logs, sans incident visible lors du contrôle. Déploiement ciblé 20261219221402 sur fast uniquement, avec une mesure simulée horodatée cinq minutes avant l’évaluation. Alerte observée à 22 h 16, heure de Paris, sur payment et completion. Le décalage testé est conservé dans la simulation. La cause du premier silence n’est pas établie.
 
 Résolution automatique confirmée dans l’historique à 22 h 27, heure de Paris. Restauration explicite 20261219223605 réussie avec exercise à false. Les règles fast et slow sont Enabled. Les cinq parcours sont Inconnus dans les deux vues et la racine reste Healthy. [Relevé de recette M03.12](burn.observed.json).
+
+## M03.13 · 19 décembre 2026
+
+Après fusion de la PR #36, relecture locale de l’alerte de paiement M03.12. Six composants dans le périmètre déclaré, aucune mesure mémoire attribuable à cet essai. Exercice séparé avec deux mesures retenues sur six composants et deux mesures exclues. Six tests locaux réussis. [Dossier et procédure](incident.fr.md). Aucune opération Azure ni activation d’agent.
