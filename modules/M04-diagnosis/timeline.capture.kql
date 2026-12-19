@@ -4,17 +4,21 @@
 // This returns candidate parent relationships, NOT OTel messaging span links.
 let windowStart = datetime(null);
 let windowEnd = datetime(null);
-let approvedResources = dynamic([]);
+let approvedResourceRoles = datatable(ApprovedResourceId:string, ApprovedRole:string) [];
+let approvedPairCount = toscalar(approvedResourceRoles | count);
 let approvedOperations = dynamic([]);
 let roles = dynamic(["payment-processor","order-processor","eventbus","ordering-api","postgres","identity-api"]);
 union withsource=SourceTable AppRequests, AppDependencies
 | where isnotnull(windowStart) and isnotnull(windowEnd)
 | where windowEnd > windowStart and windowEnd-windowStart <= 5m
-| where array_length(approvedResources) between (1 .. 6)
+| where approvedPairCount between (1 .. 6)
 | where array_length(approvedOperations) between (1 .. 20)
 | where TimeGenerated >= windowStart and TimeGenerated < windowEnd
-| where _ResourceId in~ (approvedResources) and OperationId in (approvedOperations)
-| where AppRoleName in~ (roles)
-| project SourceTable, TimeGenerated, DurationMs, AppRoleName, OperationId, Id, ParentId, ItemCount
+| where OperationId in (approvedOperations) and AppRoleName in~ (roles)
+| extend resourceKey = tolower(_ResourceId), roleKey = tolower(AppRoleName)
+| join kind=leftsemi (approvedResourceRoles
+    | where isnotempty(ApprovedResourceId) and isnotempty(ApprovedRole)
+    | project resourceKey=tolower(ApprovedResourceId), roleKey=tolower(ApprovedRole)) on resourceKey, roleKey
+| project SourceTable, TimeGenerated, DurationMs, _ResourceId, AppRoleName, OperationId, Id, ParentId, ItemCount
 | order by TimeGenerated asc
 | take 501
