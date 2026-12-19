@@ -97,6 +97,7 @@ jobs:
             az bicep build --file "health.$template.bicep" --outfile "compiled/$template.json"
           done
           python3 check_burn_arm.py
+          python3 -c "import json; print('SRE_EXPORT=' + json.dumps(json.load(open('compiled/sre.json')), separators=(',',':')))"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: m033-templates
