@@ -33,3 +33,7 @@ The [graph](application.graph.json) retains 13 declared components and 25 consum
 - [Grafana dashboard](grafana.dashboard.json) uses the TestData source. Import as a new dashboard, select TestData, check 13 nodes and 25 edges in the first panel and 10 nodes and 9 edges in the second. Static CSV data cannot indicate health. Delete only the imported copy after review.
 
 CI compiles Bicep and checks parity with the generated ARM reference without deploying. Run what-if before an incremental deployment. The original ARM deployment was verified on 2026-12-19. Grafana API tests passed on a disposable instance. Live health remains unknown. [French instructions and references](views.fr.md).
+
+## M03.2d — Azure Monitor Health Models and Grafana
+
+[Four screenshots and a worked example in French](comparison.fr.md). Use Azure Designer to inspect health propagation along the catalog path. The catalog's Suppressed setting isolates the root. Use Grafana to identify five direct and four indirect PostgreSQL consumers. CI now renders both panels on a temporary instance and checks label bounds. The CSVs describe dependencies. No outage or live service health was measured.

@@ -20,3 +20,10 @@
 - Azure Monitor Health Models — modèle hm-aarm-m03-weu-lab01 en West Europe, sans identité managée. Déploiement ARM JSON CustomDeployment-20261219172028 terminé avec huit opérations Succeeded. Le portail a validé le modèle avant création. Aucune simulation what-if distincte n’est attestée.
 - Designer — quatre liens vérifiés dans le sens racine → Catalogue eShop → webapp → catalog-api → postgres. Impact Suppressed sur Catalogue eShop, Standard sur les trois composants techniques. Racine Unknown sans signaux. Aucune panne ni propagation dynamique testée.
 - Transition Bicep — conservation des noms, coordonnées et impacts. Réutilisation du modèle existant. Les prochains déploiements suivent la [procédure](views.fr.md). Ce changement de source ne redéploie pas Azure.
+
+## 19 décembre 2026 · M03.2d · Comparatif illustré
+
+- Après fusion de la PR #21, consultation du Designer Azure et de la règle Suppressed du catalogue en lecture seule. Deux captures cadrées sans en-tête de compte.
+- Le premier rendu Grafana coupait deux nœuds. Ajustement de la hauteur par panneau et ajout du contrôle des coordonnées des libellés.
+- [Recette Grafana 12.3.2](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50515361066/job/155868677914) sur instance éphémère. Vérification visuelle des deux PNG après les tests API et navigateur. Les captures sont versionnées dans le [comparatif](comparison.fr.md).
+- Décision proposée pour M03.3 — mesurer le parcours Catalogue, puis comparer le résultat aux dépendances candidates. Aucune panne injectée ni opération de déploiement.

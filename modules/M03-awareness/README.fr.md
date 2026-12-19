@@ -42,3 +42,7 @@ Le [graphe](application.graph.json) reprend les 13 composants et les 25 dépenda
 [Scénario PostgreSQL](impact.postgres.json) — cinq consommateurs directs et quatre indirects. Vérifier en priorité l’affichage du catalogue, la connexion et les commandes. Tester le panier séparément car son chemin passe par la configuration d’identité. Le nombre de clients en échec reste inconnu.
 
 [Deux variantes et recette](views.fr.md) • [Azure Monitor en Bicep](azure.catalog.bicep) • [Paramètres du laboratoire](azure.catalog.lab01.bicepparam) • [Grafana](grafana.dashboard.json). Après revue des sources, graph.py --write régénère les quatre fichiers JSON de M03.2. Le JSON ARM reste la référence de comparaison. Le générateur ne remplace jamais le Bicep. Le paramètre --impact modifie uniquement le rapport du terminal.
+
+## M03.2d — Azure Monitor Health Models et Grafana
+
+[Comparer les deux vues à partir de quatre captures d’écran](comparison.fr.md). Suivre la branche Catalogue puis identifier les neuf consommateurs potentiels de PostgreSQL.
