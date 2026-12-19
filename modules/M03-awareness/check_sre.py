@@ -10,10 +10,14 @@ def check(doc):
     assert set(types) == {'Microsoft.App/agents', 'Microsoft.Authorization/roleAssignments',
                           'Microsoft.Insights/components', 'Microsoft.OperationalInsights/workspaces',
                           'Microsoft.ManagedIdentity/userAssignedIdentities'}
-    assert not doc.get('outputs') and not doc.get('parameters')
+    assert not doc.get('outputs')
+    assert doc['parameters'] == {'approvedSubscriptionId': {'type': 'string'}}
     assert all(r['condition'] == "[variables('scopeOk')]" for r in resources)
     v = doc['variables']
     assert v['lab'] == 'rg-aarm-m01-weu-lab01' and v['region'] == 'francecentral'
+    assert v['scopeOk'] == ("[and(equals(toLower(resourceGroup().name), variables('lab')), "
+                            "equals(toLower(subscription().subscriptionId), "
+                            "toLower(parameters('approvedSubscriptionId'))))]")
     assert len(v['roles']) == 3 and set(v['roles']) == {
         'acdd72a7-3385-48ef-bd42-f606fba81ae7', '43d0d8ad-25c7-4714-9337-8ba259a9fe05',
         '73c42c96-874c-492b-b04d-ab87d138a893'}
