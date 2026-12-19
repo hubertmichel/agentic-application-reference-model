@@ -19,6 +19,9 @@ A vendor-neutral reference model for autonomic applications, with a Microsoft ac
 
 - [M03 awareness and application identity](modules/M03-awareness/README.md) · [Guide français](modules/M03-awareness/README.fr.md)
 
+
+- [M04 diagnosis](modules/M04-diagnosis/README.md) · [Guide français](modules/M04-diagnosis/README.fr.md)
+
 ## Status
 
-M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03.0–M03.1 reproduce a declared application identity offline. No runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
+M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03 covers declared application identity, lab business metrics, supervised investigation and offline decision proposals. M04.0–M04.1 adds an offline diagnostic evidence contract and hypothesis assessment. Neither module authenticates approval or authorizes execution; no runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
