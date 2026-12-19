@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: m01-public-rates
+  group: ${{ github.event_name == 'workflow_dispatch' && 'm01-public-rates-manual' || format('m01-public-rates-pr-{0}', github.event.pull_request.number) }}
   cancel-in-progress: false
 jobs:
   public-rates:
