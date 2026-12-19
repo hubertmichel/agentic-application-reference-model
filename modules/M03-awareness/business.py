@@ -28,7 +28,7 @@ class NoRedirect(HTTPRedirectHandler):
 def publish(record):
     base = os.environ["DCR_ENDPOINT"].rstrip("/")
     rule = os.environ["DCR_ID"]
-    if not re.fullmatch(r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)*\.westeurope-1\.ingest\.monitor\.azure\.com", base):
+    if not re.fullmatch(r"https://dcr-aarm-catalog-lab01-[a-z0-9]+-westeurope\.logs\.z[0-9]+\.ingest\.monitor\.azure\.com", base):
         raise ValueError("unexpected ingestion endpoint")
     if not re.fullmatch(r"dcr-[a-f0-9]{32}", rule):
         raise ValueError("unexpected immutable id")

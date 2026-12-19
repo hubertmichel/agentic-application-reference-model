@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-@minLength(1)
+@minLength(4)
 param workspaceName string
 @minLength(1)
 param authenticationSetting string

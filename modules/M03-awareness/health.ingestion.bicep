@@ -1,6 +1,6 @@
 targetScope = 'resourceGroup'
 
-@minLength(1)
+@minLength(4)
 param workspaceName string
 
 resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {
