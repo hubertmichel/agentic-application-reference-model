@@ -41,3 +41,13 @@
 3. Déploiement incrémental CustomDeployment-20261219182203 en West Europe. Les 37 noms attendus figurent chacun une fois dans les opérations Succeeded. Aucun nouvel accès, signal ou mécanisme d’alerte.
 4. Inventaire du Designer et comparaison des 25 couples techniques aux CSV du panneau général et au graphe AARM. Aucun écart. Vérification visuelle de Suppressed sur basket-api. Les PNG du [run Grafana](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50516119541/job/155870935837) sont identiques aux captures précédentes.
 5. [Relevé expurgé](deployment.eshop.json) et [comparatif actualisé](comparison.fr.md). Pour une nouvelle exécution complète, attendre zéro changement fonctionnel. La santé du service reste à mesurer.
+
+## 19 décembre 2026 · M03.3 · Santé dynamique
+
+- La PR #24 a été fusionnée pendant la préparation. Correction du relevé M03.2c — la vue JSON de la ressource indique une identité SystemAssigned existante. Aucune identité créée par M03.3.
+- Avant intervention, 13 applications Running dans la vue intégrée et racine Unknown. Navigation ponctuelle en lecture seule, 101 produits affichés et fiche Adventurer GPS Watch à 199,99 USD. Aucun achat ni résultat de latence publié.
+- Après accord et [chiffrage public en EUR](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50518111119/job/155877115546), vérification des deux [modèles compilés](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50518315168/job/155877742039). Déploiements incrémentaux du portail, validation Azure sans simulation what-if distincte.
+- CustomDeployment-20261219183942 — 13 opérations Reader réussies sur les seules Container Apps pour l’identité du modèle. Aucun rôle au niveau groupe, abonnement ou workspace.
+- CustomDeployment-20261219184150 — 13 mises à jour d’entités réussies avec le nom technique de l’authentification existante. Un signal mémoire par composant, aucune alerte. Les 15 états et les 13 valeurs ont été vérifiés dans le graphe. Aucune dégradation forcée.
+- Tableau Grafana v2 testé dans Azure Monitor via Edit as code. Les 13 valeurs rendues concordent avec les relevés Azure à la précision affichée. Les lectures successives ne constituent pas une série synchronisée.
+- Après accord explicite, inscription de Microsoft.Dashboard sur Sponsorship contrôlée à l’état Registered. Sauvegarde de aarm-m03-eshop-memory-lab01 dans le groupe lab01, West Europe. Rechargement de la ressource et contrôle des 13 valeurs. Aucun partage ni instance Azure Managed Grafana. [Procédure et captures](dynamic.fr.md).

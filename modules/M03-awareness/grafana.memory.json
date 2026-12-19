@@ -1,0 +1,1139 @@
+{
+  "title": "AARM · eShop · Pression mémoire sur 5 minutes",
+  "uid": null,
+  "id": null,
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "timepicker": {
+    "hidden": true
+  },
+  "timezone": "utc",
+  "__inputs": [
+    {
+      "name": "DS_AZURE_MONITOR",
+      "type": "datasource",
+      "pluginId": "grafana-azure-monitor-datasource",
+      "pluginName": "Azure Monitor",
+      "label": "Azure Monitor"
+    },
+    {
+      "name": "SUBSCRIPTION",
+      "type": "constant",
+      "label": "ID abonnement lab01",
+      "value": "",
+      "description": "Identifiant Azure du laboratoire"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "webapp",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "webapp"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "catalog-api",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "catalog-api"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "postgres",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "postgres"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "mobile-bff",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "mobile-bff"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "webhooksclient",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "webhooksclient"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 5,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "order-processor",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "order-processor"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 5,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "payment-processor",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "payment-processor"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "ordering-api",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "ordering-api"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 10,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "webhooks-api",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "webhooks-api"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 10,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "basket-api",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "basket-api"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "identity-api",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "identity-api"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "redis",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "redis"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "eventbus",
+      "datasource": {
+        "type": "grafana-azure-monitor-datasource",
+        "uid": "${DS_AZURE_MONITOR}"
+      },
+      "description": "Mémoire · moyenne sur une minute. Vérifier la fraîcheur avant toute conclusion.",
+      "timeFrom": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "Azure Monitor",
+          "azureMonitor": {
+            "aggregation": "Average",
+            "metricName": "MemoryPercentage",
+            "metricNamespace": "microsoft.app/containerapps",
+            "resources": [
+              {
+                "subscription": "${SUBSCRIPTION}",
+                "resourceGroup": "rg-aarm-m01-weu-lab01",
+                "metricNamespace": "microsoft.app/containerapps",
+                "resourceName": "eventbus"
+              }
+            ],
+            "timeGrain": "PT1M",
+            "dimensionFilters": []
+          },
+          "subscription": "${SUBSCRIPTION}",
+          "datasource": {
+            "type": "grafana-azure-monitor-datasource",
+            "uid": "${DS_AZURE_MONITOR}"
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 8,
+        "h": 5
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "noValue": "Inconnu",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

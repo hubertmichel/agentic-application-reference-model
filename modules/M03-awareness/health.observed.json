@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-19",
+  "timezone": "Europe/Paris",
+  "source": "Health Models > Graph > Entity > Signals",
+  "observation": "sequential rounded UI readings, not synchronized metric timestamps",
+  "metric": "MemoryPercentage",
+  "aggregation": "Average",
+  "grain": "PT1M",
+  "reader_deployment": "CustomDeployment-20261219183942",
+  "signals_deployment": "CustomDeployment-20261219184150",
+  "display_percent": {
+    "webapp": 11,
+    "catalog-api": 14,
+    "payment-processor": 3,
+    "webhooksclient": 4,
+    "postgres": 7,
+    "webhooks-api": 7,
+    "identity-api": 12,
+    "basket-api": 6,
+    "mobile-bff": 4,
+    "order-processor": 6,
+    "eventbus": 5,
+    "redis": 0,
+    "ordering-api": 11
+  },
+  "healthy_entities": 15,
+  "configured_signals": 13,
+  "alerts_added": 0
+}

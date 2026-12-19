@@ -1,0 +1,13 @@
+{
+  "armRegionName": "westeurope",
+  "currencyCode": "EUR",
+  "effectiveStartDate": "2026-11-01T00:00:00Z",
+  "meterId": "b9bdb753-5cd4-50c2-a792-4e95196a0418",
+  "meterName": "Health Metric Monitored",
+  "productName": "Azure Monitor",
+  "retailPrice": 0.2735,
+  "skuName": "Health Metric Monitored",
+  "tierMinimumUnits": 0,
+  "type": "Consumption",
+  "unitOfMeasure": "1/Month"
+}

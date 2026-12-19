@@ -1,0 +1,80 @@
+[
+  {
+    "name": "webapp",
+    "impact": "Standard",
+    "x": 640,
+    "y": 120
+  },
+  {
+    "name": "catalog-api",
+    "impact": "Standard",
+    "x": 960,
+    "y": 120
+  },
+  {
+    "name": "postgres",
+    "impact": "Standard",
+    "x": 1280,
+    "y": 120
+  },
+  {
+    "name": "mobile-bff",
+    "impact": "Suppressed",
+    "x": 320,
+    "y": 340
+  },
+  {
+    "name": "webhooksclient",
+    "impact": "Suppressed",
+    "x": 320,
+    "y": 560
+  },
+  {
+    "name": "order-processor",
+    "impact": "Suppressed",
+    "x": 320,
+    "y": 780
+  },
+  {
+    "name": "payment-processor",
+    "impact": "Suppressed",
+    "x": 320,
+    "y": 1000
+  },
+  {
+    "name": "ordering-api",
+    "impact": "Suppressed",
+    "x": 640,
+    "y": 340
+  },
+  {
+    "name": "webhooks-api",
+    "impact": "Suppressed",
+    "x": 640,
+    "y": 560
+  },
+  {
+    "name": "basket-api",
+    "impact": "Suppressed",
+    "x": 640,
+    "y": 780
+  },
+  {
+    "name": "identity-api",
+    "impact": "Suppressed",
+    "x": 960,
+    "y": 440
+  },
+  {
+    "name": "redis",
+    "impact": "Suppressed",
+    "x": 1280,
+    "y": 780
+  },
+  {
+    "name": "eventbus",
+    "impact": "Suppressed",
+    "x": 1280,
+    "y": 1000
+  }
+]
