@@ -1,0 +1,69 @@
+name: AARM E03
+on:
+  pull_request:
+    paths:
+      - 'research/eshop-bench/e03/**'
+      - 'research/eshop-bench/distributed/*.py'
+      - 'research/eshop-bench/distributed/*.sh'
+      - 'research/eshop-bench/distributed/*.sql'
+      - 'research/eshop-bench/policies.py'
+      - 'research/eshop-bench/plant.py'
+      - 'modules/M01-application/bootstrap.sh'
+      - 'modules/M01-application/upstream.sha'
+      - '.github/workflows/research-e03.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [S3, S4, S3-hold]
+        policy: [D1, C, Ce]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '11.0.100'
+      - name: Test the decision gate and the independent assessment
+        working-directory: research/eshop-bench/e03
+        run: python3 -m unittest -v
+      - name: Exercise eShop with a disposable broker and database
+        env:
+          POLICY: ${{ matrix.policy }}
+          MODE: ${{ matrix.mode }}
+        run: bash research/eshop-bench/distributed/run.sh "$MODE" "$RUNNER_TEMP/e03" "$POLICY"
+      - name: Preserve the evidence and exact instrumentation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: e03-${{ matrix.mode }}-${{ matrix.policy }}
+          path: ${{ runner.temp }}/e03/
+          retention-days: 14
+  compare:
+    needs: integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: e03-*
+          path: ${{ runner.temp }}/trials
+      - name: Recompute and compare all nine trials
+        run: |
+          set -euo pipefail
+          python3 research/eshop-bench/e03/compare.py "$RUNNER_TEMP"/trials/e03-*/evidence.json | tee "$RUNNER_TEMP/comparison.json"
+          python3 research/eshop-bench/e03/summary.py "$RUNNER_TEMP/comparison.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: comparison
+          path: ${{ runner.temp }}/comparison.json
+          retention-days: 14

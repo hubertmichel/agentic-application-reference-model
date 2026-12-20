@@ -2,6 +2,10 @@
 # Run only against new local containers. No cloud credentials.
 set -euo pipefail
 case "${1:-}" in S3|S4|S3-hold) ;; *) echo "Use S3, S4 or S3-hold" >&2; exit 2 ;; esac
+if [[ $# != 2 && $# != 3 ]]; then echo "Use MODE OUT [D1|C|Ce]" >&2; exit 2; fi
+if [[ $# == 3 ]]; then
+  case "$3" in D1|C|Ce) ;; *) echo "Invalid policy" >&2; exit 2 ;; esac
+fi
 cd "$(dirname "$0")"
 out=$(realpath -m "$2")
 mkdir "$out"
@@ -53,4 +57,8 @@ for i in {1..60}; do
   fi
   sleep 1
 done
-"$tmp/env/bin/python" -u run.py "$1" "$out" "$tmp"
+if [[ $# == 3 ]]; then
+  "$tmp/env/bin/python" -u ../e03/trial.py "$1" "$out" "$tmp" "$3"
+else
+  "$tmp/env/bin/python" -u run.py "$1" "$out" "$tmp"
+fi
