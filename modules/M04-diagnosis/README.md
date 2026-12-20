@@ -19,3 +19,7 @@ Scope, classification, source, time window, duplicate components, types and cove
 ## M04.4 — Supervised Azure SRE Agent review
 
 [French pilot record](sre.review.fr.md) · [Transcribed response](sre.review.observed.json) · [Offline assessment](sre.assessment.observed.json). One authorized Review/Reader conversation; nine structured-output checks passed. No tool span visible in saved history; no independent session audit, new telemetry or execution authorization. Active usage cost pending.
+
+## M04.5 — Lab acceptance and M05 handoff
+
+[Acceptance guide](acceptance.md) · [Machine-readable report](acceptance.payment.json). Run `python3 acceptance.py` to reproduce the six outputs and evaluate ten integration checks. PASS_WITH_LIMITATIONS permits offline gateway design and tests only; no production readiness or live authorization. Independent evidence, session cost and pilot cleanup remain open.
