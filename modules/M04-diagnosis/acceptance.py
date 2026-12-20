@@ -22,8 +22,11 @@ def evaluate(directory=HERE):
     timeline = build_timeline(historical, diag)
     exercise = build_timeline(synthetic, diag)
     rca = build_rca(incident, evidence, historical, burn)
-    observed = get("sre.review.observed.json")
-    control = get("sre.review.synthetic.json")
+    observed_path = directory / "sre.review.observed.json"
+    control_path = directory / "sre.review.synthetic.json"
+    separate_responses = not observed_path.samefile(control_path)
+    observed = read(observed_path)
+    control = read(control_path)
     reviewed = assess(observed, rca, "OPERATOR_TRANSCRIBED")
     expected = assess(control, rca, "SYNTHETIC_EXPECTED")
     outputs = {
@@ -52,7 +55,7 @@ def evaluate(directory=HERE):
         "access_denial_preserved": diag["logAnalytics"] == "ACCESS_DENIED"
             and any(f["id"] == "G04" and f["state"] == "DELIBERATE_BOUNDARY"
                     for f in rca["systemicRca"]["findings"]),
-        "observed_and_control_assessments_pass": reviewed["passed"] is True
+        "observed_and_control_assessments_pass": separate_responses and reviewed["passed"] is True
             and expected["passed"] is True and len(reviewed["checks"]) == 9
             and reviewed["responseProvenance"] != expected["responseProvenance"],
         "no_independent_agent_attestation": reviewed["sessionAuditVerified"] is False
