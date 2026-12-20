@@ -1,0 +1,23 @@
+{
+  "schema": "aarm.aacs.contract.v0.1",
+  "contractId": "synthetic-payment-recovery",
+  "revision": 1,
+  "status": "DRAFT_OFFLINE",
+  "environment": "synthetic-lab",
+  "defaultDecision": "DENY",
+  "principal": {"issuer": "synthetic-issuer", "subject": "synthetic-agent"},
+  "approvers": [{"issuer": "synthetic-issuer", "subject": "synthetic-operator"}],
+  "validity": {"notBefore": "2026-12-20T10:00:00Z", "notAfter": "2026-12-20T11:00:00Z"},
+  "limits": {"maxOperations": 1, "maxDurationSeconds": 300, "currency": "EUR", "maxEstimatedCostMinor": 100},
+  "grants": [
+    {
+      "resource": "synthetic-payment-processor",
+      "operation": "RESTART_COMPONENT",
+      "approval": "REQUIRED",
+      "evidence": ["INDEPENDENT_IDENTITY", "INDEPENDENT_DIAGNOSTIC_EVIDENCE", "RESOURCE_STATE", "COST_ESTIMATE", "HUMAN_APPROVAL"],
+      "verification": "VERIFY_COMPONENT_HEALTH_AND_SLI",
+      "rollback": "STOP_AND_ESCALATE_IF_HEALTH_WORSENS"
+    }
+  ],
+  "antiReplay": "REQUIRE_SINGLE_USE_REQUEST_ID"
+}
