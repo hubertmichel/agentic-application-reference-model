@@ -17,3 +17,5 @@ PR #42 fusionnée après trois workflows réussis. Accord explicite pour une con
 ## M04.5 · 20 décembre 2026
 
 PR #43 fusionnée après correction Copilot : chemin explicite obligatoire pour une transcription, témoin synthétique fourni interdit sous cette provenance ; trois nouveaux tests, 70 cumulés et trois workflows verts. Recette intégrée M04.5 : six sorties reproduites, dix contrôles, huit tests supplémentaires (78 cumulés). Passage pédagogique vers M05 hors ligne uniquement, pas de certification de production. Aucun appel Azure ; coût différé M04.4 et nettoyage du pilote non clôturés. [Recette](acceptance.fr.md).
+
+Correction Copilot PR #44 : refus des alias de fichiers (lien symbolique ou physique) entre réponse observée et témoin synthétique, sans prétendre authentifier les contenus. Deux tests supplémentaires ; 80 cumulés.
