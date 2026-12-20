@@ -220,18 +220,7 @@ class Lab:
                                  effects=self.audit[SUCCESS][key], notifications=self.audit[PAID][key]))
         return rows
 
-    def exercise(self, mode):
-        self.origin = time.monotonic_ns()
-        (self.tmp / "go").touch()
-        self.until(8000)
-        if mode == "S4":
-            (self.tmp / "recover").touch()
-        change = self.now()
-        self.until(9000)
-        notice = self.now()  # synthetic r8 metadata, no code rollout
-        self.until(25000)
-        before = self.snapshot()
-        print("25s:", before, flush=True)
+    def intervene(self, mode):
         self.until(26000)
         samples = list(self.tmp.glob("latency-*"))
         samples = [p for p in samples if p.suffix != ".tmp"]
@@ -240,7 +229,7 @@ class Lab:
         z, plan = decide(int(sample.read_text()))
         after = self.snapshot()
         print("26s:", after, "D1:", plan)
-        require(before["consumers"] == 3 and after["consumers"] == 3, "initial replicas")
+        require(after["consumers"] == 3, "initial replicas")
         require(after["ms"] < 27000, "late q2 decision")
         request = response = applied = None
         if plan["action"] == "renew" and mode != "S3-hold":
@@ -255,6 +244,22 @@ class Lab:
             wait_until(lambda: self.alive() and self.queue().consumer_count == 5,
                        "two additional consumers", 15)
             applied = self.now()
+        return after, plan, request, response, applied
+
+    def exercise(self, mode):
+        self.origin = time.monotonic_ns()
+        (self.tmp / "go").touch()
+        self.until(8000)
+        if mode == "S4":
+            (self.tmp / "recover").touch()
+        change = self.now()
+        self.until(9000)
+        notice = self.now()  # synthetic r8 metadata, no code rollout
+        self.until(25000)
+        before = self.snapshot()
+        print("25s:", before, flush=True)
+        require(before["consumers"] == 3, "initial replicas")
+        after, plan, request, response, applied = self.intervene(mode)
         print("Capacity checkpoint:", self.snapshot())
         for key in range(37, 43):
             self.until(120000 + 5000*(key-37))
