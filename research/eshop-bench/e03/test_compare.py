@@ -62,6 +62,28 @@ class ComparisonTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(bad)
 
+    def test_reject_swapped_arms_even_with_all_nine_labels(self):
+        for mode in MODES:
+            for other in ("C", "Ce"):
+                items = block()
+                for item in items:
+                    if item["mode"] == mode and item["policy"] in ("D1", other):
+                        item["policy"] = other if item["policy"] == "D1" else "D1"
+                with self.subTest(mode=mode, other=other), self.assertRaises(ValueError):
+                    compare(items)
+
+    def test_reject_action_inconsistent_with_probe(self):
+        # Holding suppresses both actions, so timing checks alone cannot tell.
+        items = block()
+        next(row for row in items if row["mode"] == "S3-hold" and
+             row["policy"] == "D1")["plan"]["action"] = "abandon"
+        with self.assertRaises(ValueError):
+            compare(items)
+        fast = sample("S4", "D1")
+        fast["plan"]["action"] = "renew"
+        from e03.qualification import deviations
+        self.assertIn("inconsistent decision record", deviations(fast))
+
     def test_check_orders_delivery_and_timing(self):
         for section, field, value in (("plan", "read_cost", 0), ("plan", "compute_ns", True),
                                       ("at25", "ready", 0), ("verdict", "paid", 41),

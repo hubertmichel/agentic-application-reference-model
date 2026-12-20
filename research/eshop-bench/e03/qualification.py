@@ -20,12 +20,15 @@ def deviations(data):
     if type(sample) is not int or not (500 <= sample < 1000 if clear else 16000 <= sample < 17000):
         errors.append("unqualified service time")
     plan = data["plan"]
-    probe = plan["first"] == "q2"
+    # Frozen E01 decision model on this pair. This validates the identity
+    # of the executed arm. The business assessment never sees these labels.
+    probe = policy == "D1"
+    expected_first = "q2" if probe else "renew"
+    expected_action = "abandon" if probe and type(sample) is int and sample < 8000 else "renew"
     earliest = 26000 if probe else 25000
     at = plan["decision_ms"]
-    if (plan["first"] not in ("renew", "q2") or plan["old_scope_blocked"] is not True
-            or plan["action"] not in ("renew", "abandon")
-            or (not probe and plan["action"] != "renew")
+    if (plan["first"] != expected_first or plan["old_scope_blocked"] is not True
+            or plan["action"] != expected_action
             or plan["sample_ms"] != (sample if probe else None)
             or not earliest <= at < earliest + 1000):
         errors.append("inconsistent decision record")
