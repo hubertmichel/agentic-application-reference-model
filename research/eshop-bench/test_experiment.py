@@ -3,7 +3,7 @@ from dataclasses import replace
 import unittest
 
 from experiment import run, qualify, encode
-from judge import judge
+from judge import judge, redact
 from plant import counts, schedule
 from policies import View, POLICIES, choose, ingest, may_send, stop
 
@@ -100,6 +100,20 @@ class Page23(unittest.TestCase):
             ingest(replace(z, budget=0), "q1", (30, 3))
         with self.assertRaises(ValueError):
             ingest(View(), "q1", (99, 0))
+
+    def test_blind_replay_and_initial_reason(self):
+        for scenario in ("S3", "S4"):
+            for mode in POLICIES:
+                result, events, _ = run(scenario, mode)
+                masked = redact([dict(e, run=mode, scenario=scenario) for e in events])
+                for e in masked:
+                    self.assertFalse({"run", "scenario", "choice", "reason", "gains"} & e.keys())
+                self.assertEqual(judge(masked)["scores"], result["scores"])
+                if mode == "D1":
+                    self.assertEqual(result["reason"], "positive_net_gain")
+                    self.assertEqual(result["initialReads"], ["q2"])
+                if mode in ("A", "C", "Ce"):
+                    self.assertEqual(result["initialReads"], [])
 
     def test_reproducibility_and_non_authorization(self):
         first = qualify()

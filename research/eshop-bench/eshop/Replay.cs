@@ -55,6 +55,9 @@ foreach (var mode in modes)
     Require(at26 == (scenario == "S3" ? 3 : 36), $"{run}: payment count at 26 s");
     Require(!Eligible(rows, 26000), $"{run}: premature closure");
     bool eligible = Eligible(rows, 240000);
+    // The negative controls finish all orders, but fail the witness deadline.
+    bool expected = !(scenario == "S3" && mode is ("suppressed" or "blocked"));
+    Require(rows.All(e => e.paid_ms.HasValue) && eligible == expected, $"{run}: recovery mismatch");
     Console.WriteLine($"{run} paid_26s={at26}/42 paid_240s={rows.Count(e => e.paid_ms.HasValue)}/42 eligible_by_time={eligible}");
 }
 

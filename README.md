@@ -6,6 +6,10 @@
 
 A vendor-neutral reference model for autonomic applications, with a Microsoft accelerator under development. Agents propose; independent controls authorize; executors act; evidence verifies outcomes.
 
+## Research
+
+- [E01 · eShop delayed-approval experiment](research/eshop-bench/README.md) · [Banc expérimental et résultats en français](research/eshop-bench/README.fr.md)
+
 ## Start here
 
 - [English foundation](docs/en/foundation.md)

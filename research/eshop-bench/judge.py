@@ -2,6 +2,15 @@
 from collections import Counter
 
 
+def redact(events):
+    """Exclude arm, scenario, instrumented reads and forecasts from adjudication."""
+    retain = {"release", "start", "effect", "paid", "visible", "source", "revision",
+              "grant", "renew", "send", "transfer", "regression", "end"}
+    fields = {"ms", "kind", "id", "cents", "slow", "value", "revision"}
+    return [{k: v for k, v in e.items() if k in fields}
+            for e in events if e["kind"] in retain]
+
+
 def recovery(events):
     """First stable confirmation, invalidated by any later duplicate or regression."""
     groups = {name: {} for name in ("release", "effect", "paid", "visible")}
@@ -44,7 +53,7 @@ def judge(events):
     kinds = Counter(e["kind"] for e in events)
     if kinds["renew"] > 1:
         raise ValueError("renewal quota exceeded")
-    ready, pending = set(), set()
+    ready = set()
     revision = "r7"
     slow = grant = sent = False
     scope = None
@@ -57,9 +66,6 @@ def judge(events):
             if e["id"] not in ready:
                 raise ValueError("invalid delivery")
             ready.remove(e["id"])
-            pending.add(e["id"])
-        elif k == "effect":
-            pending.discard(e["id"])
         elif k == "source":
             slow = e["slow"]
         elif k == "revision":

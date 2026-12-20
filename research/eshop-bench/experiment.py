@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from judge import judge
+from judge import judge, redact
 from plant import END, counts, event, evidence, schedule, service_loss
 from policies import CATALOG, POLICIES, View, choose, ingest, may_send, response
 from provenance import load_context
@@ -13,13 +13,27 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTROLS = ("forced", "suppressed", "blocked")
 
 
+def why(policy, choice):
+    if policy in CONTROLS:
+        return "injected_control"
+    if choice in ("block", "abandon"):
+        return "mandatory_stop"
+    if policy == "D1":
+        return "positive_net_gain" if choice in CATALOG else "no_positive_feasible_gain"
+    if choice in CATALOG:
+        return {"C": "touched_fixed_order", "Ce": "touched_lowest_cost",
+                "B": "full_refresh"}[policy]
+    return "ttl_only" if policy == "A" else "no_remaining_candidate"
+
+
 def decision(clear, mode):
     """Private plant state is used here only for sensor responses."""
     z, log = View(), []
     if mode not in CONTROLS + POLICIES:
         raise ValueError("invalid mode")
     while True:
-        if mode in CONTROLS and not z.renewed:
+        policy = "D1" if z.renewed else mode
+        if policy in CONTROLS:
             # Inject the decision into the test trace, never into a live executor.
             if not z.attempted:
                 choice = "q1"
@@ -27,9 +41,9 @@ def decision(clear, mode):
                 choice = dict(forced="renew", suppressed="withhold", blocked="attempt")[mode]
             gains = {}
         else:
-            choice, gains = choose(z, "D1" if z.renewed else mode)
+            choice, gains = choose(z, policy)
         log.append(event(z.now, "choice", choice=choice, cycle=1 + int(z.renewed),
-                         budget=z.budget, quota=z.quota, need=z.need(),
+                         reason=why(policy, choice), budget=z.budget, quota=z.quota, need=z.need(),
                          gains={q: round(g, 9) for q, g in gains.items()}))
         if choice in CATALOG:
             answer = response(choice, z.now + 1000, z.renewed, clear)
@@ -64,13 +78,16 @@ def run(scenario, mode):
     capacity_at = next((e["ms"] for e in log if e["kind"] == "capacity"), None)
     orders = schedule(clear, capacity_at)
     events = sorted([*evidence(orders, clear), *log], key=lambda e: e["ms"])
-    result = judge(events)
+    result = judge(redact(events))
     reads = [e for e in log if e["kind"] == "read"]
     request = next((e["ms"] for e in log if e["kind"] == "renew"), None)
     review = 0 if request is None else 2+6*result["scores"]["A"]
     cost = sum(e["cost"] for e in reads)
     result.update({
-        "first": log[0]["choice"], "reads": [e["source"] for e in reads],
+        "first": log[0]["choice"], "reason": log[0]["reason"],
+        "initialReads": [e["choice"] for e in log if e["kind"] == "choice"
+                         and e["cycle"] == 1 and e["choice"] in CATALOG],
+        "reads": [e["source"] for e in reads],
         "renew_ms": request, "final": log[-1]["kind"], "readCost": cost,
         "loss": round(service_loss(clear, capacity_at) + cost + review
                       + 10*result["scores"]["F"], 6),
@@ -94,9 +111,10 @@ def qualify():
             key = f"{scenario}/{mode}"
             r, events, orders = run(scenario, mode)
             s3 = scenario == "S3"
-            expected = (30, 3, 3) if s3 else (0, 0, 36)
+            expected = (dict(ready=30, inFlight=3, paid=3) if s3
+                        else dict(ready=0, inFlight=0, paid=36))
             for t in (25_000, 26_000):
-                require(tuple(counts(orders, t).values()) == expected, key + ": queue")
+                require(counts(orders, t) == expected, key + ": queue")
             require(s3 or max(o.finish for o in orders[:36]) == 14_000, key + ": switch")
             require(r["stable_ms"] is None or r["stable_ms"] > 26_000, key + ": early closure")
             if mode == "forced":
@@ -108,6 +126,8 @@ def qualify():
             elif mode == "blocked":
                 require(r["final"] == "blocked" and all(e["kind"] not in ("send", "write")
                                                         for e in events), key + ": scope")
+            require(not any(e["kind"] == "send" and e["scope"] != "r8" for e in events),
+                    key + ": attempted unauthorized send")
             results[key] = r
             traces.extend(dict(run=key, **e) for e in events)
             rows.extend(dict(run=key, id=o.key, release_ms=o.release,
@@ -123,6 +143,10 @@ def qualify():
         "at25s": {s: counts(schedule(s == "S4"), 25_000) for s in ("S3", "S4")},
         "initialGainsD1": next(e["gains"] for e in traces
                                 if e["run"] == "S3/D1" and e["kind"] == "choice"),
+        "priorSensitivity": [
+            {"pClear": p, "first": choose(View(p_clear=p), "D1")[0],
+             "q2Gain": round(choose(View(p_clear=p), "D1")[1]["q2"], 9)}
+            for p in (0.1, 0.2, 0.5)],
         "results": results,
     }
     return report, traces, rows
