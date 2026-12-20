@@ -1,6 +1,6 @@
 # E01 · When the approval arrives at 25 seconds
 
-[Guide français et résultats détaillés](README.fr.md) · [Expected output](e01.json) · [Component replay](eshop/README.md)
+[Guide français et résultats détaillés](README.fr.md) · [Expected output](e01.json) · [Component replay](eshop/README.md) · [E02 · Distributed integration](distributed/README.md)
 
 Should the operator be asked again when the service revision changes while approval is pending? E01 implements the first qualification in Michel Hubert’s AARM eShop experimental protocol v1.0, page 23 (20 December 2026). It separates assessor controls from free policy choices.
 

@@ -47,7 +47,8 @@ jobs:
         working-directory: research/eshop-bench/eshop
         run: |
           set -euo pipefail
-          dotnet build Replay.csproj --configuration Release
+          dotnet restore Replay.csproj --configfile ../../../.work/eshop/nuget.config
+          dotnet build Replay.csproj --configuration Release --no-restore
           dotnet bin/Release/net11.0/Replay.dll "$RUNNER_TEMP/e01/orders.jsonl" | tee "$RUNNER_TEMP/replay.log"
           echo "### eShop component replay · virtual timestamps" >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/    /' "$RUNNER_TEMP/replay.log" >> "$GITHUB_STEP_SUMMARY"

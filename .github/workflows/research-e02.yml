@@ -1,0 +1,44 @@
+name: AARM E02
+on:
+  pull_request:
+    paths:
+      - 'research/eshop-bench/distributed/*.py'
+      - 'research/eshop-bench/distributed/*.sh'
+      - 'research/eshop-bench/distributed/*.sql'
+      - 'research/eshop-bench/policies.py'
+      - 'research/eshop-bench/plant.py'
+      - 'modules/M01-application/bootstrap.sh'
+      - 'modules/M01-application/upstream.sha'
+      - '.github/workflows/research-e02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [S3, S4, S3-hold]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '11.0.100'
+      - name: Test the decision gate and the independent assessment
+        working-directory: research/eshop-bench/distributed
+        run: python3 -m unittest -v
+      - name: Exercise eShop with a disposable broker and database
+        env:
+          MODE: ${{ matrix.mode }}
+        run: bash research/eshop-bench/distributed/run.sh "$MODE" "$RUNNER_TEMP/e02"
+      - name: Preserve the evidence and exact instrumentation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: e02-${{ matrix.mode }}
+          path: ${{ runner.temp }}/e02/
+          retention-days: 14

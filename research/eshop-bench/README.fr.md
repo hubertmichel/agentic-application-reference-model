@@ -1,6 +1,6 @@
 # E01 · L’accord arrive à 25 secondes
 
-[English](README.md) · [Résultats calculés](e01.json) · [Rejeu des composants eShop](eshop/README.md)
+[English](README.md) · [Résultats calculés](e01.json) · [Rejeu des composants eShop](eshop/README.md) · [E02 · Banc distribué](distributed/README.fr.md)
 
 **Faut-il solliciter l’astreinte une deuxième fois si le service a changé pendant l’attente ?** E01 reprend la fiche d’essai du protocole expérimental AARM sur eShop v1.0, page 23 (Michel Hubert, 20 décembre 2026). Deux historiques identiques jusqu’au choix du contrôleur cachent deux situations métier différentes.
 
