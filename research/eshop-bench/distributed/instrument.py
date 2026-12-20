@@ -21,7 +21,14 @@ DELAY = '''if (@event.OrderId is >= 1 and <= 42)
             timer.Restart();
             while (timer.ElapsedMilliseconds < 16000 && !System.IO.File.Exists(release))
                 await Task.Delay(20);
-            if (timer.ElapsedMilliseconds < 16000) await Task.Delay(500);
+            if (timer.ElapsedMilliseconds < 16000)
+            {
+                // A timer wake-up can precede the requested 500 ms interval.
+                var recoveredAt = timer.Elapsed;
+                await Task.Delay(500);
+                while ((timer.Elapsed - recoveredAt).TotalMilliseconds < 500)
+                    await Task.Delay(1);
+            }
             var sample = System.IO.Path.Combine(lab, $"latency-{@event.OrderId}-{Guid.NewGuid():N}");
             System.IO.File.WriteAllText(sample + ".tmp", timer.ElapsedMilliseconds.ToString());
             System.IO.File.Move(sample + ".tmp", sample);
