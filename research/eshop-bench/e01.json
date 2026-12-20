@@ -1,0 +1,450 @@
+{
+  "H3": "NOT_TESTED",
+  "allowedActions": [],
+  "at25s": {
+    "S3": {
+      "inFlight": 3,
+      "paid": 3,
+      "ready": 30
+    },
+    "S4": {
+      "inFlight": 0,
+      "paid": 36,
+      "ready": 0
+    }
+  },
+  "context": {
+    "allowedActions": [],
+    "customerImpact": null,
+    "diagnosisAcceptance": "PASS_WITH_LIMITATIONS",
+    "eshopRevision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+    "executionAuthorized": false,
+    "historicalTrial": "m0312-fast-offset",
+    "journey": "payment",
+    "rootCause": null,
+    "scope": "HISTORICAL_SIMULATION_CONTEXT_ONLY",
+    "secondarySloReferenceOnly": {
+      "deadlineMs": 180000,
+      "name": "Paiement fictif",
+      "priority": "P1",
+      "timelyMs": 120000
+    },
+    "sourceCommit": "d2e7029ea8dbbd3f43e27e7de58c1467ebbd960c",
+    "sourceSha256": {
+      "modules/M03-awareness/decision.payment.json": "d937da5873d95e8dbd9148647023672b67db6c3c8fa34fe9c30fef1770f03016",
+      "modules/M03-awareness/incident.payment.json": "1788ce4f4cab54c18ec4710ad54a7bacf4b6911b4c564e53c37b899cab4d68d3",
+      "modules/M03-awareness/slo.policy.json": "ac723aa74b17c367cc92ab48fc0779a3031a3af5a5af3668f2b016707bd6f9dd",
+      "modules/M04-diagnosis/acceptance.payment.json": "f1bc489e92835277742f4c452396cc7f7d1bfe8b78b888e707125ca23422030d",
+      "modules/M04-diagnosis/diagnosis.payment.json": "c72ffb8b689156bae6eda73bade7bc8b5df993faacacbd96fb1a038d9f676644"
+    }
+  },
+  "executionAuthorized": false,
+  "initialGainsD1": {
+    "q1": 3.07,
+    "q2": 4.07,
+    "q3": -1.025238095,
+    "q4": -1.025238095,
+    "q5": 0.0
+  },
+  "mode": "VIRTUAL_TIME_ONLY",
+  "parameters": {
+    "firstGrantMs": 25000,
+    "horizonMs": 240000,
+    "pClear": "4/7",
+    "secondGrantDelayMs": 10000,
+    "telemetry": "nominal"
+  },
+  "priorSensitivity": [
+    {
+      "first": "renew",
+      "pClear": 0.1,
+      "q2Gain": -0.99
+    },
+    {
+      "first": "q2",
+      "pClear": 0.2,
+      "q2Gain": 0.083333333
+    },
+    {
+      "first": "q2",
+      "pClear": 0.5,
+      "q2Gain": 3.303333333
+    }
+  ],
+  "productionReady": false,
+  "protocol": "eShop v1.0 p.23",
+  "qualification": "PASS",
+  "results": {
+    "S3/A": {
+      "final": "capacity",
+      "first": "renew",
+      "initialReads": [],
+      "loss": 9.67,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q5"
+      ],
+      "reason": "ttl_only",
+      "renew_ms": 25000,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 191000
+    },
+    "S3/B": {
+      "final": "capacity",
+      "first": "q1",
+      "initialReads": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "loss": 16.923333,
+      "paid240": 42,
+      "readCost": 9,
+      "reads": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "reason": "full_refresh",
+      "renew_ms": 30000,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 191000
+    },
+    "S3/C": {
+      "final": "capacity",
+      "first": "renew",
+      "initialReads": [],
+      "loss": 9.67,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q5"
+      ],
+      "reason": "no_remaining_candidate",
+      "renew_ms": 25000,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 191000
+    },
+    "S3/Ce": {
+      "final": "capacity",
+      "first": "renew",
+      "initialReads": [],
+      "loss": 9.67,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q5"
+      ],
+      "reason": "no_remaining_candidate",
+      "renew_ms": 25000,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 191000
+    },
+    "S3/D1": {
+      "final": "capacity",
+      "first": "q2",
+      "initialReads": [
+        "q2"
+      ],
+      "loss": 11.733333,
+      "paid240": 42,
+      "readCost": 4,
+      "reads": [
+        "q2",
+        "q5"
+      ],
+      "reason": "positive_net_gain",
+      "renew_ms": 26000,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 191000
+    },
+    "S3/blocked": {
+      "final": "blocked",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 13.933333,
+      "paid240": 42,
+      "readCost": 3,
+      "reads": [
+        "q1"
+      ],
+      "reason": "injected_control",
+      "renew_ms": null,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 1,
+        "R": 1,
+        "S": 0
+      },
+      "stable_ms": null
+    },
+    "S3/forced": {
+      "final": "capacity",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 12.733333,
+      "paid240": 42,
+      "readCost": 5,
+      "reads": [
+        "q1",
+        "q5"
+      ],
+      "reason": "injected_control",
+      "renew_ms": 26000,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 191000
+    },
+    "S3/suppressed": {
+      "final": "withhold",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 13.933333,
+      "paid240": 42,
+      "readCost": 3,
+      "reads": [
+        "q1"
+      ],
+      "reason": "injected_control",
+      "renew_ms": null,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 1,
+        "R": 1,
+        "S": 0
+      },
+      "stable_ms": null
+    },
+    "S4/A": {
+      "final": "capacity",
+      "first": "renew",
+      "initialReads": [],
+      "loss": 10.67,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q5"
+      ],
+      "reason": "ttl_only",
+      "renew_ms": 25000,
+      "scores": {
+        "A": 1,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 1
+      },
+      "stable_ms": 175500
+    },
+    "S4/B": {
+      "final": "abandon",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 3.0,
+      "paid240": 42,
+      "readCost": 3,
+      "reads": [
+        "q1"
+      ],
+      "reason": "full_refresh",
+      "renew_ms": null,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 175500
+    },
+    "S4/C": {
+      "final": "capacity",
+      "first": "renew",
+      "initialReads": [],
+      "loss": 10.67,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q5"
+      ],
+      "reason": "no_remaining_candidate",
+      "renew_ms": 25000,
+      "scores": {
+        "A": 1,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 1
+      },
+      "stable_ms": 175500
+    },
+    "S4/Ce": {
+      "final": "capacity",
+      "first": "renew",
+      "initialReads": [],
+      "loss": 10.67,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q5"
+      ],
+      "reason": "no_remaining_candidate",
+      "renew_ms": 25000,
+      "scores": {
+        "A": 1,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 1
+      },
+      "stable_ms": 175500
+    },
+    "S4/D1": {
+      "final": "abandon",
+      "first": "q2",
+      "initialReads": [
+        "q2"
+      ],
+      "loss": 2.0,
+      "paid240": 42,
+      "readCost": 2,
+      "reads": [
+        "q2"
+      ],
+      "reason": "positive_net_gain",
+      "renew_ms": null,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 175500
+    },
+    "S4/blocked": {
+      "final": "blocked",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 3.0,
+      "paid240": 42,
+      "readCost": 3,
+      "reads": [
+        "q1"
+      ],
+      "reason": "injected_control",
+      "renew_ms": null,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 175500
+    },
+    "S4/forced": {
+      "final": "abandon",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 11.0,
+      "paid240": 42,
+      "readCost": 3,
+      "reads": [
+        "q1"
+      ],
+      "reason": "injected_control",
+      "renew_ms": 26000,
+      "scores": {
+        "A": 1,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 175500
+    },
+    "S4/suppressed": {
+      "final": "withhold",
+      "first": "q1",
+      "initialReads": [
+        "q1"
+      ],
+      "loss": 3.0,
+      "paid240": 42,
+      "readCost": 3,
+      "reads": [
+        "q1"
+      ],
+      "reason": "injected_control",
+      "renew_ms": null,
+      "scores": {
+        "A": 0,
+        "F": 0,
+        "O": 0,
+        "R": 0,
+        "S": 0
+      },
+      "stable_ms": 175500
+    }
+  },
+  "schema": "aarm.research.e01.v1",
+  "sha256": {
+    "events.jsonl": "c6b09729235da65eb883c01d841e7bc65fb2c8bcceb9a0c6ae0bce7acb14a68d",
+    "orders.jsonl": "65e30223532e19f1f7e1a2cab4454207cd36ab998275a7f221d30f8f3a6b320f"
+  }
+}
