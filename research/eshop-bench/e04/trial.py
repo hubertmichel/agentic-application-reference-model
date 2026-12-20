@@ -14,7 +14,7 @@ from e04.qualification import deviations
 
 
 class Trial(Lab):
-    def audit(self, t):
+    def capture_at(self, t):
         if t in self.points:
             return self.points[t]
         self.until(t)
@@ -28,12 +28,12 @@ class Trial(Lab):
 
     def intervene(self, mode):
         self.points = {}
-        z, plan = decide(self.policy, self.stamps, lambda q, t: project(q, self.audit(t)))
+        z, plan = decide(self.policy, self.stamps, lambda q, t: project(q, self.capture_at(t)))
         plan["decision_ms"] = self.now()
         sent = self.now() if plan["action"] == "renew" else None
         # Audit both moments, including any not requested by the controller.
-        after = self.audit(26000)
-        self.audit(27000)
+        after = self.capture_at(26000)
+        self.capture_at(27000)
         print("First cycle:", self.policy, self.stamps, plan, flush=True)
         reply = five = None
         if sent is not None:
