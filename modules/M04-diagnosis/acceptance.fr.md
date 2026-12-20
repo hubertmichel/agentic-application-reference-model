@@ -12,7 +12,7 @@ Cas historique lab01, trial `m0312-fast-offset`, simulation d'alerte KQL du 19 d
 | M04.2 | Préserver la provenance des traces | Aucun export historique ; 7 spans d'atelier synthétique, séparés |
 | M04.3 | Double RCA | Causes technique et systémique non établies ; 5 constats et 3 propositions |
 | M04.4 | Revue Azure SRE Agent | Une conversation Reader / Review, 9 contrôles de réponse ; audit indépendant absent |
-| M04.5 | Reproductibilité et garde-fous | 6 sorties recalculées, 10 contrôles intégrés, 78 tests locaux |
+| M04.5 | Reproductibilité et garde-fous | 6 sorties recalculées, 10 contrôles intégrés, 80 tests locaux |
 
 ## Atelier reproductible
 
@@ -22,7 +22,7 @@ Python 3.10+ sans dépendance, depuis ce répertoire :
     python3 acceptance.py > /tmp/aarm-m04-acceptance.json
     diff -u acceptance.payment.json /tmp/aarm-m04-acceptance.json
 
-Le [rapport machine](acceptance.payment.json) doit afficher PASS_WITH_LIMITATIONS et un passage M05 limité à la conception et aux tests hors ligne. Une sortie versionnée altérée, une réponse demandant une action ou une provenance d'évaluation incohérente entraîne FAIL, HOLD et un code de sortie non nul. Une entrée structurellement invalide interrompt la génération. Utiliser uniquement des copies locales pour les tests négatifs. Ce rapport n'est ni un jeton ni une décision d'accès.
+Le [rapport machine](acceptance.payment.json) doit afficher PASS_WITH_LIMITATIONS et un passage M05 limité à la conception et aux tests hors ligne. Une réponse observée alias du témoin synthétique (lien symbolique ou physique), une sortie versionnée altérée, une réponse demandant une action ou une provenance d'évaluation incohérente entraîne FAIL, HOLD et un code de sortie non nul. Une entrée structurellement invalide interrompt la génération. Utiliser uniquement des copies locales pour les tests négatifs. Ce rapport n'est ni un jeton ni une décision d'accès.
 
 ## Contrat de passage à M05
 
