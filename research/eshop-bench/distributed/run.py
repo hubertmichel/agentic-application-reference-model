@@ -15,6 +15,7 @@ from psycopg2.extras import RealDictCursor
 
 from controller import decide, check_second
 from verdict import assess
+from qualification import deviations
 
 EXCHANGE = "eshop_event_bus"
 PAYMENT = "PaymentProcessor"
@@ -48,6 +49,7 @@ class Lab:
         self.secret = os.environ["RABBITMQ_DEFAULT_PASS"]
         self.audit = {SUCCESS: Counter(), PAID: Counter()}
         self.paid = {}
+        self.verified = {}
         self.released = dict.fromkeys(range(1, 37), 0)
 
     def launch(self, name):
@@ -176,10 +178,18 @@ class Lab:
 
     def poll(self):
         self.alive()
-        self.cur.execute("""SELECT id FROM public.observations
+        self.broker.process_data_events(time_limit=0)
+        self.drain()
+        self.cur.execute("""SELECT * FROM public.observations
                             WHERE status='Paid' AND id BETWEEN 1 AND 42""")
+        stamp = self.now()
         for row in self.cur.fetchall():
-            self.paid.setdefault(row["id"], self.now())
+            key = row["id"]
+            self.paid.setdefault(key, stamp)
+            if (row["cents"] == 19999 and row["transitions"] == row["outbox"] == 1
+                    and row["regressions"] == 0
+                    and self.audit[SUCCESS][key] == self.audit[PAID][key] == 1):
+                self.verified.setdefault(key, stamp)
 
     def until(self, t):
         while self.now() < t:
@@ -205,6 +215,7 @@ class Lab:
                         and not any(a[43] for a in self.audit.values()), "late negative effect")
             if key <= 42:
                 rows.append(dict(record, observed_ms=self.paid.get(key), released_ms=self.released[key],
+                                 verified_ms=self.verified.get(key),
                                  effects=self.audit[SUCCESS][key], notifications=self.audit[PAID][key]))
         return rows
 
@@ -259,7 +270,8 @@ class Lab:
                     upstream=(Path("../../../modules/M01-application/upstream.sha").read_text().strip()),
                     revision_change_ms=change, notice_ms=notice, at25=before, at26=after,
                     plan=plan, request_ms=request, response_ms=response, five_consumers_ms=applied,
-                    last_initial_paid_ms=max((self.paid.get(i, 0) for i in range(1, 37)), default=0),
+                    last_initial_paid_ms=(max(self.paid[i] for i in range(1, 37))
+                                          if all(i in self.paid for i in range(1, 37)) else None),
                     at240=end, verdict=verdict, rows=rows, negative_control="43_StockConfirmed",
                     customer_ui_measured=False, H3="NOT_TESTED", executionAuthorized=False,
                     allowedActions=[])
@@ -270,8 +282,10 @@ def main(mode, out, tmp):
     try:
         lab.setup()
         result = lab.exercise(mode)
+        result["deviations"] = deviations(result)
         (out / "evidence.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
         print("E02_SUMMARY", json.dumps({k:v for k,v in result.items() if k != "rows"}))
+        require(not result["deviations"], str(result["deviations"]))
         require(result["verdict"]["integrity"], "lost, duplicate or invalid payment")
         require(result["at240"]["ready"] == 0, "backlog at horizon")
     finally:

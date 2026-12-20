@@ -33,15 +33,21 @@ if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
   echo "::add-mask::$POSTGRES_PASSWORD"
   echo "::add-mask::$RABBITMQ_DEFAULT_PASS"
 fi
-pg=$(docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_PASSWORD -e POSTGRES_DB=e02 postgres:16-alpine)
-mq=$(docker run -d --rm -p 127.0.0.1::5672 -e RABBITMQ_DEFAULT_USER=e02 -e RABBITMQ_DEFAULT_PASS rabbitmq:4.1-alpine)
+pg=$(docker run -d -p 127.0.0.1::5432 -e POSTGRES_PASSWORD -e POSTGRES_DB=e02 postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93)
+mq=$(docker run -d -p 127.0.0.1::5672 -e RABBITMQ_DEFAULT_USER=e02 -e RABBITMQ_DEFAULT_PASS --hostname aarm-rabbit -e RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS="+S 2:2" rabbitmq:4.1-alpine@sha256:2a9fb5a6f038b482dda21de3adb25c250db2dcfbfdc489832071cf62309f93d6)
 export E02_PG_PORT=$(docker port "$pg" 5432/tcp | cut -d: -f2)
 export E02_MQ_PORT=$(docker port "$mq" 5672/tcp | cut -d: -f2)
 for container in "$pg" "$mq"; do
   docker image inspect "$(docker inspect -f '{{.Image}}' "$container")" --format '{{index .RepoDigests 0}}' >> "$out/images.txt"
 done
+# Do not start a competing Erlang VM while the broker creates its cookie.
 for i in {1..60}; do
-  if docker exec "$pg" pg_isready -q -U postgres -d e02 && docker exec "$mq" rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1; then
+  if [[ "$(docker inspect -f '{{.State.Running}}' "$mq")" != true ]]; then
+    docker logs --tail 40 "$mq" 2>&1 | sed "s/$RABBITMQ_DEFAULT_PASS/***/g" >&2
+    exit 1
+  fi
+  if docker logs "$mq" 2>&1 | grep 'Server startup complete' >/dev/null &&
+    docker exec "$pg" pg_isready -q -h 127.0.0.1 -U postgres -d e02; then
     break
   fi
   sleep 1
