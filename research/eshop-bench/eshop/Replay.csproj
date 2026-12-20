@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EShopSources>$(MSBuildThisFileDirectory)../../../.work/eshop/src</EShopSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="$(EShopSources)/Ordering.Domain/Ordering.Domain.csproj" />
+    <!-- Compile only the payment handler and its upstream contracts. No AppHost or transport. -->
+    <Compile Include="$(EShopSources)/EventBus/Abstractions/IEventBus.cs" />
+    <Compile Include="$(EShopSources)/EventBus/Abstractions/IIntegrationEventHandler.cs" />
+    <Compile Include="$(EShopSources)/EventBus/Events/IntegrationEvent.cs" />
+    <Compile Include="$(EShopSources)/PaymentProcessor/PaymentOptions.cs" />
+    <Compile Include="$(EShopSources)/PaymentProcessor/IntegrationEvents/Events/OrderPaymentSucceededIntegrationEvent.cs" />
+    <Compile Include="$(EShopSources)/PaymentProcessor/IntegrationEvents/Events/OrderPaymentFailedIntegrationEvent.cs" />
+    <Compile Include="$(EShopSources)/PaymentProcessor/IntegrationEvents/Events/OrderStatusChangedToStockConfirmedIntegrationEvent.cs" />
+    <Compile Include="$(EShopSources)/PaymentProcessor/IntegrationEvents/EventHandling/OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs" />
+  </ItemGroup>
+</Project>

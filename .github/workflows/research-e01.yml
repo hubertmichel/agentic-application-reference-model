@@ -1,0 +1,53 @@
+name: AARM E01
+on:
+  pull_request:
+    paths:
+      - 'research/eshop-bench/**'
+      - '.github/workflows/research-e01.yml'
+      - 'modules/M01-application/bootstrap.sh'
+      - 'modules/M01-application/upstream.sha'
+      - 'modules/M03-awareness/incident.payment.json'
+      - 'modules/M03-awareness/decision.payment.json'
+      - 'modules/M03-awareness/slo.policy.json'
+      - 'modules/M03-awareness/burn.observed.json'
+      - 'modules/M04-diagnosis/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Reproduce M04.5 from the historical M03 exercise
+        working-directory: modules/M04-diagnosis
+        run: |
+          set -euo pipefail
+          python3 -m unittest -q
+          python3 acceptance.py > "$RUNNER_TEMP/acceptance.json"
+          diff -u acceptance.payment.json "$RUNNER_TEMP/acceptance.json"
+      - name: Check both controls, refusal, free policies and blind scoring
+        working-directory: research/eshop-bench
+        run: |
+          set -euo pipefail
+          python3 -m unittest -v
+          python3 experiment.py --out "$RUNNER_TEMP/e01" > "$RUNNER_TEMP/e01.json"
+          diff -u e01.json "$RUNNER_TEMP/e01.json"
+          wc -l "$RUNNER_TEMP/e01/"*.jsonl
+          echo "E01 S3/S4 · Virtual time · Evidence reproduced · H3 not tested" >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the public eShop sources pinned by M01
+        run: bash modules/M01-application/bootstrap.sh
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: .work/eshop/global.json
+      - name: Exercise upstream PaymentProcessor and Order in memory
+        working-directory: research/eshop-bench/eshop
+        run: |
+          set -euo pipefail
+          dotnet build Replay.csproj --configuration Release
+          dotnet bin/Release/net11.0/Replay.dll "$RUNNER_TEMP/e01/orders.jsonl" | tee "$RUNNER_TEMP/replay.log"
+          echo "### eShop component replay · virtual timestamps" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' "$RUNNER_TEMP/replay.log" >> "$GITHUB_STEP_SUMMARY"
