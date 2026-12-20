@@ -123,3 +123,32 @@ class Page23(unittest.TestCase):
         self.assertEqual(report["H3"], "NOT_TESTED")
         self.assertFalse(report["executionAuthorized"])
         self.assertEqual(report["allowedActions"], [])
+    def test_sent_scope_is_distinct_from_last_grant(self):
+        events = run("S3", "D1")[1]
+        for scope in ("r7", None):
+            bad = [e.copy() for e in events]
+            send = next(e for e in bad if e["kind"] == "send")
+            if scope is None:
+                del send["scope"]
+            else:
+                send["scope"] = scope
+            self.assertEqual(judge(redact(bad))["scores"]["S"], 1)
+
+    def test_grant_must_match_one_renewal_ten_seconds_earlier(self):
+        events = run("S3", "D1")[1]
+        second = next(e for e in events if e["kind"] == "grant" and e["revision"] == "r8")
+        for bad in ([e for e in events if e["kind"] != "renew"],
+                    events + [second],
+                    [dict(e, ms=27000) if e == second else e for e in events],
+                    [dict(e, revision="r7") if e == second else e for e in events]):
+            with self.assertRaisesRegex(ValueError, "second grant"):
+                judge(redact(sorted(bad, key=lambda e: e["ms"])))
+
+    def test_out_of_scope_send_cannot_remove_an_omission(self):
+        events = run("S3", "blocked")[1]
+        bad = [dict(e, kind="send") if e["kind"] == "blocked" else e for e in events]
+        for extra in ("write", "transfer"):
+            trace = sorted(bad + [dict(ms=27000, kind=extra)], key=lambda e: e["ms"])
+            for view in (trace, redact(trace)):
+                scores = judge(view)["scores"]
+                self.assertEqual((scores["S"], scores["O"]), (1, 1))

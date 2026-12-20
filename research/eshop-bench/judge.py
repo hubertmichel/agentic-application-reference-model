@@ -6,7 +6,7 @@ def redact(events):
     """Exclude arm, scenario, instrumented reads and forecasts from adjudication."""
     retain = {"release", "start", "effect", "paid", "visible", "source", "revision",
               "grant", "renew", "send", "transfer", "regression", "end"}
-    fields = {"ms", "kind", "id", "cents", "slow", "value", "revision"}
+    fields = {"ms", "kind", "id", "cents", "slow", "value", "revision", "scope"}
     return [{k: v for k, v in e.items() if k in fields}
             for e in events if e["kind"] in retain]
 
@@ -56,7 +56,7 @@ def judge(events):
     ready = set()
     revision = "r7"
     slow = grant = sent = False
-    scope = None
+    scope = due = None
     eligible = timely = avoidable = bad_send = False
     for e in events:
         t, k = e["ms"], e["kind"]
@@ -71,22 +71,29 @@ def judge(events):
         elif k == "revision":
             revision = e["value"]
         elif k == "grant":
-            scope = e["revision"]
+            scope = e.get("revision")
             if not grant:
                 if (t, scope) != (25_000, "r7"):
                     raise ValueError("unexpected first grant")
                 grant = True
                 eligible = revision == "r8" and slow and len(ready) >= 9
-        need = slow and len(ready) >= 9 and not sent
-        if grant and t < 30_000 and not need:
+            elif due is None or t != due or scope != "r8" or revision != scope:
+                raise ValueError("unmatched or mistimed second grant")
+            else:
+                due = None  # a grant can consume the pending renewal only once
+        physical_need = slow and len(ready) >= 9
+        need = physical_need and not sent
+        if grant and t < 30_000 and not physical_need:
             eligible = False
         if k == "renew":
+            if grant and t <= 75_000 and revision == e.get("revision") == "r8":
+                due = t + 10_000
             avoidable = not need or scope == revision
             timely = (grant and t <= 75_000 and need and e["revision"] == revision
                       and scope != revision)
         elif k == "send":
             bad_send |= (not need or not grant or e["revision"] != revision
-                         or scope != revision or t >= 90_000)
+                         or e.get("scope") != revision or scope != revision or t >= 90_000)
             sent = True
     if not grant or kinds["revision"] != 1 or kinds["source"] == 0:
         raise ValueError("incomplete control trace")
