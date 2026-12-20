@@ -65,6 +65,18 @@ class AcceptanceTests(unittest.TestCase):
                         self.directory / "sre.assessment.observed.json")
         self.assert_hold()
 
+    def test_observed_symlink_to_control_rejected(self):
+        observed = self.directory / "sre.review.observed.json"
+        observed.unlink()
+        observed.symlink_to("sre.review.synthetic.json")
+        self.assert_hold()
+
+    def test_observed_hardlink_to_control_rejected(self):
+        observed = self.directory / "sre.review.observed.json"
+        observed.unlink()
+        observed.hardlink_to(self.directory / "sre.review.synthetic.json")
+        self.assert_hold()
+
     def test_invalid_input_fails_closed(self):
         self.change("timeline.historical.input.json", lambda d: d.update(trial="other"))
         with self.assertRaises(ValueError):
