@@ -1,0 +1,23 @@
+name: M05 autonomy gateway
+on:
+  pull_request:
+    paths:
+      - 'modules/M05-autonomy-gateway/**'
+      - 'specification/aacs/**'
+      - '.github/workflows/m05-autonomy-gateway.yml'
+permissions:
+  contents: read
+jobs:
+  offline-aacs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Validate declaration and reproduce inspection
+        working-directory: modules/M05-autonomy-gateway
+        run: |
+          python3 -m unittest -v
+          python3 contract.py > "$RUNNER_TEMP/inspection.synthetic.json"
+          diff -u inspection.synthetic.json "$RUNNER_TEMP/inspection.synthetic.json"
