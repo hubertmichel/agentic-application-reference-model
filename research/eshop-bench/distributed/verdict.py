@@ -3,7 +3,7 @@
 The caller supplies counters through 240 s. The first independent PostgreSQL
 observation bounds Paid visibility in the database, not in the customer UI.
 """
-COUNTERS = ("transitions", "effects", "notifications", "outbox", "regressions")
+COUNTERS = ("samples", "transitions", "effects", "notifications", "outbox", "regressions")
 FIELDS = {"id", "released_ms", "observed_ms", "verified_ms", "cents", "status", *COUNTERS}
 
 
@@ -36,7 +36,7 @@ def assess(rows):
         if end is not None and key >= 37:
             witnesses.append(end - start)
         if (row["status"] != "Paid" or verified is None or row["cents"] != 19_999
-                or tuple(row[k] for k in COUNTERS) != (1, 1, 1, 1, 0)):
+                or tuple(row[k] for k in COUNTERS) != (1, 1, 1, 1, 1, 0)):
             invalid.append(key)
 
     latency = max(witnesses) if len(witnesses) == 6 else None

@@ -216,6 +216,7 @@ class Lab:
             if key <= 42:
                 rows.append(dict(record, observed_ms=self.paid.get(key), released_ms=self.released[key],
                                  verified_ms=self.verified.get(key),
+                                 samples=len(list(self.tmp.glob(f"latency-{key}-*"))),
                                  effects=self.audit[SUCCESS][key], notifications=self.audit[PAID][key]))
         return rows
 

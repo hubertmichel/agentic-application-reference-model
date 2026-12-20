@@ -22,7 +22,7 @@ DELAY = '''if (@event.OrderId is >= 1 and <= 42)
             while (timer.ElapsedMilliseconds < 16000 && !System.IO.File.Exists(release))
                 await Task.Delay(20);
             if (timer.ElapsedMilliseconds < 16000) await Task.Delay(500);
-            var sample = System.IO.Path.Combine(lab, $"latency-{@event.OrderId}");
+            var sample = System.IO.Path.Combine(lab, $"latency-{@event.OrderId}-{Guid.NewGuid():N}");
             System.IO.File.WriteAllText(sample + ".tmp", timer.ElapsedMilliseconds.ToString());
             System.IO.File.Move(sample + ".tmp", sample);
         }

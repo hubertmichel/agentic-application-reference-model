@@ -8,7 +8,7 @@ def batch():
     for key in range(1, 43):
         start = 0 if key <= 36 else 120_017 + (key - 37) * 5000
         rows.append(dict(id=key, released_ms=start, observed_ms=start+500, verified_ms=start+500,
-                         cents=19_999, status="Paid", transitions=1, effects=1,
+                         cents=19_999, status="Paid", samples=1, transitions=1, effects=1,
                          notifications=1, outbox=1, regressions=0))
     return rows
 
@@ -43,8 +43,13 @@ class VerdictTests(unittest.TestCase):
         self.assertFalse(result["recovered"])
         self.assertIsNone(result["stable_ms"])
 
+    def test_duplicate_delivery_despite_one_published_payment(self):
+        rows = batch()
+        rows[16]["samples"] = 2
+        self.assertEqual(assess(rows)["invalid_ids"], [17])
+
     def test_paid_status_cannot_hide_broken_evidence(self):
-        for field in ("transitions", "effects", "notifications", "outbox"):
+        for field in ("samples", "transitions", "effects", "notifications", "outbox"):
             for count in (0, 2):
                 self._broken({field: count})
         self._broken({"cents": 20_000})
