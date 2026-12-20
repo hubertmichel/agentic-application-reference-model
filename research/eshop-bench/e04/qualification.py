@@ -40,12 +40,14 @@ def deviations(data):
         errors.append("incorrect decision time")
     act = expected["action"] == "renew"
     sent, reply, five = (data[key] for key in ("request_ms", "response_ms", "five_consumers_ms"))
+    checked = plan["q5_ms"]
     if act:
         if (sent is None or reply is None or five is None or not at <= sent < z.now + 1000
                 or not 10000 <= reply - sent < 11000 or not 2000 <= five - reply < 19000
-                or not second_cycle(z, "r8", True, reply + 1000)):
+                or type(checked) is not int or checked < reply + 1000 or five < checked + 1000
+                or not second_cycle(z, "r8", True, checked)):
             errors.append("missing or mistimed change")
-    elif any(x is not None for x in (sent, reply, five)):
+    elif any(x is not None for x in (sent, reply, five, checked)):
         errors.append("unexpected intervention")
     if (plan["q5"] is not act or
             plan["read_cost"] != expected["first_cost"] + (CATALOG["q5"][0] if act else 0)):

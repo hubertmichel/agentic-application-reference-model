@@ -34,6 +34,18 @@ class DecisionTests(unittest.TestCase):
                        dict(audit27=dict(case["audit27"], ms=28000))):
             self.assertTrue(deviations(dict(case, **change)))
 
+    def test_gate_records_the_real_check_time(self):
+        for age in ("Fresh", "Q1", "Both"):
+            item = sample("S3", age, "C")
+            self.assertEqual(deviations(item), [])
+            # Five consumers could still connect within their own 19 s window.
+            item["five_consumers_ms"] += 5000
+            item["plan"]["q5_ms"] += 2000
+            self.assertTrue(deviations(item))
+        item = sample("S4", "Both", "D1")
+        item["plan"]["q5_ms"] = 37000
+        self.assertTrue(deviations(item))
+
     def test_unsupported_arms(self):
         with self.assertRaises(ValueError):
             issued("unknown")

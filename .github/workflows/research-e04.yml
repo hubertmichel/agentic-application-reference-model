@@ -45,7 +45,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: e04-${{ matrix.mode }}-${{ matrix.freshness }}-${{ matrix.policy }}
+          name: e04-${{ matrix.mode }}-${{ matrix.freshness }}-${{ matrix.policy }}-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/e04/
           retention-days: 14
   compare:
@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: e04-*
+          pattern: 'e04-*-a${{ github.run_attempt }}'
           path: ${{ runner.temp }}/trials
       - name: Recompute and compare 24 trials
         run: |
@@ -67,6 +67,6 @@ jobs:
           python3 research/eshop-bench/e04/summary.py "$RUNNER_TEMP/comparison.json" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: comparison
+          name: comparison-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/comparison.json
           retention-days: 14

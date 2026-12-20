@@ -28,6 +28,6 @@ python3 research/eshop-bench/e04/compare.py "$work"/e04-*/evidence.json > "$work
 python3 research/eshop-bench/e04/summary.py "$work/comparison.json"
 ```
 
-For offline verification, extract all 24 `e04-*` artifacts from the same attempt to separate folders and repeat the final two commands. Keep all four files including the instrumentation diff. The comparison rejects missing, duplicate or mixed trials. Rerun the whole block after a technical failure, preserving the original evidence. Artifacts expire after 14 days.
+For offline verification, extract all 24 `e04-*-aN` artifacts from the same attempt N to separate folders and repeat the final two commands. The comparison is stored as `comparison-aN`. The actual permission check is recorded in `plan.q5_ms`. On failure the recorder makes a best-effort `partial-audit.json` snapshot that is ineligible for comparison. Keep all four files including the instrumentation diff. The comparison rejects missing, duplicate or mixed trials. Rerun the whole block after a technical failure, preserving the original evidence. Artifacts expire after 14 days.
 
 Contrasts are signed differences within each mode and freshness condition. First-cycle cost excludes q5. Computation excludes waiting for probes. One trial per cell and dependent orders allow a descriptive comparison only. Payments and approvals are simulated. The bench observes SQL and AMQP, without testing UI visibility or H3.

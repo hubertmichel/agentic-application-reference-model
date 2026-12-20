@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from contextlib import suppress
 import sys
 import time
 
@@ -30,6 +31,8 @@ class Trial(Lab):
         self.points = {}
         z, plan = decide(self.policy, self.stamps, lambda q, t: project(q, self.capture_at(t)))
         plan["decision_ms"] = self.now()
+        plan["q5_ms"] = None
+        self.plan = plan
         sent = self.now() if plan["action"] == "renew" else None
         # Audit both moments, including any not requested by the controller.
         after = self.capture_at(26000)
@@ -41,7 +44,8 @@ class Trial(Lab):
             reply = self.now()
             self.until(reply + 1000)
             start = time.perf_counter_ns()
-            require(second_cycle(z, "r8", True, self.now()), "second-cycle gate")
+            plan["q5_ms"] = self.now()
+            require(second_cycle(z, "r8", True, plan["q5_ms"]), "second-cycle gate")
             plan["continuation_ns"] = time.perf_counter_ns() - start
             plan["read_cost"] += CATALOG["q5"][0]
             plan["q5"] = True
@@ -52,6 +56,15 @@ class Trial(Lab):
                        "two additional consumers", 15)
             five = self.now()
         return after, plan, sent, reply, five
+
+
+def retain_partial(lab, out, mode, freshness, reason):
+    # No raw exception text, process logs or connection strings in the artifact.
+    partial = dict(schema="aarm.research.e04.partial", eligible=False, mode=mode,
+                   policy=lab.policy, freshness=freshness, error=type(reason).__name__,
+                   points=getattr(lab, "points", {}), plan=getattr(lab, "plan", None))
+    with suppress(OSError, TypeError, ValueError):
+        (out / "partial-audit.json").write_text(json.dumps(partial, indent=2)+"\n")
 
 
 def main(mode, out, tmp, policy, freshness):
@@ -73,8 +86,13 @@ def main(mode, out, tmp, policy, freshness):
         require(not result["deviations"], str(result["deviations"]))
         require(result["verdict"]["integrity"], "lost, duplicate or invalid payment")
         require(result["at240"]["ready"] == 0, "backlog at horizon")
-    finally:
-        lab.close(sys.exc_info()[0] is not None)
+    except Exception as error:
+        retain_partial(lab, out, mode, freshness, error)
+        with suppress(Exception):
+            lab.close(True)
+        raise
+    else:
+        lab.close(False)
 
 
 if __name__ == "__main__":

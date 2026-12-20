@@ -29,7 +29,8 @@ def sample(mode, freshness, policy):
              successes=36 if clear else 3)
     plan = dict(first=reads[0] if reads else "renew", reads=reads, first_cost=first_cost,
                 old_scope_blocked=True, action="renew" if apply else "abandon",
-                decision_ms=decision, compute_ns=1000, read_cost=first_cost + 2 * apply, q5=apply)
+                decision_ms=decision, compute_ns=1000, read_cost=first_cost + 2 * apply, q5=apply,
+                q5_ms=decision + 11000 if apply else None)
     rows = [dict(id=o.key, released_ms=o.release, observed_ms=o.finish, verified_ms=o.finish,
                  cents=19999, samples=1, status="Paid", transitions=1, effects=1,
                  notifications=1, outbox=1, regressions=0) for o in schedule(clear, five)]
