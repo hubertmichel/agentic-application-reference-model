@@ -22,7 +22,8 @@ python3 instrument.py "$E02_SRC" > "$out/changes.diff"
   cd "$E02_SRC"
   dotnet --version > "$out/sdk.txt"
   for svc in PaymentProcessor Ordering.API; do
-    dotnet build "src/$svc/$svc.csproj" -c Release --nologo -v:q
+    dotnet build "src/$svc/$svc.csproj" -c Release --nologo -v:q -o "$tmp/bin/$svc"
+    test -f "$tmp/bin/$svc/$svc.dll"
   done
 )
 python3 -m venv "$tmp/env"

@@ -69,7 +69,7 @@ class Lab:
             env["ConnectionStrings__orderingdb"] = (
                 f"Host={HOST};Port={self.pg};Database=e02;Username=postgres;Password={self.password}")
         with log.open("wb") as file:
-            task = subprocess.Popen(["dotnet", f"bin/Release/net11.0/{name}.dll"],
+            task = subprocess.Popen(["dotnet", str(self.tmp / "bin" / name / f"{name}.dll")],
                                     cwd=root, env=env, stdout=file, stderr=subprocess.STDOUT)
         self.workers.append((task, log))
 
