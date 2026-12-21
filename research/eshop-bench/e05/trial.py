@@ -10,22 +10,24 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(BASE / "distributed"), str(BASE)]
 from run import PAYMENT, require, wait_until
 from e04.trial import Trial as AuditTrial
-from e05.decision import decide, observe, issued, due, DELAYS
+from e05 import decision
 from e03.decision import second_cycle, CATALOG
 from e05.qualification import deviations
 
 
 class Trial(AuditTrial):
+    adapter = decision
+
     def intervene(self, mode):
         self.points = {}
 
         def read(query, start):
-            deadline = due(query, start, self.telemetry)
+            deadline = self.adapter.due(query, start, self.telemetry)
             for t in range(26000, deadline + 1, 1000):
                 self.capture_at(t)
-            return observe(query, start, self.telemetry, {str(deadline): self.points[deadline]})
+            return self.adapter.observe(query, start, self.telemetry, {str(deadline): self.points[deadline]})
 
-        z, plan = decide(self.policy, read)
+        z, plan = self.adapter.decide(self.policy, read)
         plan["decision_ms"] = self.now()
         plan["q5_ms"] = None
         self.plan = plan
@@ -57,30 +59,33 @@ class Trial(AuditTrial):
 
 def retain_partial(lab, out, mode, telemetry, reason):
     # No raw exception text, process logs or connection strings in the artifact.
-    partial = dict(schema="aarm.research.e05.partial", eligible=False, mode=mode,
+    experiment = getattr(lab, "adapter", decision).EXPERIMENT
+    partial = dict(schema=f"aarm.research.{experiment}.partial", eligible=False, mode=mode,
                    policy=lab.policy, telemetry=telemetry, error=type(reason).__name__,
                    points=getattr(lab, "points", {}), plan=getattr(lab, "plan", None))
     with suppress(OSError, TypeError, ValueError):
         (out / "partial-audit.json").write_text(json.dumps(partial, indent=2)+"\n")
 
 
-def main(mode, out, tmp, policy, telemetry):
-    require(mode in ("S3", "S4"), "unregistered E05 mode")
+def main(mode, out, tmp, policy, telemetry, *, trial_class=Trial):
+    adapter = trial_class.adapter
+    experiment = adapter.EXPERIMENT
+    require(mode in ("S3", "S4"), "unregistered mode")
     require(policy in ("D1", "C", "Ce"), "unknown policy")
-    lab = Trial(tmp)
+    lab = trial_class(tmp)
     lab.policy = policy
-    require(telemetry in DELAYS, "unknown telemetry")
+    require(telemetry in adapter.DELAYS, "unknown telemetry")
     lab.telemetry = telemetry
     try:
         lab.setup()
         result = lab.exercise(mode)
         block = os.getenv("GITHUB_RUN_ID", "local") + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1")
-        result.update(schema="aarm.research.e05.v1", policy=policy, block=block,
-                      issued_ms=issued("Both"), telemetry=telemetry,
+        result.update(schema=f"aarm.research.{experiment}.v1", policy=policy, block=block,
+                      issued_ms=adapter.issued("Both"), telemetry=telemetry,
                       audit={str(t): p for t, p in lab.points.items()})
-        result["deviations"] = deviations(result)
+        result["deviations"] = deviations(result, adapter=adapter)
         (out / "evidence.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
-        print("E05_SUMMARY", json.dumps({k:v for k,v in result.items() if k != "rows"}))
+        print(experiment.upper() + "_SUMMARY", json.dumps({k:v for k,v in result.items() if k != "rows"}))
         require(not result["deviations"], str(result["deviations"]))
         require(result["verdict"]["integrity"], "lost, duplicate or invalid payment")
         require(result["at240"]["ready"] == 0, "backlog at horizon")
