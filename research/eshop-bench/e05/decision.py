@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from e04.decision import initial, issued, project
 from policies import CATALOG, View, choose, ingest, may_send
 
+EXPERIMENT = "e05"
+TARGET = "q1"
 DELAYS = {"Nominal": 1000, "Delayed": 2000, "Lost": CATALOG["q1"][1], "Conflict": 1000}
 
 
