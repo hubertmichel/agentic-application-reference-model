@@ -1,0 +1,12 @@
+{
+  "allowedActions": [],
+  "contractId": "synthetic-payment-recovery",
+  "contractSha256": "b0332f119fbe8f3b2c1078c01ad9bf61cbb18b9781ceb74caa0f35dec9511d0b",
+  "decision": "DENY",
+  "declaredGrantCount": 1,
+  "executionAuthorized": false,
+  "reason": "DRAFT_NOT_RUNTIME_AUTHORIZATION",
+  "schema": "aarm.aacs.contract-inspection.v0.1",
+  "scope": "SYNTHETIC_OFFLINE_STRUCTURE_ONLY",
+  "validDeclaration": true
+}
