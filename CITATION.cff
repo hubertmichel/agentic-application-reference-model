@@ -1,6 +1,9 @@
 cff-version: 1.2.0
 message: "If you use AARM, cite this software and include the exact Git commit you evaluated."
 type: software
+version: "v1.0"
+date-released: 2026-12-30
+doi: "10.5281/zenodo.25807193"
 license: Apache-2.0
 title: "AARM — Autonomic Application Reference Model"
 authors:

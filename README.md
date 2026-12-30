@@ -35,7 +35,11 @@ A successful run produces no diff. The reference traces contain 3,572 event line
 
 ### Cite AARM
 
-[Michel Hubert](https://orcid.org/0009-0009-5529-9250). *AARM — Autonomic Application Reference Model* [software]. [Source repository](https://github.com/hubertmichel/agentic-application-reference-model). Include the full commit hash and experiment ID in your methods.
+[Hubert, M.](https://orcid.org/0009-0009-5529-9250) (2026). *AARM — Autonomic Application Reference Model* (v1.0) [Computer software]. Zenodo. [10.5281/zenodo.25807193](https://doi.org/10.5281/zenodo.25807193)
+
+For reproducibility, cite the version you used and report the full commit hash and experiment ID. The [v1.0 source snapshot](https://github.com/hubertmichel/agentic-application-reference-model/tree/429a06169be62a6725833fa5cc4183928fa9194e) corresponds to the citation above.
+
+To refer to AARM across all versions, use the [project DOI](https://doi.org/10.5281/zenodo.25807192).
 
 GitHub reads [CITATION.cff](CITATION.cff). Zenodo uses [.zenodo.json](.zenodo.json) in preference to the CFF file.
 
