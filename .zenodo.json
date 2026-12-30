@@ -1,0 +1,19 @@
+{
+  "title": "AARM — Autonomic Application Reference Model",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Hubert, Michel",
+      "orcid": "0009-0009-5529-9250"
+    }
+  ],
+  "description": "AARM separates proposed actions from authorization, execution and verification. The eShop research bench tests how delayed approvals and unreliable telemetry affect recovery decisions in a simulated payment workflow. AARM code is licensed under Apache-2.0. Original AARM scientific documentation is licensed under CC-BY-4.0. Third-party materials retain their own licenses.",
+  "keywords": [
+    "autonomic computing",
+    "self-adaptive systems",
+    "software architecture",
+    "distributed systems",
+    "experimental software engineering"
+  ],
+  "license": "apache-2.0"
+}

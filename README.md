@@ -1,4 +1,4 @@
-# AARM — Agentic Application Reference Model
+# AARM — Autonomic Application Reference Model
 
 **Planete IT — Michel Hubert**
 
@@ -9,6 +9,44 @@ A vendor-neutral reference model for autonomic applications, with a Microsoft ac
 ## Research
 
 - [E01 · eShop delayed-approval experiment](research/eshop-bench/README.md) · [Banc expérimental et résultats en français](research/eshop-bench/README.fr.md)
+- [E02 · Distributed payment integration](research/eshop-bench/distributed/README.md)
+- [E03 · Cost and benefit of an extra observation](research/eshop-bench/e03/README.md)
+- [E04 · Probe ordering and decision cost](research/eshop-bench/e04/README.md)
+- [E05 · Decisions under unreliable queue telemetry](research/eshop-bench/e05/README.md)
+
+### Reproduce E01 locally
+
+Should a controller ask for approval again if the service revision changes while a request is pending? E01 simulates this decision using a virtual clock. It does not measure production latency or execute cloud actions.
+
+Start at the root of a full checkout with Python 3.10+ and a POSIX shell. Record the commit and use a clean working tree so that the inputs and expected report match.
+
+```sh
+git rev-parse HEAD
+git status --short
+cd research/eshop-bench
+python3 -m unittest -v &&
+work=$(mktemp -d) &&
+python3 experiment.py --out "$work/traces" > "$work/report.json" &&
+diff -u e01.json "$work/report.json" &&
+wc -l "$work/traces/"*.jsonl
+```
+
+A successful run produces no diff. The reference traces contain 3,572 event lines and 672 order lines (16 batches of 42). The report includes both trace digests. If the comparison fails, keep the temporary directory and compare the inputs with the recorded commit before interpreting the results.
+
+### Cite AARM
+
+[Michel Hubert](https://orcid.org/0009-0009-5529-9250). *AARM — Autonomic Application Reference Model* [software]. [Source repository](https://github.com/hubertmichel/agentic-application-reference-model). Include the full commit hash and experiment ID in your methods.
+
+GitHub reads [CITATION.cff](CITATION.cff). Zenodo uses [.zenodo.json](.zenodo.json) in preference to the CFF file.
+
+## Licensing
+
+- **Code** — [Apache License 2.0](LICENSE) (`Apache-2.0`) covers original AARM source code, scripts, tests, infrastructure templates and code examples, including those embedded in documents.
+- **Scientific documentation** — [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt) (`CC-BY-4.0`) covers original AARM research protocols, experiment guides, scientific explanations, figures and tables, including the scientific text in this README.
+
+When adapting the documentation, credit Michel Hubert and any other named creators, link to the [source](https://github.com/hubertmichel/agentic-application-reference-model) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retain applicable notices and indicate changes.
+
+Third-party material retains its own terms. In particular, upstream eShop remains under MIT. The license fields in the citation and Zenodo metadata describe the software.
 
 ## Start here
 
@@ -28,4 +66,4 @@ A vendor-neutral reference model for autonomic applications, with a Microsoft ac
 
 ## Status
 
-M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03 covers declared application identity, lab business metrics, supervised investigation and offline decision proposals. M04.0–M04.1 adds an offline diagnostic evidence contract and hypothesis assessment. Neither module authenticates approval or authorizes execution; no runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
+M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03 covers declared application identity, lab business metrics, supervised investigation and offline decision proposals. M04.0–M04.1 adds an offline diagnostic evidence contract and hypothesis assessment. Neither module authenticates approval or authorizes execution; no runtime enforcement is provided yet.
