@@ -1,4 +1,4 @@
-# AARM — Agentic Application Reference Model
+# AARM — Autonomic Application Reference Model
 
 **Planete IT — Michel Hubert**
 
@@ -35,9 +35,18 @@ A successful run produces no diff. The reference traces contain 3,572 event line
 
 ### Cite AARM
 
-[Michel Hubert](https://orcid.org/0009-0009-5529-9250). *AARM — Agentic Application Reference Model* [software]. [Source repository](https://github.com/hubertmichel/agentic-application-reference-model). Include the full commit hash and experiment ID in your methods.
+[Michel Hubert](https://orcid.org/0009-0009-5529-9250). *AARM — Autonomic Application Reference Model* [software]. [Source repository](https://github.com/hubertmichel/agentic-application-reference-model). Include the full commit hash and experiment ID in your methods.
 
-GitHub reads [CITATION.cff](CITATION.cff). Zenodo uses [.zenodo.json](.zenodo.json) in preference to the CFF file. Before publishing a release, confirm the AARM license, record it in both files and check that the title, authors and release version agree. The upstream eShop license does not establish a license for AARM.
+GitHub reads [CITATION.cff](CITATION.cff). Zenodo uses [.zenodo.json](.zenodo.json) in preference to the CFF file.
+
+## Licensing
+
+- **Code** — [Apache License 2.0](LICENSE) (`Apache-2.0`) covers original AARM source code, scripts, tests, infrastructure templates and code examples, including those embedded in documents.
+- **Scientific documentation** — [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt) (`CC-BY-4.0`) covers original AARM research protocols, experiment guides, scientific explanations, figures and tables, including the scientific text in this README.
+
+When adapting the documentation, credit Michel Hubert and any other named creators, link to the [source](https://github.com/hubertmichel/agentic-application-reference-model) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), retain applicable notices and indicate changes.
+
+Third-party material retains its own terms. In particular, upstream eShop remains under MIT. The license fields in the citation and Zenodo metadata describe the software.
 
 ## Start here
 
@@ -57,4 +66,4 @@ GitHub reads [CITATION.cff](CITATION.cff). Zenodo uses [.zenodo.json](.zenodo.js
 
 ## Status
 
-M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03 covers declared application identity, lab business metrics, supervised investigation and offline decision proposals. M04.0–M04.1 adds an offline diagnostic evidence contract and hypothesis assessment. Neither module authenticates approval or authorizes execution; no runtime enforcement is provided yet. Licensing of AARM pending maintainer approval; eShop upstream is MIT.
+M00 training kit completed. M01 local and cloud business journeys passed ([cloud evidence](https://github.com/hubertmichel/agentic-application-reference-model/actions/runs/50492008292)); dashboard activation, cleanup and final costs remain open. M02 platform baseline recorded. Traces and catalog SLIs remain unmeasured. M03 covers declared application identity, lab business metrics, supervised investigation and offline decision proposals. M04.0–M04.1 adds an offline diagnostic evidence contract and hypothesis assessment. Neither module authenticates approval or authorizes execution; no runtime enforcement is provided yet.
