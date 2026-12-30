@@ -9,6 +9,35 @@ A vendor-neutral reference model for autonomic applications, with a Microsoft ac
 ## Research
 
 - [E01 · eShop delayed-approval experiment](research/eshop-bench/README.md) · [Banc expérimental et résultats en français](research/eshop-bench/README.fr.md)
+- [E02 · Distributed payment integration](research/eshop-bench/distributed/README.md)
+- [E03 · Cost and benefit of an extra observation](research/eshop-bench/e03/README.md)
+- [E04 · Probe ordering and decision cost](research/eshop-bench/e04/README.md)
+- [E05 · Decisions under unreliable queue telemetry](research/eshop-bench/e05/README.md)
+
+### Reproduce E01 locally
+
+Should a controller ask for approval again if the service revision changes while a request is pending? E01 simulates this decision using a virtual clock. It does not measure production latency or execute cloud actions.
+
+Start at the root of a full checkout with Python 3.10+ and a POSIX shell. Record the commit and use a clean working tree so that the inputs and expected report match.
+
+```sh
+git rev-parse HEAD
+git status --short
+cd research/eshop-bench
+python3 -m unittest -v &&
+work=$(mktemp -d) &&
+python3 experiment.py --out "$work/traces" > "$work/report.json" &&
+diff -u e01.json "$work/report.json" &&
+wc -l "$work/traces/"*.jsonl
+```
+
+A successful run produces no diff. The reference traces contain 3,572 event lines and 672 order lines (16 batches of 42). The report includes both trace digests. If the comparison fails, keep the temporary directory and compare the inputs with the recorded commit before interpreting the results.
+
+### Cite AARM
+
+[Michel Hubert](https://orcid.org/0009-0009-5529-9250). *AARM — Agentic Application Reference Model* [software]. [Source repository](https://github.com/hubertmichel/agentic-application-reference-model). Include the full commit hash and experiment ID in your methods.
+
+GitHub reads [CITATION.cff](CITATION.cff). Zenodo uses [.zenodo.json](.zenodo.json) in preference to the CFF file. Before publishing a release, confirm the AARM license, record it in both files and check that the title, authors and release version agree. The upstream eShop license does not establish a license for AARM.
 
 ## Start here
 
