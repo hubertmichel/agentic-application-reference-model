@@ -1,0 +1,18 @@
+{
+  "title": "AARM — Agentic Application Reference Model",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Hubert, Michel",
+      "orcid": "0009-0009-5529-9250"
+    }
+  ],
+  "description": "AARM separates proposed actions from authorization, execution and verification. The eShop research bench tests how delayed approvals and unreliable telemetry affect recovery decisions in a simulated payment workflow.",
+  "keywords": [
+    "autonomic computing",
+    "self-adaptive systems",
+    "software architecture",
+    "distributed systems",
+    "experimental software engineering"
+  ]
+}
