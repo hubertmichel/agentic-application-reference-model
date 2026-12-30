@@ -1,13 +1,14 @@
 cff-version: 1.2.0
 message: "If you use AARM, cite this software and include the exact Git commit you evaluated."
 type: software
-title: "AARM — Agentic Application Reference Model"
+license: Apache-2.0
+title: "AARM — Autonomic Application Reference Model"
 authors:
   - family-names: Hubert
     given-names: Michel
     orcid: "https://orcid.org/0009-0009-5529-9250"
 repository-code: "https://github.com/hubertmichel/agentic-application-reference-model"
-abstract: "AARM separates proposed actions from authorization, execution and verification. The eShop research bench tests how delayed approvals and unreliable telemetry affect recovery decisions in a simulated payment workflow."
+abstract: "AARM separates proposed actions from authorization, execution and verification. The eShop research bench tests how delayed approvals and unreliable telemetry affect recovery decisions in a simulated payment workflow. AARM code is licensed under Apache-2.0. Original AARM scientific documentation is licensed under CC-BY-4.0. Third-party materials retain their own licenses."
 keywords:
   - autonomic computing
   - self-adaptive systems
