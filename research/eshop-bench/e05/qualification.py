@@ -1,19 +1,19 @@
 """Audit technical delivery by replay, separate from the policy-blind E02 verdict."""
 import json
-from e05.decision import decide, issued, observe, DELAYS
+from e05 import decision
 from e03.decision import CATALOG, second_cycle
 
 
-def deviations(data):
+def deviations(data, *, adapter=decision):
     mode, policy = data["mode"], data["policy"]
     if mode not in ("S3", "S4") or policy not in ("D1", "C", "Ce"):
         raise ValueError("unregistered trial")
     errors = []
     clear = mode == "S4"
     telemetry = data["telemetry"]
-    if telemetry not in DELAYS:
+    if telemetry not in adapter.DELAYS:
         raise ValueError("unregistered telemetry")
-    stamps = issued("Both")
+    stamps = adapter.issued("Both")
     if stamps != data["issued_ms"]:
         errors.append("wrong observation age")
     if not 8000 <= data["revision_change_ms"] < 9000 or not 9000 <= data["notice_ms"] < 10000:
@@ -36,9 +36,9 @@ def deviations(data):
         return errors
 
     # Replay the registered algorithm on observed responses. No table of predicted outcomes.
-    z, expected = decide(policy, lambda q, t: observe(q, t, telemetry, points))
+    z, expected = adapter.decide(policy, lambda q, t: adapter.observe(q, t, telemetry, points))
     plan = data["plan"]
-    for field in ("first", "reads", "first_cost", "action", "old_scope_blocked", "events", "q1_outcome"):
+    for field in ("first", "reads", "first_cost", "action", "old_scope_blocked", "events", adapter.TARGET + "_outcome"):
         if json.dumps(plan[field], sort_keys=True) != json.dumps(expected[field], sort_keys=True):
             errors.append("policy replay mismatch " + field)
     at = plan["decision_ms"]

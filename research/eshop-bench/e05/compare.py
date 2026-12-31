@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from distributed.instrument import PIN
 from distributed.verdict import assess
+from e05 import decision
 from e05.qualification import deviations
 from policies import CATALOG
 
@@ -13,20 +14,23 @@ MODES = ("S3", "S4")
 TELEMETRY = ("Nominal", "Delayed", "Lost", "Conflict")
 PAIRS = (("D1", "C"), ("D1", "Ce"), ("Ce", "C"))
 POLICIES = ("D1", "C", "Ce")
-METRICS = ("q1_requested", "transfers", "read_count", "first_cost", "decision_ms", "compute_ns",
+SHARED_METRICS = ("transfers", "read_count", "first_cost", "decision_ms", "compute_ns",
            "read_cost", "requests", "avoidable_requests", "scale_outs", "avoidable_scale_outs",
            "extra_worker_ms", "last_initial_paid_ms", "max_witness_ms", "late_witnesses",
            "recovered", "stable_ms")
 
 
-def measure(trial):
+METRICS = ("q1_requested", *SHARED_METRICS)
+
+
+def measure(trial, *, adapter=decision):
     """Check delivery separately from the scenario-blind E02 order assessment."""
     mode, policy, telemetry = trial["mode"], trial["policy"], trial["telemetry"]
     label = f"{mode}/{telemetry}/{policy}"
     end, plan, rows = trial["at240"], trial["plan"], trial["rows"]
-    if (trial["schema"] != "aarm.research.e05.v1" or trial["upstream"] != PIN
+    if (trial["schema"] != f"aarm.research.{adapter.EXPERIMENT}.v1" or trial["upstream"] != PIN
             or trial["clock"] != "monotonic_ms" or trial["negative_control"] != "43_StockConfirmed"
-            or trial["deviations"] != [] or deviations(trial)
+            or trial["deviations"] != [] or deviations(trial, adapter=adapter)
             or (end["ready"], end["paid"], end["successes"]) != (0, 42, 42)):
         raise ValueError(f"unqualified intervention or incomplete observation in {label}")
     verdict = assess(rows)
@@ -59,13 +63,16 @@ def measure(trial):
             or (requested and sent < plan["decision_ms"])):
         raise ValueError(f"inconsistent decision telemetry in {label}")
     # An unqueried probe is neither a success nor a failed transmission.
-    q1 = [event["outcome"] for event in plan["events"] if event["query"] == "q1"]
-    if (len(q1) != reads.count("q1") or (q1 and q1[0] not in ("ok", "stale", "timeout", "conflict"))
-            or plan["q1_outcome"] != (q1[0] if q1 else "not_requested")):
-        raise ValueError(f"inconsistent q1 evidence in {label}")
+    target = adapter.TARGET
+    outcome = target + "_outcome"
+    results = [e["outcome"] for e in plan["events"] if e["query"] == target]
+    if (len(results) != reads.count(target)
+            or (results and results[0] not in ("ok", "stale", "timeout", "conflict"))
+            or plan[outcome] != (results[0] if results else "not_requested")):
+        raise ValueError(f"inconsistent {target} evidence in {label}")
     # Classify avoidability from corroborated history before any intervention.
     unnecessary = last <= trial["at25"]["ms"] and trial["at25"]["ready"] == 0
-    return dict(q1_requested=len(q1), q1_outcome=plan["q1_outcome"],
+    return dict({target + "_requested": len(results), outcome: plan[outcome]},
                 transfers=int(plan["action"] == "transfer"), reads=reads,
                 read_count=len(reads), first_cost=plan["first_cost"],
                 first=plan["first"], action=plan["action"], decision_ms=plan["decision_ms"],
@@ -79,12 +86,12 @@ def measure(trial):
                 recovered=verdict["recovered"], stable_ms=verdict["stable_ms"])
 
 
-def difference(left, right):
+def difference(left, right, *, adapter=decision):
     # No imputation when a stability endpoint was not reached.
-    return {k: left[k] - right[k] if None not in (left[k], right[k]) else None for k in METRICS}
+    return {k: left[k] - right[k] if None not in (left[k], right[k]) else None for k in (adapter.TARGET + "_requested", *SHARED_METRICS)}
 
 
-def compare(inputs):
+def compare(inputs, *, adapter=decision):
     trials = {mode: {t: {} for t in TELEMETRY} for mode in MODES}
     blocks = set()
     for trial in inputs:
@@ -94,7 +101,7 @@ def compare(inputs):
                 or policy in trials[mode][t] or not isinstance(block, str) or not block.strip()):
             raise ValueError("invalid or duplicate trial")
         blocks.add(block)
-        trials[mode][t][policy] = measure(trial)
+        trials[mode][t][policy] = measure(trial, adapter=adapter)
     if len(blocks) != 1 or any(set(row) != set(POLICIES)
                                for group in trials.values() for row in group.values()):
         raise ValueError("one complete block of 24 trials required")
@@ -102,7 +109,7 @@ def compare(inputs):
     for mode, group in trials.items():
         contrasts[mode] = {}
         for t, row in group.items():
-            contrasts[mode][t] = {f"{a}-{b}": difference(row[a], row[b]) for a, b in PAIRS}
+            contrasts[mode][t] = {f"{a}-{b}": difference(row[a], row[b], adapter=adapter) for a, b in PAIRS}
     return dict(block=blocks.pop(), trials=trials, contrasts=contrasts,
                 H3="NOT_TESTED", customer_ui_measured=False)
 
@@ -114,7 +121,7 @@ def unique_fields(pairs):
     return data
 
 
-def from_files(paths):
+def from_files(paths, *, adapter=decision):
     files = [Path(p) for p in paths]
     if len(files) != len(MODES) * len(TELEMETRY) * len(POLICIES):
         raise ValueError("one evidence file required per cell")
@@ -123,8 +130,9 @@ def from_files(paths):
         if (not all(p.is_file() and p.stat().st_size for p in sidecars)
                 or len({p.read_bytes() for p in sidecars}) != 1):
             raise ValueError(f"missing or inconsistent {name}")
-    return compare(json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
-                   for p in files)
+    trials = (json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+              for p in files)
+    return compare(trials, adapter=adapter)
 
 
 if __name__ == "__main__":
